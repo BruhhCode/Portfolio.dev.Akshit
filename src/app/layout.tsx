@@ -8,7 +8,7 @@ import { themeScript } from "@/components/site/theme";
 import { Overlays } from "@/components/site/overlays";
 import { MotionProvider } from "@/components/site/motion-provider";
 import { profile } from "@/content/profile";
-import { siteUrl } from "@/lib/site";
+import { isIndexable, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -30,6 +30,7 @@ export const metadata: Metadata = {
     template: `%s · ${profile.name}`,
   },
   description,
+  robots: isIndexable ? undefined : { index: false, follow: false },
   authors: [{ name: profile.name, url: siteUrl }],
   openGraph: {
     type: "website",

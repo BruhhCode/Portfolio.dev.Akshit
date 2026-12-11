@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/site";
+import { isIndexable, siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
-  // Only production is indexable; previews and staging stay out of search engines.
-  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
-    return { rules: { userAgent: "*", disallow: "/" } };
+  // Not indexable yet: crawling stays allowed so search engines can see the
+  // noindex header/meta on every page (a Disallow would hide it from them).
+  if (!isIndexable) {
+    return { rules: { userAgent: "*", allow: "/" } };
   }
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/api/"] },

@@ -8,12 +8,16 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+// Mirrors isIndexable in src/lib/site.ts: noindex everywhere until SITE_INDEXABLE=true on production.
+const indexable = process.env.VERCEL_ENV === "production" && process.env.SITE_INDEXABLE === "true";
+const robotsHeaders = indexable ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers: [...securityHeaders, ...robotsHeaders] }];
   },
   turbopack: {
     rules: {

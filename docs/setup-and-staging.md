@@ -225,7 +225,7 @@ You get three tiers of "not production". Pick based on your Vercel plan.
 
 ### Keep staging safe
 
-- Add `X-Robots-Tag: noindex, nofollow` on any non-production host (set via headers config keyed on `VERCEL_ENV !== 'production'`) and a `robots.ts` that disallows all outside production.
+- Indexing is off by default: every page sends `X-Robots-Tag: noindex, nofollow` plus a `noindex` robots meta tag unless the deploy is production **and** `SITE_INDEXABLE=true`. `robots.txt` keeps crawling allowed so search engines can see the noindex. The logic lives in `src/lib/site.ts` (`isIndexable`) and is mirrored in `next.config.ts`.
 - Contact form on staging **must** use the sandbox email key.
 - Chat on staging uses the same guardrails as production; keep Deployment Protection on so only you can open it.
 
@@ -286,7 +286,7 @@ Then:
 1. Buy/choose domain → Vercel → Settings → Domains → *Add*.
 2. Apex `<domain>` → Production; `www` → redirect to apex (or reverse, pick one canonical).
 3. `staging.<domain>` → Staging (see §7).
-4. Verify HTTPS is auto-issued; set `NEXT_PUBLIC_SITE_URL` to the canonical URL and redeploy.
+4. Verify HTTPS is auto-issued; set `NEXT_PUBLIC_SITE_URL` to the canonical URL and `SITE_INDEXABLE=true` (Production only), then redeploy. This turns search indexing on.
 
 ---
 

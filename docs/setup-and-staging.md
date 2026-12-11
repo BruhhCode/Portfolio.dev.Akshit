@@ -86,7 +86,7 @@ GITHUB_TOKEN=""                      # fine-grained, read-only, public repos
 GITHUB_FEED_REPOS="BruhhCode/Portfolio.dev.Akshit"
 
 # --- Contact form ---
-EMAIL_API_KEY=""
+RESEND_API_KEY=""
 CONTACT_TO_EMAIL=""
 
 # --- Site ---
@@ -108,7 +108,7 @@ Rules:
 | `CHAT_MODEL` | cheap/fast model | cheap/fast model | production model | production model |
 | `AI_GATEWAY_API_KEY` | local key | OIDC (no key) | OIDC | OIDC |
 | `GITHUB_TOKEN` | personal read-only | shared read-only | shared read-only | shared read-only |
-| `EMAIL_API_KEY` | test/sandbox key | test/sandbox key | **sandbox → your inbox** | live key |
+| `RESEND_API_KEY` | test/sandbox key | test/sandbox key | **sandbox → your inbox** | live key |
 | `CONTACT_TO_EMAIL` | your inbox | your inbox | your inbox | final inbox |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | auto (`VERCEL_URL`) | `https://staging.<domain>` | `https://<domain>` |
 | `NEXT_PUBLIC_ENABLE_3D` | `true` | `true` | `true` | flag-controlled |

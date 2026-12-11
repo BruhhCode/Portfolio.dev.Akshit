@@ -170,6 +170,8 @@ portfolio/
 
 ## 6. Content layer
 
+> **v1 implementation note:** content lives in typed TypeScript files (`src/content/*.ts`) validated with Zod in `src/lib/content.ts` — same guarantees as MDX + frontmatter with less tooling. Move long-form case studies to MDX later if needed.
+
 **Project frontmatter schema (Zod):**
 
 ```ts
@@ -291,7 +293,7 @@ Tactics: `next/image` with AVIF/WebP, `next/font` (self-hosted, `display: swap`)
 | `CHAT_MODEL` | server | `"provider/model"` string for Ask Akshit |
 | `GITHUB_TOKEN` | server | Read-only fine-grained token for the feed |
 | `GITHUB_FEED_REPOS` | server | Comma-separated `owner/repo` list |
-| `EMAIL_API_KEY` | server | Contact form delivery |
+| `RESEND_API_KEY` | server | Contact form delivery |
 | `CONTACT_TO_EMAIL` | server | Destination inbox |
 | `NEXT_PUBLIC_SITE_URL` | public | Canonical URL (differs per environment) |
 | `NEXT_PUBLIC_ENABLE_3D` | public | Feature toggle for the 3D hero |

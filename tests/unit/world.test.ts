@@ -43,7 +43,12 @@ describe("world data", () => {
 
   it("has a solid border", () => {
     for (let i = 0; i < 24; i++) {
-      for (const p of [{ x: i, y: 0 }, { x: i, y: 23 }, { x: 0, y: i }, { x: 23, y: i }]) {
+      for (const p of [
+        { x: i, y: 0 },
+        { x: i, y: 23 },
+        { x: 0, y: i },
+        { x: 23, y: i },
+      ]) {
         expect(isWalkable(p), key(p)).toBe(false);
       }
     }
@@ -81,9 +86,14 @@ describe("world data", () => {
 
   it("all interactables reachable on foot from spawn", () => {
     const seen = reachable(SPAWN);
-    const targets = [...INTERACTABLES.map((i) => i.at), ...NPCS.map((n) => n.at)];
+    const targets = [
+      ...INTERACTABLES.map((i) => i.at),
+      ...NPCS.map((n) => n.at),
+    ];
     for (const t of targets) {
-      const neighbourReached = Object.values(DIRS).some((d) => seen.has(key({ x: t.x + d.x, y: t.y + d.y })));
+      const neighbourReached = Object.values(DIRS).some((d) =>
+        seen.has(key({ x: t.x + d.x, y: t.y + d.y })),
+      );
       expect(neighbourReached, key(t)).toBe(true);
     }
   });
@@ -91,7 +101,8 @@ describe("world data", () => {
   it("only places buildings on B and D tiles", () => {
     for (const b of BUILDINGS) {
       for (let y = b.y; y < b.y + b.d; y++)
-        for (let x = b.x; x < b.x + b.w; x++) expect("BD").toContain(tileAt({ x, y }));
+        for (let x = b.x; x < b.x + b.w; x++)
+          expect("BD").toContain(tileAt({ x, y }));
     }
   });
 });

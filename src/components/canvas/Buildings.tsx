@@ -28,7 +28,10 @@ function House({ b }: { b: Building }) {
       roofFront: new THREE.MeshBasicMaterial({ map: roof }),
       // The far slope is in shade.
       roofBack: new THREE.MeshBasicMaterial({ map: roof, color: "#b8b8c8" }),
-      body: new THREE.MeshBasicMaterial({ color: ROOFS[b.roof].dark, side: THREE.DoubleSide }),
+      body: new THREE.MeshBasicMaterial({
+        color: ROOFS[b.roof].dark,
+        side: THREE.DoubleSide,
+      }),
       textures: [wall, roof],
     };
   }, [b, slope]);
@@ -36,7 +39,9 @@ function House({ b }: { b: Building }) {
   useEffect(
     () => () => {
       parts.textures.forEach((t) => t.dispose());
-      [parts.wall, parts.roofFront, parts.roofBack, parts.body].forEach((m) => m.dispose());
+      [parts.wall, parts.roofFront, parts.roofBack, parts.body].forEach((m) =>
+        m.dispose(),
+      );
     },
     [parts],
   );
@@ -52,7 +57,12 @@ function House({ b }: { b: Building }) {
       </mesh>
       {/* Gable ends fill the triangles between the slopes. */}
       {[left + 0.001, left + b.w - 0.001].map((x) => (
-        <mesh key={x} material={parts.body} position={[x, b.h, ridgeZ]} rotation-y={Math.PI / 2}>
+        <mesh
+          key={x}
+          material={parts.body}
+          position={[x, b.h, ridgeZ]}
+          rotation-y={Math.PI / 2}
+        >
           <shapeGeometry
             args={[
               new THREE.Shape([
@@ -87,12 +97,19 @@ function House({ b }: { b: Building }) {
 function MatGlow({ animate }: { animate: boolean }) {
   const material = useRef<THREE.MeshBasicMaterial>(null);
   useFrame(({ clock }) => {
-    if (material.current) material.current.opacity = animate ? 0.22 + Math.sin(clock.elapsedTime * 3) * 0.14 : 0.28;
+    if (material.current)
+      material.current.opacity = animate
+        ? 0.22 + Math.sin(clock.elapsedTime * 3) * 0.14
+        : 0.28;
   });
   return (
     <>
       {MATS.map((m) => (
-        <mesh key={`${m.at.x},${m.at.y}`} position={[m.at.x, 0.02, m.at.y]} rotation-x={-Math.PI / 2}>
+        <mesh
+          key={`${m.at.x},${m.at.y}`}
+          position={[m.at.x, 0.02, m.at.y]}
+          rotation-x={-Math.PI / 2}
+        >
           <planeGeometry args={[1, 1]} />
           <meshBasicMaterial
             ref={material}

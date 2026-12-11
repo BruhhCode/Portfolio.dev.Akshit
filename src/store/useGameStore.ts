@@ -16,7 +16,12 @@ import { ahead, sameTile, type Dir, type Vec2 } from "@/utils/grid";
 /** Presses within this window after closing a dialogue are ignored, so one key press can't close and reopen. */
 const REOPEN_GUARD_MS = 150;
 
-const OPPOSITE: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };
+const OPPOSITE: Record<Dir, Dir> = {
+  up: "down",
+  down: "up",
+  left: "right",
+  right: "left",
+};
 
 export type SoundKind = "step" | "bump" | "talk" | "open" | "close";
 
@@ -72,7 +77,10 @@ export function initialGameState(): GameState {
     modal: null,
     wipe: 0,
     audio: false,
-    npcFacing: Object.fromEntries(NPCS.map((n) => [n.id, n.facing])) as Record<NpcId, Dir>,
+    npcFacing: Object.fromEntries(NPCS.map((n) => [n.id, n.facing])) as Record<
+      NpcId,
+      Dir
+    >,
     lastClosedAt: -Infinity,
     sound: { kind: "step", id: 0 },
   };
@@ -83,9 +91,14 @@ export function isLocked(s: GameState): boolean {
 }
 
 export const useGameStore = create<GameState & GameActions>()((set, get) => {
-  const play = (kind: SoundKind) => set((s) => ({ sound: { kind, id: s.sound.id + 1 } }));
+  const play = (kind: SoundKind) =>
+    set((s) => ({ sound: { kind, id: s.sound.id + 1 } }));
 
-  const openDialogue = (lines: readonly string[], speaker: string | null, then: Section | null) => {
+  const openDialogue = (
+    lines: readonly string[],
+    speaker: string | null,
+    then: Section | null,
+  ) => {
     set({ dialogue: lines, dialogueIndex: 0, speaker, pendingModal: then });
     play("talk");
   };
@@ -163,7 +176,13 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         return;
       }
       const then = s.pendingModal;
-      set({ dialogue: [], dialogueIndex: 0, speaker: null, pendingModal: null, lastClosedAt: Date.now() });
+      set({
+        dialogue: [],
+        dialogueIndex: 0,
+        speaker: null,
+        pendingModal: null,
+        lastClosedAt: Date.now(),
+      });
       if (then) get().openModal(then);
     },
 
@@ -178,7 +197,13 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         set({ modal: null, lastClosedAt: Date.now() });
         play("close");
       } else if (s.dialogue.length) {
-        set({ dialogue: [], dialogueIndex: 0, speaker: null, pendingModal: null, lastClosedAt: Date.now() });
+        set({
+          dialogue: [],
+          dialogueIndex: 0,
+          speaker: null,
+          pendingModal: null,
+          lastClosedAt: Date.now(),
+        });
       }
     },
 

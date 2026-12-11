@@ -1,5 +1,11 @@
 import * as THREE from "three";
-import { MAP_H, MAP_W, TILE_ROWS, type Building, type RoofColor } from "@/data/worldData";
+import {
+  MAP_H,
+  MAP_W,
+  TILE_ROWS,
+  type Building,
+  type RoofColor,
+} from "@/data/worldData";
 import type { Dir } from "@/utils/grid";
 import { C, LOOKS, ROOFS, type Look, type LookId } from "@/utils/palette";
 
@@ -27,7 +33,10 @@ export function pixelTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   return tex;
 }
 
-function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+function canvas(
+  w: number,
+  h: number,
+): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
@@ -46,13 +55,17 @@ class Pix {
     this.px = new Array(w * h).fill(null);
   }
   set(x: number, y: number, c: string) {
-    if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.px[y * this.w + x] = c;
+    if (x >= 0 && y >= 0 && x < this.w && y < this.h)
+      this.px[y * this.w + x] = c;
   }
   get(x: number, y: number) {
-    return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.px[y * this.w + x] : null;
+    return x >= 0 && y >= 0 && x < this.w && y < this.h
+      ? this.px[y * this.w + x]
+      : null;
   }
   rect(x0: number, y0: number, x1: number, y1: number, c: string) {
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, c);
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) this.set(x, y, c);
   }
   disc(cx: number, cy: number, r: number, c: string) {
     for (let y = Math.floor(cy - r); y <= cy + r; y++)
@@ -72,14 +85,22 @@ class Pix {
     for (let y = 0; y < this.h; y++)
       for (let x = 0; x < this.w; x++) {
         if (this.get(x, y)) continue;
-        if (this.get(x - 1, y) || this.get(x + 1, y) || this.get(x, y - 1) || this.get(x, y + 1)) add.push([x, y]);
+        if (
+          this.get(x - 1, y) ||
+          this.get(x + 1, y) ||
+          this.get(x, y - 1) ||
+          this.get(x, y + 1)
+        )
+          add.push([x, y]);
       }
     for (const [x, y] of add) this.set(x, y, c);
     return this;
   }
   mirror() {
     const m = new Pix(this.w, this.h);
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) m.px[y * this.w + x] = this.get(this.w - 1 - x, y);
+    for (let y = 0; y < this.h; y++)
+      for (let x = 0; x < this.w; x++)
+        m.px[y * this.w + x] = this.get(this.w - 1 - x, y);
     return m;
   }
   toCanvas(): HTMLCanvasElement {
@@ -107,12 +128,24 @@ function tile(x: number, y: number): string {
   return TILE_ROWS[y][x];
 }
 
-function px(ctx: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1, h = 1) {
+function px(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  c: string,
+  w = 1,
+  h = 1,
+) {
   ctx.fillStyle = c;
   ctx.fillRect(x, y, w, h);
 }
 
-function drawGrass(ctx: CanvasRenderingContext2D, tx: number, ty: number, under: string) {
+function drawGrass(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  under: string,
+) {
   const ox = tx * TILE_PX;
   const oy = ty * TILE_PX;
   px(ctx, ox, oy, C.grass, TILE_PX, TILE_PX);
@@ -120,12 +153,18 @@ function drawGrass(ctx: CanvasRenderingContext2D, tx: number, ty: number, under:
     // A round shadow under the tree's canopy.
     for (let y = 0; y < 16; y++)
       for (let x = 0; x < 16; x++)
-        if (((x - 7.5) / 7.5) ** 2 + ((y - 9) / 6) ** 2 <= 1) px(ctx, ox + x, oy + y, C.grassShadow);
+        if (((x - 7.5) / 7.5) ** 2 + ((y - 9) / 6) ** 2 <= 1)
+          px(ctx, ox + x, oy + y, C.grassShadow);
   }
   for (let i = 0; i < 7; i++) {
     const x = Math.floor(rand(tx, ty, i) * 16);
     const y = Math.floor(rand(tx, ty, i + 9) * 16);
-    px(ctx, ox + x, oy + y, rand(tx, ty, i + 20) > 0.5 ? C.grassLight : C.grassDark);
+    px(
+      ctx,
+      ox + x,
+      oy + y,
+      rand(tx, ty, i + 20) > 0.5 ? C.grassLight : C.grassDark,
+    );
   }
   // Two small tufts per tile, in fixed but varied places.
   for (let i = 0; i < 2; i++) {
@@ -160,7 +199,12 @@ function drawPath(ctx: CanvasRenderingContext2D, tx: number, ty: number) {
     if (PATHLIKE.has(tile(tx + dx, ty + dy))) continue;
     for (let i = 0; i < 16; i++) {
       const [x, y] = at(i);
-      px(ctx, ox + x, oy + y, rand(tx * 3 + i, ty, dx + dy * 7) > 0.35 ? C.pathEdge : C.grass);
+      px(
+        ctx,
+        ox + x,
+        oy + y,
+        rand(tx * 3 + i, ty, dx + dy * 7) > 0.35 ? C.pathEdge : C.grass,
+      );
       if (rand(tx + i, ty * 5, dx * 3 + dy) > 0.78) {
         const [ix, iy] = at(i);
         px(ctx, ox + ix - dx, oy + iy - dy, C.grassDark);
@@ -169,7 +213,12 @@ function drawPath(ctx: CanvasRenderingContext2D, tx: number, ty: number) {
   }
 }
 
-function drawWater(ctx: CanvasRenderingContext2D, tx: number, ty: number, frame: 0 | 1) {
+function drawWater(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  frame: 0 | 1,
+) {
   const ox = tx * TILE_PX;
   const oy = ty * TILE_PX;
   px(ctx, ox, oy, C.water, TILE_PX, TILE_PX);
@@ -198,7 +247,12 @@ function drawWater(ctx: CanvasRenderingContext2D, tx: number, ty: number, frame:
   }
 }
 
-function drawFlowers(ctx: CanvasRenderingContext2D, tx: number, ty: number, frame: 0 | 1) {
+function drawFlowers(
+  ctx: CanvasRenderingContext2D,
+  tx: number,
+  ty: number,
+  frame: 0 | 1,
+) {
   const ox = tx * TILE_PX;
   const oy = ty * TILE_PX;
   const petal = (tx + ty) % 2 ? C.flowerRed : C.flowerWhite;
@@ -357,35 +411,86 @@ export function makeBubbleTexture(): THREE.CanvasTexture {
 
 /** A 3×5 pixel font for building signs. */
 const GLYPHS: Record<string, string> = {
-  A: "010101111101101", B: "110101110101110", C: "011100100100011", D: "110101101101110",
-  E: "111100110100111", F: "111100110100100", G: "011100101101011", H: "101101111101101",
-  I: "111010010010111", J: "001001001101010", K: "101101110101101", L: "100100100100111",
-  M: "101111111101101", N: "110101101101101", O: "010101101101010", P: "110101110100100",
-  Q: "010101101110011", R: "110101110101101", S: "011100010001110", T: "111010010010010",
-  U: "101101101101111", V: "101101101101010", W: "101101111111101", X: "101101010101101",
-  Y: "101101010010010", Z: "111001010100111", " ": "000000000000000",
+  A: "010101111101101",
+  B: "110101110101110",
+  C: "011100100100011",
+  D: "110101101101110",
+  E: "111100110100111",
+  F: "111100110100100",
+  G: "011100101101011",
+  H: "101101111101101",
+  I: "111010010010111",
+  J: "001001001101010",
+  K: "101101110101101",
+  L: "100100100100111",
+  M: "101111111101101",
+  N: "110101101101101",
+  O: "010101101101010",
+  P: "110101110100100",
+  Q: "010101101110011",
+  R: "110101110101101",
+  S: "011100010001110",
+  T: "111010010010010",
+  U: "101101101101111",
+  V: "101101101101010",
+  W: "101101111111101",
+  X: "101101010101101",
+  Y: "101101010010010",
+  Z: "111001010100111",
+  " ": "000000000000000",
 };
 
-function drawText(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, color: string) {
+function drawText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  y: number,
+  color: string,
+) {
   const width = text.length * 4 - 1;
   let x = Math.round(cx - width / 2);
   for (const ch of text.toUpperCase()) {
     const g = GLYPHS[ch] ?? GLYPHS[" "];
-    for (let i = 0; i < 15; i++) if (g[i] === "1") px(ctx, x + (i % 3), y + Math.floor(i / 3), color);
+    for (let i = 0; i < 15; i++)
+      if (g[i] === "1") px(ctx, x + (i % 3), y + Math.floor(i / 3), color);
     x += 4;
   }
 }
 
-type WallStyle = { wall: string; line: string; trim: string; door: "wood" | "glass"; board?: string };
+type WallStyle = {
+  wall: string;
+  line: string;
+  trim: string;
+  door: "wood" | "glass";
+  board?: string;
+};
 
 const WALLS: Record<Building["id"], WallStyle> = {
   house: { wall: "#f6e8c8", line: "#e2cfa4", trim: "#b98a56", door: "wood" },
   cottage: { wall: "#d8a46a", line: "#b88450", trim: "#8a5a2e", door: "wood" },
-  gym: { wall: "#eeeef4", line: "#d2d2de", trim: "#8a8aa0", door: "glass", board: "#c8382f" },
-  mart: { wall: "#e6f0fa", line: "#c8d8ec", trim: "#6a88b8", door: "glass", board: "#2f5fc0" },
+  gym: {
+    wall: "#eeeef4",
+    line: "#d2d2de",
+    trim: "#8a8aa0",
+    door: "glass",
+    board: "#c8382f",
+  },
+  mart: {
+    wall: "#e6f0fa",
+    line: "#c8d8ec",
+    trim: "#6a88b8",
+    door: "glass",
+    board: "#2f5fc0",
+  },
 };
 
-function drawWindow(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+function drawWindow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
   px(ctx, x - 1, y - 1, C.outline, w + 2, h + 2);
   px(ctx, x, y, "#7cc4f4", w, h);
   px(ctx, x, y, "#b8e2fc", w, 2);
@@ -411,7 +516,8 @@ export function makeWallTexture(b: Building): THREE.CanvasTexture {
   const lowY = h - doorH + 1;
   for (let i = 0; i < b.w; i++) {
     if (i * TILE_PX !== doorX) drawWindow(ctx, i * TILE_PX + 4, lowY, 8, 8);
-    if (h >= 40 && Math.abs(i * TILE_PX - doorX) > TILE_PX) drawWindow(ctx, i * TILE_PX + 4, lowY - 16, 8, 6);
+    if (h >= 40 && Math.abs(i * TILE_PX - doorX) > TILE_PX)
+      drawWindow(ctx, i * TILE_PX + 4, lowY - 16, 8, 6);
   }
   // Door
   const dy = h - doorH;
@@ -440,7 +546,11 @@ export function makeWallTexture(b: Building): THREE.CanvasTexture {
 }
 
 /** One roof slope: rows of shingles with a light ridge and a dark eave. */
-export function makeRoofTexture(color: RoofColor, wTiles: number, lengthUnits: number): THREE.CanvasTexture {
+export function makeRoofTexture(
+  color: RoofColor,
+  wTiles: number,
+  lengthUnits: number,
+): THREE.CanvasTexture {
   const r = ROOFS[color];
   const w = Math.round(wTiles * TILE_PX);
   const h = Math.max(8, Math.round(lengthUnits * TILE_PX));
@@ -465,7 +575,10 @@ export const CHAR_W = 16;
 export const CHAR_H = 20;
 
 /** `stand`, then two walking steps (left foot, right foot). */
-export type CharacterFrames = Record<Dir, [THREE.CanvasTexture, THREE.CanvasTexture, THREE.CanvasTexture]>;
+export type CharacterFrames = Record<
+  Dir,
+  [THREE.CanvasTexture, THREE.CanvasTexture, THREE.CanvasTexture]
+>;
 
 function drawFront(look: Look, step: 0 | 1 | 2, back: boolean): Pix {
   const p = new Pix(CHAR_W, CHAR_H);
@@ -507,9 +620,21 @@ function drawFront(look: Look, step: 0 | 1 | 2, back: boolean): Pix {
   if (!back) p.rect(7, 9, 8, 9, look.skin);
   // Arms swing opposite to the legs.
   const armL = step === 1 ? 1 : step === 2 ? -1 : 0;
-  p.rect(3, 9 + Math.max(0, armL), 3, 12 + armL, coat ? look.extraColor! : look.shirt);
+  p.rect(
+    3,
+    9 + Math.max(0, armL),
+    3,
+    12 + armL,
+    coat ? look.extraColor! : look.shirt,
+  );
   p.rect(3, 13 + armL, 3, 13 + armL, look.skin);
-  p.rect(12, 9 + Math.max(0, -armL), 12, 12 - armL, coat ? "#d6d6de" : look.shirtShade);
+  p.rect(
+    12,
+    9 + Math.max(0, -armL),
+    12,
+    12 - armL,
+    coat ? "#d6d6de" : look.shirtShade,
+  );
   p.rect(12, 13 - armL, 12, 13 - armL, look.skin);
   // Legs
   p.rect(5, 15, 10, 15, coat ? look.extraColor! : look.pants);
@@ -565,7 +690,12 @@ export function makeCharacterFrames(id: LookId): CharacterFrames {
   const look: Look = LOOKS[id];
   const steps = [0, 1, 2] as const;
   const left = steps.map((s) => drawSide(look, s));
-  const tri = (ps: Pix[]) => ps.map((p) => p.texture()) as [THREE.CanvasTexture, THREE.CanvasTexture, THREE.CanvasTexture];
+  const tri = (ps: Pix[]) =>
+    ps.map((p) => p.texture()) as [
+      THREE.CanvasTexture,
+      THREE.CanvasTexture,
+      THREE.CanvasTexture,
+    ];
   return {
     down: tri(steps.map((s) => drawFront(look, s, false))),
     up: tri(steps.map((s) => drawFront(look, s, true))),

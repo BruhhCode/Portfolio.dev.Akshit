@@ -23,7 +23,10 @@ export function releaseAll() {
 }
 
 /** Set by the dialogue box while a line is still typing out; A finishes the line first. */
-export const typing: { active: boolean; finish: () => void } = { active: false, finish: () => {} };
+export const typing: { active: boolean; finish: () => void } = {
+  active: false,
+  finish: () => {},
+};
 
 /** The A button: finish the line being typed, or talk, read, open, or move the dialogue on. */
 export function pressA() {

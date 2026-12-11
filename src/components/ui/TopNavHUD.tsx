@@ -1,5 +1,6 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import type { Section } from "@/data/worldData";
 import { profile } from "@/data/portfolio";
@@ -31,6 +32,14 @@ function SpeakerIcon({ on }: { on: boolean }) {
 }
 
 /** Fast travel for busy visitors: every section is one click away. */
+/**
+ * After a mouse or touch click, hand focus back to the page so Space talks to the town instead
+ * of clicking this button again. Keyboard clicks (detail 0) keep focus where the user put it.
+ */
+function releaseFocus(e: MouseEvent<HTMLButtonElement>) {
+  if (e.detail > 0) e.currentTarget.blur();
+}
+
 export function TopNavHUD() {
   const teleport = useGameStore((s) => s.teleport);
   const audio = useGameStore((s) => s.audio);
@@ -52,7 +61,10 @@ export function TopNavHUD() {
           <button
             key={id}
             type="button"
-            onClick={() => teleport(id)}
+            onClick={(e) => {
+              releaseFocus(e);
+              teleport(id);
+            }}
             className="font-pixel rounded-md px-2 py-1.5 text-sm text-ink sm:px-2.5 sm:text-base hover:bg-[#c4392e] hover:text-white focus-visible:bg-[#c4392e] focus-visible:text-white md:px-3"
           >
             {label}
@@ -60,7 +72,10 @@ export function TopNavHUD() {
         ))}
         <button
           type="button"
-          onClick={toggleAudio}
+          onClick={(e) => {
+            releaseFocus(e);
+            toggleAudio();
+          }}
           aria-pressed={audio}
           aria-label="Audio"
           className="font-pixel flex items-center gap-1.5 rounded-md border-2 border-ink/20 px-2 py-1 text-sm text-ink sm:ml-1 sm:px-2.5 sm:text-base hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"

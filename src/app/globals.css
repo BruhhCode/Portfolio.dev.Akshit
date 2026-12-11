@@ -53,7 +53,9 @@
     color: #fff;
     padding: 0.5rem 1rem;
     box-shadow: 0 4px 0 var(--color-ink);
-    transition: transform 80ms, box-shadow 80ms;
+    transition:
+      transform 80ms,
+      box-shadow 80ms;
   }
   .rpg-button:active {
     transform: translateY(3px);

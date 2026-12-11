@@ -36,19 +36,65 @@ export type SkillGroup = { group: string; items: readonly string[] };
 export const skillGroups: readonly SkillGroup[] = [
   {
     group: "AI & LLMs",
-    items: ["OpenAI API", "Claude API", "LLM integration", "Prompt engineering", "AI agents & assistants", "NLP", "Python"],
+    items: [
+      "OpenAI API",
+      "Claude API",
+      "LLM integration",
+      "Prompt engineering",
+      "AI agents & assistants",
+      "NLP",
+      "Python",
+    ],
   },
   {
     group: "Full-stack",
-    items: ["Next.js", "React", "TypeScript", "JavaScript", "Node.js", "TanStack Start", "REST APIs", "Tailwind CSS"],
+    items: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "JavaScript",
+      "Node.js",
+      "TanStack Start",
+      "REST APIs",
+      "Tailwind CSS",
+    ],
   },
-  { group: "Data", items: ["PostgreSQL", "Supabase (RLS)", "SQL", "Data modeling", "MongoDB", "MySQL"] },
-  { group: "Automation", items: ["n8n", "Make", "Process automation", "Workflow design"] },
+  {
+    group: "Data",
+    items: [
+      "PostgreSQL",
+      "Supabase (RLS)",
+      "SQL",
+      "Data modeling",
+      "MongoDB",
+      "MySQL",
+    ],
+  },
+  {
+    group: "Automation",
+    items: ["n8n", "Make", "Process automation", "Workflow design"],
+  },
   {
     group: "Game dev",
-    items: ["Godot 4", "Typed GDScript", "AdMob", "Play Billing", "Android export", "Headless testing"],
+    items: [
+      "Godot 4",
+      "Typed GDScript",
+      "AdMob",
+      "Play Billing",
+      "Android export",
+      "Headless testing",
+    ],
   },
-  { group: "Ship & operate", items: ["Git & GitHub", "Vercel", "CI/CD", "Docker", "AI-assisted dev workflow"] },
+  {
+    group: "Ship & operate",
+    items: [
+      "Git & GitHub",
+      "Vercel",
+      "CI/CD",
+      "Docker",
+      "AI-assisted dev workflow",
+    ],
+  },
 ];
 
 export type Project = {
@@ -74,7 +120,14 @@ export const projects: readonly Project[] = [
       "Product discovery across multiple retailers in a single interface.",
       "Full-stack TypeScript on TanStack Start with a Supabase / PostgreSQL backend.",
     ],
-    stack: ["React", "TanStack Start", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS"],
+    stack: [
+      "React",
+      "TanStack Start",
+      "TypeScript",
+      "Supabase",
+      "PostgreSQL",
+      "Tailwind CSS",
+    ],
     live: "https://dealscanvas.com",
   },
   {
@@ -89,7 +142,13 @@ export const projects: readonly Project[] = [
       "Release APK shrunk from 79 MB to about 39 MB.",
       "A logical board is the single source of truth; visuals never decide whether a move is valid.",
     ],
-    stack: ["Godot 4.7", "Typed GDScript", "Google AdMob", "Play Billing", "Android export"],
+    stack: [
+      "Godot 4.7",
+      "Typed GDScript",
+      "Google AdMob",
+      "Play Billing",
+      "Android export",
+    ],
   },
   {
     slug: "ibra-automation",
@@ -98,10 +157,24 @@ export const projects: readonly Project[] = [
     status: "In production",
     summary:
       "n8n and Make workflows wired to OpenAI and Claude that take repetitive, manual data-handling work off the team, backed by Supabase / PostgreSQL with Row Level Security.",
-    highlights: ["40% less operational overhead.", "Client requirements scoped into technical plans for production releases."],
-    stack: ["n8n", "Make", "OpenAI API", "Claude API", "Supabase", "PostgreSQL"],
+    highlights: [
+      "40% less operational overhead.",
+      "Client requirements scoped into technical plans for production releases.",
+    ],
+    stack: [
+      "n8n",
+      "Make",
+      "OpenAI API",
+      "Claude API",
+      "Supabase",
+      "PostgreSQL",
+    ],
   },
 ];
 
 /** Company websites in progress; named, but no details yet. */
-export const inProgress = ["Bapstar Group", "Noah Digital", "G-Buzz Media"] as const;
+export const inProgress = [
+  "Bapstar Group",
+  "Noah Digital",
+  "G-Buzz Media",
+] as const;

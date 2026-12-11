@@ -19,8 +19,14 @@ const FRAME_MS = 520;
 
 /** The ground: one plane, one baked texture, two frames for water and flowers. */
 function Ground({ animate }: { animate: boolean }) {
-  const frames = useMemo(() => [makeGroundTexture(0), makeGroundTexture(1)] as const, []);
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ map: frames[0] }), [frames]);
+  const frames = useMemo(
+    () => [makeGroundTexture(0), makeGroundTexture(1)] as const,
+    [],
+  );
+  const material = useMemo(
+    () => new THREE.MeshBasicMaterial({ map: frames[0] }),
+    [frames],
+  );
   const current = useRef(0);
   const mesh = useRef<THREE.Mesh>(null);
 
@@ -33,7 +39,9 @@ function Ground({ animate }: { animate: boolean }) {
   );
 
   useFrame(({ clock }) => {
-    const f = animate ? Math.floor((clock.elapsedTime * 1000) / FRAME_MS) % 2 : 0;
+    const f = animate
+      ? Math.floor((clock.elapsedTime * 1000) / FRAME_MS) % 2
+      : 0;
     if (f !== current.current && mesh.current) {
       current.current = f;
       (mesh.current.material as THREE.MeshBasicMaterial).map = frames[f];
@@ -41,7 +49,12 @@ function Ground({ animate }: { animate: boolean }) {
   });
 
   return (
-    <mesh ref={mesh} material={material} rotation-x={-Math.PI / 2} position={[MAP_W / 2 - 0.5, 0, MAP_H / 2 - 0.5]}>
+    <mesh
+      ref={mesh}
+      material={material}
+      rotation-x={-Math.PI / 2}
+      position={[MAP_W / 2 - 0.5, 0, MAP_H / 2 - 0.5]}
+    >
       <planeGeometry args={[MAP_W, MAP_H]} />
     </mesh>
   );
@@ -51,12 +64,26 @@ type Cell = { x: number; y: number };
 
 function cellsOf(chars: string): Cell[] {
   const out: Cell[] = [];
-  TILE_ROWS.forEach((row, y) => [...row].forEach((c, x) => chars.includes(c) && out.push({ x, y })));
+  TILE_ROWS.forEach((row, y) =>
+    [...row].forEach((c, x) => chars.includes(c) && out.push({ x, y })),
+  );
   return out;
 }
 
 /** Many copies of one upright sprite, drawn in a single call. */
-function SpriteField({ cells, texture, w, h, dz = 0 }: { cells: Cell[]; texture: THREE.Texture; w: number; h: number; dz?: number }) {
+function SpriteField({
+  cells,
+  texture,
+  w,
+  h,
+  dz = 0,
+}: {
+  cells: Cell[];
+  texture: THREE.Texture;
+  w: number;
+  h: number;
+  dz?: number;
+}) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const material = useMemo(() => spriteMaterial(texture), [texture]);
 
@@ -75,7 +102,13 @@ function SpriteField({ cells, texture, w, h, dz = 0 }: { cells: Cell[]; texture:
 
   useEffect(() => () => material.dispose(), [material]);
 
-  return <instancedMesh ref={ref} args={[spriteGeometry(w, h), material, cells.length]} frustumCulled={false} />;
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[spriteGeometry(w, h), material, cells.length]}
+      frustumCulled={false}
+    />
+  );
 }
 
 /** Trees, fences, signs, the mailbox and the post box. */
@@ -91,11 +124,15 @@ function Props() {
     }),
     [],
   );
-  useEffect(() => () => Object.values(textures).forEach((t) => t.dispose()), [textures]);
+  useEffect(
+    () => () => Object.values(textures).forEach((t) => t.dispose()),
+    [textures],
+  );
 
   const { oaks, pines } = useMemo(() => {
     const trees = cellsOf("T");
-    const edge = (c: Cell) => c.x < 2 || c.y < 2 || c.x > MAP_W - 3 || c.y > MAP_H - 3;
+    const edge = (c: Cell) =>
+      c.x < 2 || c.y < 2 || c.x > MAP_W - 3 || c.y > MAP_H - 3;
     return {
       pines: trees.filter((c) => edge(c) && rand(c.x, c.y, 5) > 0.45),
       oaks: trees.filter((c) => !(edge(c) && rand(c.x, c.y, 5) > 0.45)),
@@ -105,11 +142,35 @@ function Props() {
   return (
     <>
       <SpriteField cells={oaks} texture={textures.oak} w={1.5} h={2} dz={0.2} />
-      <SpriteField cells={pines} texture={textures.pine} w={1.5} h={2} dz={0.2} />
+      <SpriteField
+        cells={pines}
+        texture={textures.pine}
+        w={1.5}
+        h={2}
+        dz={0.2}
+      />
       <SpriteField cells={cellsOf("f")} texture={textures.fence} w={1} h={1} />
-      <SpriteField cells={cellsOf("s")} texture={textures.sign} w={1} h={1} dz={0.1} />
-      <SpriteField cells={cellsOf("m")} texture={textures.mailbox} w={1} h={1} dz={0.1} />
-      <SpriteField cells={cellsOf("p")} texture={textures.post} w={1} h={1.25} dz={0.1} />
+      <SpriteField
+        cells={cellsOf("s")}
+        texture={textures.sign}
+        w={1}
+        h={1}
+        dz={0.1}
+      />
+      <SpriteField
+        cells={cellsOf("m")}
+        texture={textures.mailbox}
+        w={1}
+        h={1}
+        dz={0.1}
+      />
+      <SpriteField
+        cells={cellsOf("p")}
+        texture={textures.post}
+        w={1}
+        h={1.25}
+        dz={0.1}
+      />
     </>
   );
 }

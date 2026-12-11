@@ -27,5 +27,9 @@ export function spriteGeometry(w: number, h: number): THREE.PlaneGeometry {
 }
 
 export function spriteMaterial(map: THREE.Texture): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, transparent: false });
+  return new THREE.MeshBasicMaterial({
+    map,
+    alphaTest: 0.5,
+    transparent: false,
+  });
 }

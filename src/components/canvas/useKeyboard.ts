@@ -1,48 +1,41 @@
 "use client";
 
 import { useEffect } from "react";
-import { pressA, pressB, pressDir, releaseAll, releaseDir } from "@/utils/input";
-import type { Dir } from "@/utils/grid";
+import {
+  pressA,
+  pressB,
+  pressDir,
+  releaseAll,
+  releaseDir,
+} from "@/utils/input";
+import { dirForKey, keyAction, type KeyTarget } from "@/utils/keyRouting";
 
-const KEY_DIRS: Record<string, Dir> = {
-  ArrowUp: "up",
-  ArrowDown: "down",
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  KeyW: "up",
-  KeyS: "down",
-  KeyA: "left",
-  KeyD: "right",
-};
-
-/** Keys typed into a form, or pressed on a focused control, belong to that control. */
-function ownedByControl(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return Boolean(target.closest("input, textarea, select, button, a, [role='dialog']"));
+function targetKind(target: EventTarget | null): KeyTarget {
+  if (!(target instanceof HTMLElement)) return "none";
+  if (target.closest("input, textarea, select, [contenteditable='true']"))
+    return "text";
+  if (target.closest("[role='dialog']")) return "dialog";
+  if (target.closest("button, a")) return "control";
+  return "none";
 }
 
 export function useKeyboard() {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.code === "Escape") {
+      const action = keyAction(e.code, targetKind(e.target));
+      if (!action) return;
+      if (action.kind === "b") {
         pressB();
         return;
       }
-      if (ownedByControl(e.target)) return;
-      const dir = KEY_DIRS[e.code];
-      if (dir) {
-        e.preventDefault();
-        if (!e.repeat) pressDir(dir);
-        return;
-      }
-      if (e.code === "Space" || e.code === "Enter") {
-        e.preventDefault();
-        if (!e.repeat) pressA();
-      }
+      e.preventDefault();
+      if (e.repeat) return;
+      if (action.kind === "dir") pressDir(action.dir);
+      else pressA();
     };
     const up = (e: KeyboardEvent) => {
-      const dir = KEY_DIRS[e.code];
+      const dir = dirForKey(e.code);
       if (dir) releaseDir(dir);
     };
     window.addEventListener("keydown", down);

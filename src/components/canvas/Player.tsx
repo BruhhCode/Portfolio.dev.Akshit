@@ -6,7 +6,14 @@ import * as THREE from "three";
 import { useGameStore, isLocked } from "@/store/useGameStore";
 import { makeCharacterFrames, CHAR_H, CHAR_W } from "@/utils/pixelArtGenerator";
 import { held } from "@/utils/input";
-import { HOLD_DELAY_MS, SPRITE_TILT, STEP_MS, playerWorld, spriteGeometry, spriteMaterial } from "./shared";
+import {
+  HOLD_DELAY_MS,
+  SPRITE_TILT,
+  STEP_MS,
+  playerWorld,
+  spriteGeometry,
+  spriteMaterial,
+} from "./shared";
 
 const W = CHAR_W / 16;
 const H = CHAR_H / 16;
@@ -14,9 +21,18 @@ const H = CHAR_H / 16;
 /** A soft dark ellipse under a character. */
 export function BlobShadow() {
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, 0.015, 0.05]} scale={[1, 0.6, 1]}>
+    <mesh
+      rotation-x={-Math.PI / 2}
+      position={[0, 0.015, 0.05]}
+      scale={[1, 0.6, 1]}
+    >
       <circleGeometry args={[0.34, 16]} />
-      <meshBasicMaterial color="#1a3a22" transparent opacity={0.28} depthWrite={false} />
+      <meshBasicMaterial
+        color="#1a3a22"
+        transparent
+        opacity={0.28}
+        depthWrite={false}
+      />
     </mesh>
   );
 }
@@ -69,13 +85,25 @@ export function Player({ reducedMotion }: { reducedMotion: boolean }) {
 
     // Holding a direction keeps walking.
     const after = useGameStore.getState();
-    if (held.dir && !after.moving && !isLocked(after) && now - held.since > HOLD_DELAY_MS) after.tryMove(held.dir);
+    if (
+      held.dir &&
+      !after.moving &&
+      !isLocked(after) &&
+      now - held.since > HOLD_DELAY_MS
+    )
+      after.tryMove(held.dir);
   });
 
   return (
     <group ref={group}>
       <BlobShadow />
-      <mesh ref={sprite} geometry={spriteGeometry(W, H)} material={material} rotation-x={SPRITE_TILT} position={[0, 0, 0.12]} />
+      <mesh
+        ref={sprite}
+        geometry={spriteGeometry(W, H)}
+        material={material}
+        rotation-x={SPRITE_TILT}
+        position={[0, 0, 0.12]}
+      />
     </group>
   );
 }

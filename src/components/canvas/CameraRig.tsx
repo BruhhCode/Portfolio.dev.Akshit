@@ -7,11 +7,18 @@ import { MAP_H, MAP_W } from "@/data/worldData";
 import { CAM_ELEVATION, playerWorld } from "./shared";
 
 const DISTANCE = 40;
-const OFFSET = new THREE.Vector3(0, Math.sin(CAM_ELEVATION), Math.cos(CAM_ELEVATION)).multiplyScalar(DISTANCE);
+const OFFSET = new THREE.Vector3(
+  0,
+  Math.sin(CAM_ELEVATION),
+  Math.cos(CAM_ELEVATION),
+).multiplyScalar(DISTANCE);
 
 /** Whole pixels per texel keep the art crisp: 16 texels per tile, scaled 2× to 6×. */
 export function zoomFor(width: number, height: number): number {
-  const scale = Math.min(6, Math.max(2, Math.round(Math.min(width, height) / (16 * 13))));
+  const scale = Math.min(
+    6,
+    Math.max(2, Math.round(Math.min(width, height) / (16 * 13))),
+  );
   return 16 * scale;
 }
 

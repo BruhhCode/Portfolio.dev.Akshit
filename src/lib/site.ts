@@ -11,4 +11,5 @@ export const siteUrl =
  * Keep in sync with the X-Robots-Tag logic in next.config.ts.
  */
 export const isIndexable =
-  process.env.VERCEL_ENV === "production" && process.env.SITE_INDEXABLE === "true";
+  process.env.VERCEL_ENV === "production" &&
+  process.env.SITE_INDEXABLE === "true";

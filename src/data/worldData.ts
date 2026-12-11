@@ -61,10 +61,50 @@ export type Building = {
 };
 
 export const BUILDINGS: readonly Building[] = [
-  { id: "house", x: 2, y: 3, w: 4, d: 3, h: 2, roof: "orange", label: "HOME", door: { x: 3, y: 5 } },
-  { id: "cottage", x: 9, y: 2, w: 3, d: 3, h: 1.75, roof: "green", label: "", door: { x: 10, y: 4 } },
-  { id: "gym", x: 15, y: 3, w: 6, d: 4, h: 2.75, roof: "red", label: "PROJECT GYM", door: { x: 17, y: 6 } },
-  { id: "mart", x: 3, y: 14, w: 5, d: 3, h: 2.25, roof: "blue", label: "TECH MART", door: { x: 5, y: 16 } },
+  {
+    id: "house",
+    x: 2,
+    y: 3,
+    w: 4,
+    d: 3,
+    h: 2,
+    roof: "orange",
+    label: "HOME",
+    door: { x: 3, y: 5 },
+  },
+  {
+    id: "cottage",
+    x: 9,
+    y: 2,
+    w: 3,
+    d: 3,
+    h: 1.75,
+    roof: "green",
+    label: "",
+    door: { x: 10, y: 4 },
+  },
+  {
+    id: "gym",
+    x: 15,
+    y: 3,
+    w: 6,
+    d: 4,
+    h: 2.75,
+    roof: "red",
+    label: "PROJECT GYM",
+    door: { x: 17, y: 6 },
+  },
+  {
+    id: "mart",
+    x: 3,
+    y: 14,
+    w: 5,
+    d: 3,
+    h: 2.25,
+    roof: "blue",
+    label: "TECH MART",
+    door: { x: 5, y: 16 },
+  },
 ];
 
 export type Action = { dialogue?: readonly string[]; modal?: Section };
@@ -81,7 +121,10 @@ export const INTERACTABLES: readonly Interactable[] = [
     id: "house-door",
     at: { x: 3, y: 5 },
     kind: "door",
-    action: { dialogue: ["Home sweet home. Akshit's whole story is inside."], modal: "about" },
+    action: {
+      dialogue: ["Home sweet home. Akshit's whole story is inside."],
+      modal: "about",
+    },
   },
   {
     id: "mailbox",
@@ -102,40 +145,85 @@ export const INTERACTABLES: readonly Interactable[] = [
     id: "cottage-door",
     at: { x: 10, y: 4 },
     kind: "door",
-    action: { dialogue: ["The door is locked. A note says: Back after the next sprint."] },
+    action: {
+      dialogue: [
+        "The door is locked. A note says: Back after the next sprint.",
+      ],
+    },
   },
-  { id: "gym-door", at: { x: 17, y: 6 }, kind: "door", action: { modal: "projects" } },
-  { id: "mart-door", at: { x: 5, y: 16 }, kind: "door", action: { modal: "skills" } },
-  { id: "post-box", at: { x: 16, y: 17 }, kind: "post", action: { modal: "contact" } },
+  {
+    id: "gym-door",
+    at: { x: 17, y: 6 },
+    kind: "door",
+    action: { modal: "projects" },
+  },
+  {
+    id: "mart-door",
+    at: { x: 5, y: 16 },
+    kind: "door",
+    action: { modal: "skills" },
+  },
+  {
+    id: "post-box",
+    at: { x: 16, y: 17 },
+    kind: "post",
+    action: { modal: "contact" },
+  },
   {
     id: "town-sign",
     at: { x: 13, y: 9 },
     kind: "sign",
-    action: { dialogue: ["DEV TOWN", "Population: one developer and a great many commits."] },
+    action: {
+      dialogue: [
+        "DEV TOWN",
+        "Population: one developer and a great many commits.",
+      ],
+    },
   },
   {
     id: "gym-sign",
     at: { x: 19, y: 7 },
     kind: "sign",
-    action: { dialogue: ["PROJECT GYM", "Step on the mat by the door to see the featured projects."] },
+    action: {
+      dialogue: [
+        "PROJECT GYM",
+        "Step on the mat by the door to see the featured projects.",
+      ],
+    },
   },
   {
     id: "mart-sign",
     at: { x: 4, y: 17 },
     kind: "sign",
-    action: { dialogue: ["TECH MART", "Every skill in stock. Walk in and open the bag."] },
+    action: {
+      dialogue: [
+        "TECH MART",
+        "Every skill in stock. Walk in and open the bag.",
+      ],
+    },
   },
   {
     id: "tip-sign",
     at: { x: 9, y: 12 },
     kind: "sign",
-    action: { dialogue: ["TIP", "In a hurry? The buttons in the top-right corner take you straight to any section."] },
+    action: {
+      dialogue: [
+        "TIP",
+        "In a hurry? The buttons in the top-right corner take you straight to any section.",
+      ],
+    },
   },
 ];
 
 export type NpcId = "professor" | "recruiter" | "bughunter";
 
-export type Npc = { id: NpcId; name: string; at: Vec2; facing: Dir; lines: readonly string[] };
+export type Npc = {
+  id: NpcId;
+  name: string;
+  at: Vec2;
+  facing: Dir;
+  lines: readonly string[];
+};
 
 export const NPCS: readonly Npc[] = [
   {
@@ -175,7 +263,9 @@ export const SPAWN: Vec2 = { x: 4, y: 7 };
 export const SPAWN_FACING: Dir = "down";
 
 /** Steps onto these tiles open a section. */
-export const MATS: readonly { at: Vec2; modal: Section }[] = [{ at: { x: 17, y: 7 }, modal: "projects" }];
+export const MATS: readonly { at: Vec2; modal: Section }[] = [
+  { at: { x: 17, y: 7 }, modal: "projects" },
+];
 
 /** Where fast travel puts the player: in front of the landmark, facing it. */
 export const FAST_TRAVEL: Record<Section, { at: Vec2; facing: Dir }> = {
@@ -189,13 +279,14 @@ const SOLID = new Set(["T", "f", "B", "~", "s", "m", "p"]);
 const TRIGGER = new Set(["D", "M"]);
 
 /** 0 = walkable, 1 = solid, 2 = trigger (doors and mats). NPC tiles are solid. */
-export const COLLISION: readonly (readonly number[])[] = TILE_ROWS.map((row, y) =>
-  [...row].map((c, x) => {
-    if (NPCS.some((n) => n.at.x === x && n.at.y === y)) return 1;
-    if (SOLID.has(c)) return 1;
-    if (TRIGGER.has(c)) return 2;
-    return 0;
-  }),
+export const COLLISION: readonly (readonly number[])[] = TILE_ROWS.map(
+  (row, y) =>
+    [...row].map((c, x) => {
+      if (NPCS.some((n) => n.at.x === x && n.at.y === y)) return 1;
+      if (SOLID.has(c)) return 1;
+      if (TRIGGER.has(c)) return 2;
+      return 0;
+    }),
 );
 
 /** Doors are triggers you face, not tiles you walk onto; mats are triggers you step on. */

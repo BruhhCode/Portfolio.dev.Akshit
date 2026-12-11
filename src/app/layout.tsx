@@ -7,8 +7,15 @@ import { isIndexable, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // A pixel face for the game's windows and dialogue; a highly legible face for reading.
-const pixel = Pixelify_Sans({ variable: "--font-pixel-face", subsets: ["latin"] });
-const body = Atkinson_Hyperlegible({ variable: "--font-body", subsets: ["latin"], weight: ["400", "700"] });
+const pixel = Pixelify_Sans({
+  variable: "--font-pixel-face",
+  subsets: ["latin"],
+});
+const body = Atkinson_Hyperlegible({
+  variable: "--font-body",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
 
 const description = `${profile.name}, ${profile.role}. Explore Dev Town, a playable pixel-art portfolio, or jump straight to projects, skills and contact.`;
 
@@ -17,7 +24,11 @@ export const metadata: Metadata = {
   title: `${profile.name}: Dev Town`,
   description,
   robots: isIndexable ? undefined : { index: false, follow: false },
-  openGraph: { type: "website", title: `${profile.name}: Dev Town`, description },
+  openGraph: {
+    type: "website",
+    title: `${profile.name}: Dev Town`,
+    description,
+  },
 };
 
 export const viewport: Viewport = {

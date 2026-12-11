@@ -4,7 +4,8 @@ import { FAST_TRAVEL, INTERACTABLES, NPCS } from "@/data/worldData";
 import type { Dir, Vec2 } from "@/utils/grid";
 
 const s = () => useGameStore.getState();
-const place = (pos: Vec2, facing: Dir) => useGameStore.setState({ pos, prev: pos, facing });
+const place = (pos: Vec2, facing: Dir) =>
+  useGameStore.setState({ pos, prev: pos, facing });
 /** Walk one tile and finish the step, as the scene does when the tween ends. */
 const walk = (d: Dir) => {
   s().tryMove(d);
@@ -81,7 +82,9 @@ describe("interaction", () => {
   it("interact sign shows its dialogue", () => {
     place({ x: 13, y: 10 }, "up");
     s().interact();
-    expect(s().dialogue).toEqual(INTERACTABLES.find((i) => i.id === "town-sign")!.action.dialogue);
+    expect(s().dialogue).toEqual(
+      INTERACTABLES.find((i) => i.id === "town-sign")!.action.dialogue,
+    );
     expect(s().dialogueIndex).toBe(0);
   });
 

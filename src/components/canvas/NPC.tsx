@@ -2,78 +2,50 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
 import { INTERACTABLES, NPCS, BUILDINGS, type Npc } from "@/data/worldData";
 import { useGameStore, isLocked } from "@/store/useGameStore";
 import { ahead, sameTile } from "@/utils/grid";
-import {
-  CHAR_H,
-  CHAR_W,
-  makeBubbleTexture,
-  makeCharacterFrames,
-} from "@/utils/pixelArtGenerator";
+import { makeBubbleTexture } from "@/utils/pixelArtGenerator";
+import { Chibi, type ChibiPose } from "./Chibi";
+import { FACING_YAW } from "./limbs";
 import { BlobShadow } from "./Player";
-import { SPRITE_TILT, spriteGeometry, spriteMaterial } from "./shared";
-
-const IDLE_MS = 650;
 
 function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
-  const frames = useMemo(() => makeCharacterFrames(npc.id), [npc.id]);
-  const material = useMemo(
-    () => spriteMaterial(frames[npc.facing][0]),
-    [frames, npc.facing],
-  );
-  const sprite = useRef<THREE.Mesh>(null);
-
-  useEffect(
-    () => () => {
-      Object.values(frames).forEach((f) => f.forEach((t) => t.dispose()));
-      material.dispose();
-    },
-    [frames, material],
-  );
-
-  useFrame(({ clock }) => {
-    const facing = useGameStore.getState().npcFacing[npc.id];
-    const beat = reducedMotion
-      ? 0
-      : Math.floor((clock.elapsedTime * 1000) / IDLE_MS + npc.at.x) % 2;
-    const m = sprite.current;
-    if (!m) return;
-    const mat = m.material as THREE.MeshBasicMaterial;
-    const map = frames[facing][0];
-    if (mat.map !== map) mat.map = map;
-    // Idle: a one-pixel bob, like breathing.
-    m.position.y = beat ? 1 / 16 : 0;
+  const pose = useRef<ChibiPose>({
+    yaw: FACING_YAW[npc.facing],
+    phase: 0,
+    moving: false,
+    idleBob: npc.at.x * 1.7,
   });
-
+  useFrame(() => {
+    pose.current.yaw = FACING_YAW[useGameStore.getState().npcFacing[npc.id]];
+  });
   return (
     <group position={[npc.at.x, 0, npc.at.y]}>
       <BlobShadow />
-      <mesh
-        ref={sprite}
-        geometry={spriteGeometry(CHAR_W / 16, CHAR_H / 16)}
-        material={material}
-        rotation-x={SPRITE_TILT}
-        position={[0, 0, 0.12]}
-      />
+      <Chibi id={npc.id} pose={pose} sway={!reducedMotion} />
     </group>
   );
 }
 
 /** Heights above the ground where the "!" floats for each kind of thing. */
 function hintHeight(x: number, y: number): number {
-  if (NPCS.some((n) => n.at.x === x && n.at.y === y)) return 1.45;
+  if (NPCS.some((n) => n.at.x === x && n.at.y === y)) return 1.95;
   const b = BUILDINGS.find((b) => b.door.x === x && b.door.y === y);
-  if (b) return 1.25;
-  return 1.15;
+  if (b) return 1.55;
+  return 1.25;
 }
 
-/** A "!" over whatever the player is facing and can use. */
+/** A "!" bubble over whatever the player is facing and can use. Always faces the camera. */
 function InteractHint({ reducedMotion }: { reducedMotion: boolean }) {
   const texture = useMemo(() => makeBubbleTexture(), []);
-  const material = useMemo(() => spriteMaterial(texture), [texture]);
-  const mesh = useRef<THREE.Mesh>(null);
+  const material = useMemo(
+    () => new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5 }),
+    [texture],
+  );
+  const group = useRef<THREE.Group>(null);
 
   useEffect(
     () => () => {
@@ -84,8 +56,8 @@ function InteractHint({ reducedMotion }: { reducedMotion: boolean }) {
   );
 
   useFrame(({ clock }) => {
-    const m = mesh.current;
-    if (!m) return;
+    const g = group.current;
+    if (!g) return;
     const s = useGameStore.getState();
     const target = ahead(s.pos, s.facing);
     const usable =
@@ -93,28 +65,20 @@ function InteractHint({ reducedMotion }: { reducedMotion: boolean }) {
       !isLocked(s) &&
       (NPCS.some((n) => sameTile(n.at, target)) ||
         INTERACTABLES.some((i) => sameTile(i.at, target)));
-    m.visible = usable;
+    g.visible = usable;
     if (!usable) return;
-    const bob = reducedMotion
-      ? 0
-      : Math.round(Math.sin(clock.elapsedTime * 5) * 1.5) / 16;
-    // Lift along the sprite's lean so the bubble sits above the head on screen.
-    const h = hintHeight(target.x, target.y) + bob;
-    m.position.set(
-      target.x,
-      h * Math.cos(SPRITE_TILT),
-      target.y + 0.12 + h * Math.sin(SPRITE_TILT),
-    );
+    const bob = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 5) * 0.05;
+    g.position.set(target.x, hintHeight(target.x, target.y) + bob, target.y);
   });
 
   return (
-    <mesh
-      ref={mesh}
-      geometry={spriteGeometry(12 / 16, 14 / 16)}
-      material={material}
-      rotation-x={SPRITE_TILT}
-      visible={false}
-    />
+    <group ref={group} visible={false}>
+      <Billboard>
+        <mesh material={material}>
+          <planeGeometry args={[0.42, 0.49]} />
+        </mesh>
+      </Billboard>
+    </group>
   );
 }
 

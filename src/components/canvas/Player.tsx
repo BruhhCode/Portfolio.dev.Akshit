@@ -1,36 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useGameStore, isLocked } from "@/store/useGameStore";
-import { makeCharacterFrames, CHAR_H, CHAR_W } from "@/utils/pixelArtGenerator";
 import { held } from "@/utils/input";
-import {
-  HOLD_DELAY_MS,
-  SPRITE_TILT,
-  STEP_MS,
-  playerWorld,
-  spriteGeometry,
-  spriteMaterial,
-} from "./shared";
+import { Chibi, type ChibiPose } from "./Chibi";
+import { FACING_YAW, stepPhase } from "./limbs";
+import { HOLD_DELAY_MS, STEP_MS, playerWorld } from "./shared";
 
-const W = CHAR_W / 16;
-const H = CHAR_H / 16;
-
-/** A soft dark ellipse under a character. */
+/** A soft dark ellipse under a character, so they sit on the ground. */
 export function BlobShadow() {
   return (
-    <mesh
-      rotation-x={-Math.PI / 2}
-      position={[0, 0.015, 0.05]}
-      scale={[1, 0.6, 1]}
-    >
-      <circleGeometry args={[0.34, 16]} />
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0.06, 0]} scale={[1, 0.8, 1]}>
+      <circleGeometry args={[0.3, 20]} />
       <meshBasicMaterial
         color="#1a3a22"
         transparent
-        opacity={0.28}
+        opacity={0.3}
         depthWrite={false}
       />
     </mesh>
@@ -38,19 +25,14 @@ export function BlobShadow() {
 }
 
 export function Player({ reducedMotion }: { reducedMotion: boolean }) {
-  const frames = useMemo(() => makeCharacterFrames("player"), []);
-  const material = useMemo(() => spriteMaterial(frames.down[0]), [frames]);
   const group = useRef<THREE.Group>(null);
-  const sprite = useRef<THREE.Mesh>(null);
   const step = useRef({ id: -1, start: 0, done: true });
-
-  useEffect(
-    () => () => {
-      Object.values(frames).forEach((f) => f.forEach((t) => t.dispose()));
-      material.dispose();
-    },
-    [frames, material],
-  );
+  const pose = useRef<ChibiPose>({
+    yaw: 0,
+    phase: 0,
+    moving: false,
+    idleBob: 0,
+  });
 
   useFrame(() => {
     const s = useGameStore.getState();
@@ -71,12 +53,10 @@ export function Player({ reducedMotion }: { reducedMotion: boolean }) {
     if (group.current) group.current.position.set(x, 0, z);
     playerWorld.set(x, 0, z);
 
-    // Two-frame walk: a step pose for most of the move, then the standing pose.
-    const walking = s.moving && t < 0.75;
-    const pose = walking ? (st.id % 2 ? 1 : 2) : 0;
-    const map = frames[s.facing][pose];
-    const mat = sprite.current?.material as THREE.MeshBasicMaterial | undefined;
-    if (mat && mat.map !== map) mat.map = map;
+    const p = pose.current;
+    p.yaw = FACING_YAW[s.facing];
+    p.moving = s.moving && t < 1 && !reducedMotion;
+    p.phase = stepPhase(t, st.id);
 
     if (s.moving && t >= 1 && !st.done) {
       st.done = true;
@@ -97,13 +77,7 @@ export function Player({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <group ref={group}>
       <BlobShadow />
-      <mesh
-        ref={sprite}
-        geometry={spriteGeometry(W, H)}
-        material={material}
-        rotation-x={SPRITE_TILT}
-        position={[0, 0, 0.12]}
-      />
+      <Chibi id="player" pose={pose} sway={!reducedMotion} />
     </group>
   );
 }

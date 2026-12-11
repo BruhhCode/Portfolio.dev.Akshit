@@ -29,7 +29,7 @@
 > - **HUD:** frosted-glass pills (white 82 %, blur) with a red hexagon initials badge and a round audio button.
 > - **Windows:** cream panels (#fffaf0) with a navy outer frame and a periwinkle inner frame (#b9c6e4), a red title bar (#c4392e, white text passes AA). Buttons use the same red.
 > - **Dialogue:** bottom box that springs in, text types out at 42 characters a second, a blinking red ▼ when the line is done. Reduced motion shows the whole line at once.
-> - **Motion:** the camera follows on a spring; a white wipe when fast travelling (a fade under reduced motion). Reduced motion stops limb swing, tree sway and sparkles.
+> - **Motion:** the camera follows on a spring; a white wipe when fast travelling (a fade under reduced motion). Reduced motion stops limb swing and sparkles.
 > - **Previews:** `docs/previews/dev-town-*.png`.
 
 

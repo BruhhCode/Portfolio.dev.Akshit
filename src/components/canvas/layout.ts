@@ -39,7 +39,8 @@ export type PropLayout = {
   paths: Vec2[];
 };
 
-const BORDER = 4;
+/** Rings of forest around the town; the camera never shows past BORDER - 1 of them. */
+export const BORDER = 6;
 
 function tree(x: number, y: number): TreeSpot {
   const edge = x < 2 || y < 2 || x > MAP_W - 3 || y > MAP_H - 3;

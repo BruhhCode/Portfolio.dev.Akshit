@@ -4,32 +4,35 @@ import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Tier } from "./quality";
-import { playerWorld } from "./shared";
+import { viewFocus } from "./shared";
 
 const SUN_OFFSET = new THREE.Vector3(-8, 16, 6);
-const SHADOW_HALF = 11;
 
-/** Warm sun with soft shadows that follow the player, plus sky-to-grass fill light. */
+/** Warm sun with soft shadows over everything on screen, plus sky-to-grass fill light. */
 export function Lighting({ tier }: { tier: Tier }) {
   const sun = useRef<THREE.DirectionalLight>(null);
+  const half = useRef(0);
 
   useEffect(() => {
     const light = sun.current;
     if (!light) return;
-    const cam = light.shadow.camera;
-    cam.left = cam.bottom = -SHADOW_HALF;
-    cam.right = cam.top = SHADOW_HALF;
-    cam.near = 1;
-    cam.far = 50;
-    cam.updateProjectionMatrix();
+    light.shadow.camera.near = 1;
+    light.shadow.camera.far = 80;
   }, []);
 
   useFrame(() => {
     const light = sun.current;
     if (!light) return;
-    // Snap to whole tiles so shadow edges don't shimmer while walking.
-    const x = Math.round(playerWorld.x);
-    const z = Math.round(playerWorld.z);
+    const cam = light.shadow.camera;
+    if (half.current !== viewFocus.shadowHalf) {
+      half.current = viewFocus.shadowHalf;
+      cam.left = cam.bottom = -half.current;
+      cam.right = cam.top = half.current;
+      cam.updateProjectionMatrix();
+    }
+    // Centred on the view and snapped to whole tiles, so edges don't shimmer while walking.
+    const x = viewFocus.shadowX;
+    const z = viewFocus.shadowZ;
     light.position.set(x + SUN_OFFSET.x, SUN_OFFSET.y, z + SUN_OFFSET.z);
     light.target.position.set(x, 0, z);
     light.target.updateMatrixWorld();

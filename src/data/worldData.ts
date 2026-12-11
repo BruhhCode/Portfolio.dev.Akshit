@@ -37,7 +37,8 @@ export const TILE_ROWS: readonly string[] = [
 export const MAP_W = 24;
 export const MAP_H = 24;
 
-export type ModalId = "about" | "projects" | "skills" | "contact" | null;
+export type ModalId =
+  "about" | "projects" | "skills" | "contact" | "lab" | null;
 export type Section = Exclude<ModalId, null>;
 export type Landmark = "house" | "cottage" | "gym" | "mart";
 export type RoofColor = "red" | "blue" | "green" | "orange";
@@ -80,7 +81,7 @@ export const BUILDINGS: readonly Building[] = [
     d: 3,
     h: 1.75,
     roof: "green",
-    label: "",
+    label: "DEV LAB",
     door: { x: 10, y: 4 },
   },
   {
@@ -147,8 +148,9 @@ export const INTERACTABLES: readonly Interactable[] = [
     kind: "door",
     action: {
       dialogue: [
-        "The door is locked. A note says: Back after the next sprint.",
+        "DEV LAB. A note on the door: Work in progress. Mind the wet paint.",
       ],
+      modal: "lab",
     },
   },
   {
@@ -273,6 +275,7 @@ export const FAST_TRAVEL: Record<Section, { at: Vec2; facing: Dir }> = {
   projects: { at: { x: 17, y: 7 }, facing: "up" },
   skills: { at: { x: 5, y: 17 }, facing: "up" },
   contact: { at: { x: 16, y: 18 }, facing: "up" },
+  lab: { at: { x: 10, y: 5 }, facing: "up" },
 };
 
 const SOLID = new Set(["T", "f", "B", "~", "s", "m", "p"]);

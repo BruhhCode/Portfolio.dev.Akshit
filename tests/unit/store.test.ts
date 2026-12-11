@@ -218,3 +218,14 @@ describe("sound", () => {
     expect(setMuted).toHaveBeenLastCalledWith(false);
   });
 });
+
+describe("dev lab", () => {
+  it("cottage door opens the Dev Lab", () => {
+    place({ x: 10, y: 5 }, "up");
+    s().interact();
+    for (let i = 0; i < 6 && s().dialogue.length; i++) s().interact();
+    expect(s().modal).toBe("lab");
+    s().close();
+    expect(s().modal).toBeNull();
+  });
+});

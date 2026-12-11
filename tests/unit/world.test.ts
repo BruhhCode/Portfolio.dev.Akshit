@@ -106,3 +106,12 @@ describe("world data", () => {
     }
   });
 });
+
+describe("dev lab", () => {
+  it("lab fast-travel spot faces the lab door", () => {
+    const spot = FAST_TRAVEL.lab;
+    const door = INTERACTABLES.find((i) => i.id === "cottage-door")!;
+    expect(ahead(spot.at, spot.facing)).toEqual(door.at);
+    expect(isWalkable(spot.at)).toBe(true);
+  });
+});

@@ -7,6 +7,7 @@ import type { Section } from "@/data/worldData";
 import {
   experience,
   inProgress,
+  labProjects,
   profile,
   projects,
   skillGroups,
@@ -18,6 +19,7 @@ const TITLES: Record<Section, string> = {
   projects: "Project Gym",
   skills: "Tech Mart: the Bag",
   contact: "Town Post Box",
+  lab: "Dev Lab",
 };
 
 /** The player's pixel sprite, drawn large, as the portrait on the Dev Card. */
@@ -297,11 +299,37 @@ function Contact() {
   );
 }
 
+function Lab() {
+  return (
+    <div className="space-y-5">
+      <p className="text-lg leading-relaxed">
+        On the workbench right now: websites for three companies. They go on the
+        Project Gym wall once they launch.
+      </p>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {labProjects.map((p) => (
+          <li
+            key={p.name}
+            className="rounded-lg border-2 border-ink/15 bg-white/70 p-4"
+          >
+            <h3 className="font-pixel text-xl text-ink">{p.name}</h3>
+            <p className="mt-1 text-muted">{p.kind}</p>
+            <p className="mt-2 text-sm font-semibold text-[#8a5a00]">
+              {p.status}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 const PANELS: Record<Section, () => ReactNode> = {
   about: About,
   projects: Projects,
   skills: Skills,
   contact: Contact,
+  lab: Lab,
 };
 
 export function PortfolioModal() {

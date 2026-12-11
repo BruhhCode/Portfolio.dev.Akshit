@@ -178,3 +178,10 @@ export const inProgress = [
   "Noah Digital",
   "G-Buzz Media",
 ] as const;
+
+/** What's being built in the Dev Lab. */
+export const labProjects = inProgress.map((name) => ({
+  name,
+  kind: "Company website" as const,
+  status: "In progress" as const,
+}));

@@ -42,8 +42,8 @@ function releaseFocus(e: MouseEvent<HTMLButtonElement>) {
 
 export function TopNavHUD() {
   const teleport = useGameStore((s) => s.teleport);
-  const audio = useGameStore((s) => s.audio);
-  const toggleAudio = useGameStore((s) => s.toggleAudio);
+  const isMuted = useGameStore((s) => s.isMuted);
+  const toggleMute = useGameStore((s) => s.toggleMute);
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2 sm:gap-3 sm:p-3 md:p-4">
@@ -74,13 +74,13 @@ export function TopNavHUD() {
           type="button"
           onClick={(e) => {
             releaseFocus(e);
-            toggleAudio();
+            toggleMute();
           }}
-          aria-pressed={audio}
+          aria-pressed={!isMuted}
           aria-label="Audio"
           className="font-pixel flex items-center gap-1.5 rounded-md border-2 border-ink/20 px-2 py-1 text-sm text-ink sm:ml-1 sm:px-2.5 sm:text-base hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
         >
-          <SpeakerIcon on={audio} />
+          <SpeakerIcon on={!isMuted} />
           <span aria-hidden className="hidden sm:inline">
             Audio
           </span>

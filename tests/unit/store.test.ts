@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { initialGameState, isLocked, useGameStore } from "@/store/useGameStore";
 import { FAST_TRAVEL, INTERACTABLES, NPCS } from "@/data/worldData";
 import type { Dir, Vec2 } from "@/utils/grid";
+import { soundEngine } from "@/utils/soundEngine";
 
 const s = () => useGameStore.getState();
 const place = (pos: Vec2, facing: Dir) =>
@@ -13,6 +14,7 @@ const walk = (d: Dir) => {
 };
 
 beforeEach(() => {
+  vi.restoreAllMocks();
   vi.useFakeTimers();
   vi.setSystemTime(10_000);
   useGameStore.setState(initialGameState());
@@ -155,5 +157,64 @@ describe("fast travel", () => {
     s().teleport("about");
     expect(s().dialogue).toEqual([]);
     expect(s().modal).toBe("about");
+  });
+});
+
+describe("sound", () => {
+  const spy = (name: keyof typeof soundEngine) =>
+    vi.spyOn(soundEngine, name as "playStep").mockImplementation(() => {});
+
+  it("plays a step on each new tile and a bump at a wall", () => {
+    const step = spy("playStep");
+    const bump = spy("playBump");
+    place({ x: 8, y: 8 }, "right");
+    s().tryMove("right");
+    expect(step).toHaveBeenCalledTimes(1);
+    s().finishStep();
+    place({ x: 4, y: 6 }, "up"); // (4,5) is the house wall
+    s().tryMove("up");
+    expect(bump).toHaveBeenCalledTimes(1);
+    expect(step).toHaveBeenCalledTimes(1);
+  });
+
+  it("blips when a dialogue opens and when Space moves it on", () => {
+    const blip = spy("playDialogueBlip");
+    place({ x: 13, y: 10 }, "up");
+    s().interact();
+    expect(blip).toHaveBeenCalledTimes(1);
+    s().interact();
+    expect(blip).toHaveBeenCalledTimes(2);
+  });
+
+  it("chimes at a door and on the gym mat, clicks for fast travel and closing", () => {
+    const door = spy("playDoorEnter");
+    const open = spy("playModalOpen");
+    const select = spy("playMenuSelect");
+    place({ x: 17, y: 7 }, "up");
+    s().interact(); // the gym door
+    expect(door).toHaveBeenCalledTimes(1);
+    s().close();
+    expect(select).toHaveBeenCalledTimes(1);
+    place({ x: 17, y: 8 }, "up");
+    vi.setSystemTime(20_000);
+    s().tryMove("up");
+    s().finishStep(); // onto the mat
+    expect(door).toHaveBeenCalledTimes(2);
+    s().close();
+    s().teleport("skills");
+    expect(select).toHaveBeenCalledTimes(3);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it("mute toggles the store and the engine together", () => {
+    const setMuted = vi
+      .spyOn(soundEngine, "setMuted")
+      .mockImplementation(() => {});
+    expect(s().isMuted).toBe(false);
+    s().toggleMute();
+    expect(s().isMuted).toBe(true);
+    expect(setMuted).toHaveBeenLastCalledWith(true);
+    s().toggleMute();
+    expect(setMuted).toHaveBeenLastCalledWith(false);
   });
 });

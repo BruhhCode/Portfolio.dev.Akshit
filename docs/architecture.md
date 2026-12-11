@@ -14,7 +14,7 @@ The site is now a small playable town, not a scrolling page. Sections 1 to 12 be
 - **State:** one Zustand store, `src/store/useGameStore.ts`: position, facing, step timing, dialogue, open window, screen wipe, audio. Movement is locked while a dialogue or window is open.
 - **Input:** `src/utils/input.ts` is shared by the keyboard (arrows / WASD, Space / Enter, Escape) and the touch D-pad with A / B buttons.
 - **Rendering:** R3F with an orthographic camera tilted 48°. All art is drawn at runtime on small canvases (`src/utils/pixelArtGenerator.ts`) with nearest-neighbour filtering: no image files. Unlit materials; repeated props use instanced meshes (about 40 draw calls).
-- **Sound:** `src/utils/chiptune.ts` makes blips and an original short loop with Web Audio. Off until the visitor turns it on.
+- **Sound:** `src/utils/soundEngine.ts` is one Web Audio engine: blips, steps, bumps, door and menu chimes, and an original 16-bar town loop (lead, harmony, bass at 0.03–0.055 gain). The store calls it directly. `AudioController` starts it on the first movement key, Space, Enter or tap, remembers mute in localStorage, and halves the music while a dialogue or window is open. No audio files.
 - **Tests:** Vitest covers the grid, the world (every interactable reachable from spawn) and the store. Browser checks (walking, dialogue, every window, axe, mobile, reduced motion) run with Playwright before each ship.
 - **Not used yet:** Lenis (nothing scrolls), the AI chat, MDX, the command palette and the contact form backend. Contact is a mailto link plus copy email.
 

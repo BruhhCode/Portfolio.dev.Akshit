@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { soundEngine } from "@/utils/soundEngine";
 import {
   FAST_TRAVEL,
   INTERACTABLES,
@@ -23,8 +24,6 @@ const OPPOSITE: Record<Dir, Dir> = {
   right: "left",
 };
 
-export type SoundKind = "step" | "bump" | "talk" | "open" | "close";
-
 export type GameState = {
   /** The tile the player is on (or walking to). */
   pos: Vec2;
@@ -44,11 +43,10 @@ export type GameState = {
   modal: ModalId;
   /** Bumps whenever a section opens from the world, to play the screen wipe. */
   wipe: number;
-  audio: boolean;
+  /** All sound off. The engine follows this; see AudioController. */
+  isMuted: boolean;
   npcFacing: Record<NpcId, Dir>;
   lastClosedAt: number;
-  /** Last sound requested; the audio layer plays it when `audio` is on. */
-  sound: { kind: SoundKind; id: number };
 };
 
 export type GameActions = {
@@ -56,10 +54,11 @@ export type GameActions = {
   finishStep: () => void;
   interact: () => void;
   advance: () => void;
-  openModal: (m: Section) => void;
+  /** `via` picks the sound: a door chime from the world, or the menu chime from the HUD. */
+  openModal: (m: Section, via?: "door" | "menu") => void;
   close: () => void;
   teleport: (m: Section) => void;
-  toggleAudio: () => void;
+  toggleMute: () => void;
 };
 
 export function initialGameState(): GameState {
@@ -76,13 +75,12 @@ export function initialGameState(): GameState {
     pendingModal: null,
     modal: null,
     wipe: 0,
-    audio: false,
+    isMuted: false,
     npcFacing: Object.fromEntries(NPCS.map((n) => [n.id, n.facing])) as Record<
       NpcId,
       Dir
     >,
     lastClosedAt: -Infinity,
-    sound: { kind: "step", id: 0 },
   };
 }
 
@@ -91,16 +89,13 @@ export function isLocked(s: GameState): boolean {
 }
 
 export const useGameStore = create<GameState & GameActions>()((set, get) => {
-  const play = (kind: SoundKind) =>
-    set((s) => ({ sound: { kind, id: s.sound.id + 1 } }));
-
   const openDialogue = (
     lines: readonly string[],
     speaker: string | null,
     then: Section | null,
   ) => {
     set({ dialogue: lines, dialogueIndex: 0, speaker, pendingModal: then });
-    play("talk");
+    soundEngine.playDialogueBlip();
   };
 
   return {
@@ -119,11 +114,11 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       }
       const target = ahead(s.pos, d);
       if (!isWalkable(target)) {
-        play("bump");
+        soundEngine.playBump();
         return;
       }
       set({ prev: s.pos, pos: target, moving: true, stepId: s.stepId + 1 });
-      play("step");
+      soundEngine.playStep();
     },
 
     finishStep() {
@@ -133,7 +128,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       const mat = MATS.find((m) => sameTile(m.at, s.pos));
       if (mat) {
         set({ queued: null });
-        get().openModal(mat.modal);
+        get().openModal(mat.modal, "door");
         return;
       }
       if (s.queued) {
@@ -164,7 +159,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       if (!thing) return;
       const { dialogue, modal } = thing.action;
       if (dialogue?.length) openDialogue(dialogue, null, modal ?? null);
-      else if (modal) get().openModal(modal);
+      else if (modal) get().openModal(modal, "door");
     },
 
     advance() {
@@ -172,7 +167,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       if (!s.dialogue.length) return;
       if (s.dialogueIndex < s.dialogue.length - 1) {
         set({ dialogueIndex: s.dialogueIndex + 1 });
-        play("talk");
+        soundEngine.playDialogueBlip();
         return;
       }
       const then = s.pendingModal;
@@ -183,19 +178,20 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         pendingModal: null,
         lastClosedAt: Date.now(),
       });
-      if (then) get().openModal(then);
+      if (then) get().openModal(then, "door");
     },
 
-    openModal(m) {
+    openModal(m, via = "menu") {
       set((s) => ({ modal: m, wipe: s.wipe + 1 }));
-      play("open");
+      if (via === "door") soundEngine.playDoorEnter();
+      else soundEngine.playModalOpen();
     },
 
     close() {
       const s = get();
       if (s.modal) {
         set({ modal: null, lastClosedAt: Date.now() });
-        play("close");
+        soundEngine.playMenuSelect();
       } else if (s.dialogue.length) {
         set({
           dialogue: [],
@@ -208,6 +204,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
     },
 
     teleport(m) {
+      soundEngine.playMenuSelect();
       const spot = FAST_TRAVEL[m];
       set((s) => ({
         pos: spot.at,
@@ -224,8 +221,11 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       get().openModal(m);
     },
 
-    toggleAudio() {
-      set((s) => ({ audio: !s.audio }));
+    toggleMute() {
+      const isMuted = !get().isMuted;
+      set({ isMuted });
+      soundEngine.setMuted(isMuted);
+      if (!isMuted) soundEngine.playMenuSelect();
     },
   };
 });

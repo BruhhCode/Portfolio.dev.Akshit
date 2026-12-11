@@ -1,23 +1,59 @@
 "use client";
 
 import { useEffect } from "react";
-import { useGameStore } from "@/store/useGameStore";
-import { blip, startMusic, stopMusic } from "@/utils/chiptune";
+import { isLocked, useGameStore } from "@/store/useGameStore";
+import { soundEngine } from "@/utils/soundEngine";
 
-/** Plays the tune and the sound effects while Audio is on. Renders nothing. */
+const MUTE_KEY = "devtown-muted";
+const UNLOCK_KEYS = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "KeyW",
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "Space",
+  "Enter",
+]);
+
+/**
+ * Connects the sound engine to the page. Renders nothing.
+ * - Starts audio on the visitor's first movement key, Space, Enter, click or tap, as browsers
+ *   require.
+ * - Remembers the mute choice between visits.
+ * - Halves the music while a dialogue or window is open.
+ */
 export function AudioController() {
-  const audio = useGameStore((s) => s.audio);
-  const sound = useGameStore((s) => s.sound);
-
   useEffect(() => {
-    if (!audio) return;
-    startMusic();
-    return stopMusic;
-  }, [audio]);
+    if (localStorage.getItem(MUTE_KEY) === "1") {
+      useGameStore.setState({ isMuted: true });
+      soundEngine.setMuted(true);
+    }
+    const unsubscribe = useGameStore.subscribe((s, prev) => {
+      if (s.isMuted !== prev.isMuted)
+        localStorage.setItem(MUTE_KEY, s.isMuted ? "1" : "0");
+      const locked = isLocked(s);
+      if (locked !== isLocked(prev)) soundEngine.setDucked(locked);
+    });
 
-  useEffect(() => {
-    if (audio && sound.id > 0) blip(sound.kind);
-  }, [audio, sound]);
+    const unlock = () => {
+      soundEngine.unlock();
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (UNLOCK_KEYS.has(e.code)) unlock();
+    };
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, []);
 
   return null;
 }

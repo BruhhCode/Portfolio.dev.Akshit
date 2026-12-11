@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useGameStore } from "@/store/useGameStore";
 import { pressA, typing } from "@/utils/input";
+import { soundEngine } from "@/utils/soundEngine";
 
 const CHARS_PER_SECOND = 42;
+/** One blip every few letters keeps the chatter light; the opening blip comes from the store. */
+const BLIP_EVERY = 3;
 
 /** Types one line out character by character; A (or a click) finishes it, then moves on. */
 function Line({ text }: { text: string }) {
@@ -20,10 +23,12 @@ function Line({ text }: { text: string }) {
     }
     typing.active = true;
     typing.finish = () => setShown(text.length);
-    const id = setInterval(
-      () => setShown((n) => Math.min(text.length, n + 1)),
-      1000 / CHARS_PER_SECOND,
-    );
+    let typed = 0;
+    const id = setInterval(() => {
+      typed++;
+      if (typed % BLIP_EVERY === 0) soundEngine.playDialogueBlip();
+      setShown((n) => Math.min(text.length, n + 1));
+    }, 1000 / CHARS_PER_SECOND);
     return () => {
       clearInterval(id);
       typing.active = false;

@@ -61,10 +61,10 @@ export type Building = {
 };
 
 export const BUILDINGS: readonly Building[] = [
-  { id: "house", x: 2, y: 3, w: 4, d: 3, h: 1.5, roof: "orange", label: "HOME", door: { x: 3, y: 5 } },
-  { id: "cottage", x: 9, y: 2, w: 3, d: 3, h: 1.3, roof: "green", label: "", door: { x: 10, y: 4 } },
-  { id: "gym", x: 15, y: 3, w: 6, d: 4, h: 2.1, roof: "red", label: "PROJECT GYM", door: { x: 17, y: 6 } },
-  { id: "mart", x: 3, y: 14, w: 5, d: 3, h: 1.7, roof: "blue", label: "TECH MART", door: { x: 5, y: 16 } },
+  { id: "house", x: 2, y: 3, w: 4, d: 3, h: 2, roof: "orange", label: "HOME", door: { x: 3, y: 5 } },
+  { id: "cottage", x: 9, y: 2, w: 3, d: 3, h: 1.75, roof: "green", label: "", door: { x: 10, y: 4 } },
+  { id: "gym", x: 15, y: 3, w: 6, d: 4, h: 2.75, roof: "red", label: "PROJECT GYM", door: { x: 17, y: 6 } },
+  { id: "mart", x: 3, y: 14, w: 5, d: 3, h: 2.25, roof: "blue", label: "TECH MART", door: { x: 5, y: 16 } },
 ];
 
 export type Action = { dialogue?: readonly string[]; modal?: Section };

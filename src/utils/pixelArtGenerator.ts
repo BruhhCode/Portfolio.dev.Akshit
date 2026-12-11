@@ -115,7 +115,13 @@ function px(ctx: CanvasRenderingContext2D, x: number, y: number, c: string, w = 
 function drawGrass(ctx: CanvasRenderingContext2D, tx: number, ty: number, under: string) {
   const ox = tx * TILE_PX;
   const oy = ty * TILE_PX;
-  px(ctx, ox, oy, under === "T" ? C.grassShadow : C.grass, TILE_PX, TILE_PX);
+  px(ctx, ox, oy, C.grass, TILE_PX, TILE_PX);
+  if (under === "T") {
+    // A round shadow under the tree's canopy.
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++)
+        if (((x - 7.5) / 7.5) ** 2 + ((y - 9) / 6) ** 2 <= 1) px(ctx, ox + x, oy + y, C.grassShadow);
+  }
   for (let i = 0; i < 7; i++) {
     const x = Math.floor(rand(tx, ty, i) * 16);
     const y = Math.floor(rand(tx, ty, i + 9) * 16);
@@ -401,10 +407,11 @@ export function makeWallTexture(b: Building): THREE.CanvasTexture {
 
   const doorX = (b.door.x - b.x) * TILE_PX;
   const doorH = Math.min(h - 6, 18);
-  // Windows on every tile column except the door's.
+  // Windows on every tile column except the door's, and a second storey on tall buildings.
+  const lowY = h - doorH + 1;
   for (let i = 0; i < b.w; i++) {
-    if (i * TILE_PX === doorX) continue;
-    drawWindow(ctx, i * TILE_PX + 4, Math.max(4, h - doorH - 1), 8, 8);
+    if (i * TILE_PX !== doorX) drawWindow(ctx, i * TILE_PX + 4, lowY, 8, 8);
+    if (h >= 40 && Math.abs(i * TILE_PX - doorX) > TILE_PX) drawWindow(ctx, i * TILE_PX + 4, lowY - 16, 8, 6);
   }
   // Door
   const dy = h - doorH;
@@ -424,7 +431,7 @@ export function makeWallTexture(b: Building): THREE.CanvasTexture {
   if (b.label) {
     const boardW = b.label.length * 4 + 5;
     const bx = Math.round(w / 2 - boardW / 2);
-    const by = 2;
+    const by = h >= 40 ? 2 : Math.max(2, h - doorH - 11);
     px(ctx, bx - 1, by - 1, C.outline, boardW + 2, 9);
     px(ctx, bx, by, s.board ?? C.wood, boardW, 7);
     drawText(ctx, b.label, w / 2, by + 1, "#ffffff");

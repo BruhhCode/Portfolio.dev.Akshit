@@ -18,7 +18,7 @@ export function viewExtent(
 }
 
 /** Camera distance so about `tilesTall` tiles show top to bottom and at least 9 across. */
-export function cameraDistance(aspect: number, tilesTall = 12): number {
+export function cameraDistance(aspect: number, tilesTall = 14): number {
   const tall = (tilesTall * Math.sin(ELEVATION)) / (2 * TAN);
   const wide = MIN_TILES_WIDE / (aspect * 2 * TAN);
   return Math.max(tall, wide);

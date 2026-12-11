@@ -12,7 +12,8 @@ import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
 import { NPCs } from "./NPC";
 import { Player } from "./Player";
-import { WorldMap } from "./WorldMap";
+import { Props } from "./Props";
+import { Terrain } from "./Terrain";
 
 /** The 3D town. Rendered on the client only; the portfolio itself lives in the DOM UI. */
 export default function GameCanvas() {
@@ -26,11 +27,15 @@ export default function GameCanvas() {
       gl={{ antialias: true, powerPreference: "high-performance" }}
       aria-hidden
       className="touch-none"
+      onCreated={({ scene }) => {
+        (window as unknown as { __scene: unknown }).__scene = scene;
+      }}
     >
-      <color attach="background" args={["#2c7640"]} />
+      <color attach="background" args={["#3d7a3a"]} />
       <PerspectiveCamera makeDefault fov={FOV} near={1} far={120} />
       <Lighting tier={tier} />
-      <WorldMap reducedMotion={reducedMotion} />
+      <Terrain tier={tier} reducedMotion={reducedMotion} />
+      <Props reducedMotion={reducedMotion} />
       <Buildings reducedMotion={reducedMotion} />
       <NPCs reducedMotion={reducedMotion} />
       <Player reducedMotion={reducedMotion} />

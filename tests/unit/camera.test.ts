@@ -29,9 +29,9 @@ describe("camera math", () => {
     }
   });
 
-  it("cameraDistance grows on narrow screens and shows about 12 tiles on wide ones", () => {
+  it("cameraDistance grows on narrow screens and shows about 14 tiles on wide ones", () => {
     expect(cameraDistance(0.45)).toBeGreaterThan(cameraDistance(1.6));
-    expect(viewExtent(cameraDistance(1.6), 1.6).d).toBeCloseTo(12, 0);
+    expect(viewExtent(cameraDistance(1.6), 1.6).d).toBeCloseTo(14, 0);
     expect(viewExtent(cameraDistance(0.45), 0.45).w).toBeGreaterThanOrEqual(
       9 - 1e-9,
     );

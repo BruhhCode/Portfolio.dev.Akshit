@@ -93,45 +93,12 @@ function House({ b }: { b: Building }) {
   );
 }
 
-/** A soft glow on the Project Gym's mat, so the entrance invites a step. */
-function MatGlow({ animate }: { animate: boolean }) {
-  const material = useRef<THREE.MeshBasicMaterial>(null);
-  useFrame(({ clock }) => {
-    if (material.current)
-      material.current.opacity = animate
-        ? 0.22 + Math.sin(clock.elapsedTime * 3) * 0.14
-        : 0.28;
-  });
-  return (
-    <>
-      {MATS.map((m) => (
-        <mesh
-          key={`${m.at.x},${m.at.y}`}
-          position={[m.at.x, 0.02, m.at.y]}
-          rotation-x={-Math.PI / 2}
-        >
-          <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial
-            ref={material}
-            color="#ffc06a"
-            transparent
-            opacity={0.3}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-          />
-        </mesh>
-      ))}
-    </>
-  );
-}
-
 export function Buildings({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <>
       {BUILDINGS.map((b) => (
         <House key={b.id} b={b} />
       ))}
-      <MatGlow animate={!reducedMotion} />
     </>
   );
 }

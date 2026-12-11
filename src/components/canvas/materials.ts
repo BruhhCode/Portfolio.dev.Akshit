@@ -20,7 +20,8 @@ function toonGradient(): THREE.DataTexture {
 
 const cache = new Map<string, THREE.MeshToonMaterial>();
 
-/** A shared toon material per colour. Do not dispose: other meshes use it. */
+/** A shared toon material per colour. Do not dispose: other meshes use it. Instanced meshes use
+ * white and colour each copy. */
 export function toon(color: string): THREE.MeshToonMaterial {
   let m = cache.get(color);
   if (!m) {
@@ -30,5 +31,14 @@ export function toon(color: string): THREE.MeshToonMaterial {
   return m;
 }
 
-/** Outline colour and width shared by everything outlined. */
-export const OUTLINE = { color: "#1d2233", thickness: 0.035 } as const;
+/** Faceted copy of a geometry: one normal per face, for the low-poly look under toon shading. */
+export function faceted<T extends THREE.BufferGeometry>(
+  g: T,
+): THREE.BufferGeometry {
+  const flat = g.index ? g.toNonIndexed() : g;
+  flat.computeVertexNormals();
+  return flat;
+}
+
+/** Outline colour, and width in device pixels (drei measures it on screen), for everything outlined. */
+export const OUTLINE = { color: "#1d2233", thickness: 3 } as const;

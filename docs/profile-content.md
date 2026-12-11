@@ -76,16 +76,17 @@ Résumé-verified facts:
 
 **Honest limits (shown on the page — it's the brand):** not yet tested on physical devices or with real AdMob/Billing IDs; no iOS build yet (needs Mac + Xcode); some art is temporary and listed for replacement.
 
-**Human ⟷ AI split:** TBD from Akshit (suggested starting point to confirm: Human 45 / AI-assisted 40 / AI-generated 15).
+**Human ⟷ AI split (set by Akshit: "a bit AI-dominant"):** Human 25 / AI-assisted 35 / AI-generated 40. Direction — design, architecture, game rules and review are human decisions; most code is AI-written and then reviewed and tested (280 tests).
 
-### 3.2 Castlebound — 2.5D medieval runner (second game)
-- Mobile-oriented 2.5D runner; protagonist *Solen, the Gatekeeper's Apprentice*; ancient golden magic; run, jump, double-jump, slide, obstacles, coins. Status: in development. **Need:** engine/stack, screenshot, status.
+### 3.2 Castlebound — 2.5D medieval runner (second game) — **ON HOLD, NOT ON THE SITE**
+> Decision: Castlebound stays off the site (and out of Ask Akshit) until it's further along. Details kept here for later.
+- Mobile-oriented 2.5D runner; protagonist *Solen, the Gatekeeper's Apprentice*; ancient golden magic; run, jump, double-jump, slide, obstacles, coins. Status: in development. 
 
 ### 3.3 Deal Canvas — deal & coupon aggregator
 - Live: **https://dealscanvas.com**
 - Brings product listings, offers and coupons from multiple retailers into one place; discovery, category browsing, brand exploration.
 - Stack: React, TanStack Start, TypeScript, Supabase, PostgreSQL, Node.js, Tailwind CSS.
-- **Need:** 2–3 screenshots (I can capture them from the live site), data-pipeline details (how deals are ingested), human/AI split.
+- Human ⟷ AI split: 25 / 35 / 40. **Need:** 2–3 screenshots (can be captured from the live site) and how deals are ingested.
 
 ### 3.4 Company websites — *in progress, "Coming soon" cards*
 | Project | Status |
@@ -94,7 +95,7 @@ Résumé-verified facts:
 | Noah Digital | In progress |
 | G-Buzz Media | In progress |
 
-Rendered as locked/"shipping soon" cards (with a subtle progress state) — they signal a pipeline of client work. Each can be upgraded to a full case study when live. **Need:** industry, stack, and whether names may be shown publicly.
+Rendered as locked/"shipping soon" cards (with a subtle progress state) — they signal a pipeline of client work. Each can be upgraded to a full case study when live. Names **approved for public use**. Human ⟷ AI split (all three): 20 / 30 / 50 until each has its own numbers. **Need:** industry and stack per site.
 
 ### 3.5 Earlier work (collapsed "Archive" row, low prominence)
 - Personal portfolio v1 (React/JS/HTML/CSS) — "how it evolved to v2".
@@ -162,12 +163,12 @@ Rules: tokens from `design.md` override library defaults; verify each component 
 
 ## 8. Still needed from Akshit
 
-1. Castlebound: engine, screenshot, status.
-2. Human ⟷ AI split estimate for BLOCKLY, Deal Canvas, Castlebound.
-3. Company sites (Bapstar Group, Noah Digital, G-Buzz Media): may names be shown? industry? stack?
+1. ~~Castlebound~~ — on hold.
+2. ~~AI split~~ — decided (AI-dominant, see §3).
+3. Company sites: industry + stack per site (names approved).
 4. Confirm the IBRA internal-impact paragraph (§2) is accurate.
 5. Skill levels.
-6. Availability (full-time / freelance / both) and domain name.
+6. Domain name. (Availability decided: **open to full-time roles and freelance projects**.)
 7. X/Twitter or other links (optional). Demo video of BLOCKLY gameplay (optional, high impact).
 
 ---
@@ -201,6 +202,7 @@ Both share copy and layout; only the visual layer differs. Winner ships, loser d
 
 - Akshit Sharma is an AI engineer and full-stack developer in the Greater Delhi Area, India. B.Tech CSE (Data Science), DIT University, Dehradun (2022–2026).
 - Since Jan 2026: Software Engineer, AI Product Development at IBRA Digital Group — AI apps, Supabase/PostgreSQL with Row Level Security, OpenAI/Claude integrations, n8n/Make automations that cut operational overhead by 40%.
-- Projects: BLOCKLY (Godot 3D puzzle game, 280 tests, release-candidate APK), Castlebound (2.5D runner in development), Deal Canvas (dealscanvas.com), and upcoming company sites for Bapstar Group, Noah Digital and G-Buzz Media.
+- Open to full-time roles and freelance projects.
+- Projects: BLOCKLY (Godot 3D puzzle game, 280 tests, release-candidate APK), Deal Canvas (dealscanvas.com), and upcoming company sites for Bapstar Group, Noah Digital and G-Buzz Media.
 - Stack: Next.js, React, TypeScript, Tailwind, Node.js, Supabase/PostgreSQL, Python, Godot/GDScript, OpenAI & Claude APIs, n8n, Make, Vercel.
 - Languages: English, Hindi, Punjabi. LinkedIn linked on the site.

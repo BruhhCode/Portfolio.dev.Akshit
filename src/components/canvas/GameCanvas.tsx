@@ -8,7 +8,6 @@ import { CameraRig } from "./CameraRig";
 import { NPCs } from "./NPC";
 import { Player } from "./Player";
 import { WorldMap } from "./WorldMap";
-import { useKeyboard } from "./useKeyboard";
 
 function NoWebGL() {
   return (
@@ -24,7 +23,6 @@ function NoWebGL() {
 /** The 3D town. Rendered on the client only; the portfolio itself lives in the DOM UI. */
 export default function GameCanvas() {
   const reducedMotion = useReducedMotion() ?? false;
-  useKeyboard();
 
   return (
     <Canvas

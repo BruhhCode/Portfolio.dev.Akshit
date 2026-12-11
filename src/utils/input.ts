@@ -22,8 +22,15 @@ export function releaseAll() {
   held.dir = null;
 }
 
-/** The A button: talk, read, open, or move the dialogue on. */
+/** Set by the dialogue box while a line is still typing out; A finishes the line first. */
+export const typing: { active: boolean; finish: () => void } = { active: false, finish: () => {} };
+
+/** The A button: finish the line being typed, or talk, read, open, or move the dialogue on. */
 export function pressA() {
+  if (typing.active) {
+    typing.finish();
+    return;
+  }
   useGameStore.getState().interact();
 }
 

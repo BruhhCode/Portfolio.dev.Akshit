@@ -1,23 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Anybody, Geist_Mono, Instrument_Sans } from "next/font/google";
+import { Overpass, Overpass_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Nav } from "@/components/site/nav";
 import { Footer } from "@/components/site/footer";
-import { themeScript } from "@/components/site/theme";
 import { Overlays } from "@/components/site/overlays";
 import { MotionProvider } from "@/components/site/motion-provider";
 import { profile } from "@/content/profile";
 import { isIndexable, siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument-sans",
-  subsets: ["latin"],
-  axes: ["wdth"],
-});
-const anybody = Anybody({ variable: "--font-anybody", subsets: ["latin"], axes: ["wdth"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Overpass descends from Highway Gothic, the lettering of road signs: the type of a route.
+const overpass = Overpass({ variable: "--font-overpass", subsets: ["latin"] });
+const overpassMono = Overpass_Mono({ variable: "--font-overpass-mono", subsets: ["latin"] });
 
 const description =
   "Akshit Sharma — AI engineer and full-stack developer. I build products, AI automations and mobile games with Next.js, React, TypeScript, Supabase and Godot.";
@@ -42,23 +37,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#17153f" },
-    { media: "(prefers-color-scheme: light)", color: "#f4f3fb" },
-  ],
+  themeColor: "#cfe2f3",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      data-theme="light"
-      suppressHydrationWarning
-      className={`${instrumentSans.variable} ${anybody.variable} ${geistMono.variable}`}
+      className={`${overpass.variable} ${overpassMono.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

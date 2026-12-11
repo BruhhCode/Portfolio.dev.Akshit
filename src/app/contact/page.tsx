@@ -29,7 +29,7 @@ export default function ContactPage() {
               alt="Akshit Sharma"
               width={72}
               height={72}
-              className="size-16 rounded-full object-cover ring-4 ring-butter"
+              className="size-16 rounded-full object-cover ring-4 ring-sun"
             />
             <div>
               <p className="font-medium text-text-strong">{profile.name}</p>

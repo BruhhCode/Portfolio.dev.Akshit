@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn, uiEvents } from "@/lib/utils";
-import { ThemeToggle } from "./theme";
 
 const links = [
   { href: "/work", label: "Work" },
@@ -17,17 +16,21 @@ const links = [
 
 export function Logo() {
   return (
-    <Link href="/" className="group flex items-center gap-2.5" aria-label="Akshit Sharma, home">
-      {/* 2×2 block mark in the wall's colours; the pieces shift on hover. */}
-      <span aria-hidden className="grid size-5 grid-cols-2 gap-[2px]">
-        <span className="rounded-[2px] bg-flamingo transition-transform duration-300 group-hover:-translate-y-0.5" />
-        <span className="rounded-[2px] bg-butter" />
-        <span className="rounded-[2px] bg-mint" />
-        <span className="rounded-[2px] bg-cobalt transition-transform duration-300 group-hover:translate-x-0.5 dark:bg-paper" />
-      </span>
-      <span className="font-display text-[1.05rem] font-bold tracking-tight text-text-strong [font-stretch:115%]">
-        Akshit Sharma
-      </span>
+    <Link href="/" className="group flex items-center gap-2" aria-label="Akshit Sharma, home">
+      {/* Route mark: a dot on a short trail, the same language as the home page route. */}
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6">
+        <path
+          d="M3 19c5 0 5-8 10-8s4-6 8-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray="0.5 4"
+          className="text-text-strong/50"
+        />
+        <circle cx="21" cy="5" r="3" className="fill-sun transition-transform duration-300 group-hover:scale-125 [transform-box:fill-box] [transform-origin:center]" />
+      </svg>
+      <span className="text-[1.05rem] font-extrabold tracking-tight text-text-strong">Akshit Sharma</span>
     </Link>
   );
 }
@@ -56,11 +59,17 @@ export function Nav() {
         transition={{ duration: 0.2, ease: "easeOut" }}
         onFocusCapture={() => setHidden(false)}
         className={cn(
-          "fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors",
-          scrolled ? "border-border bg-bg/80" : "border-transparent bg-transparent",
+          "fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-colors",
         )}
       >
-        <div className="container-page flex h-16 items-center justify-between gap-4">
+        <div
+          className={cn(
+            "mx-auto flex h-14 max-w-[1180px] items-center justify-between gap-4 rounded-full border px-4 backdrop-blur-md transition-[background,border-color,box-shadow] sm:px-5",
+            scrolled
+              ? "border-white/60 bg-white/80 shadow-[0_8px_30px_-12px_rgb(14_34_56/0.25)]"
+              : "border-transparent bg-white/40",
+          )}
+        >
           <Logo />
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {links.map((l) => {
@@ -95,7 +104,6 @@ export function Nav() {
             >
               Search <span className="kbd">⌘K</span>
             </button>
-            <ThemeToggle />
             <button
               type="button"
               onClick={() => uiEvents.openChat()}
@@ -122,7 +130,7 @@ export function Nav() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-bg pt-20 md:hidden"
+            className="fixed inset-0 z-40 bg-bg pt-24 md:hidden"
           >
             <nav aria-label="Mobile" className="container-page flex flex-col gap-1">
               {[{ href: "/", label: "Home" }, ...links].map((l, i) => (
@@ -144,7 +152,7 @@ export function Nav() {
               <div className="mt-6 flex gap-3">
                 <button
                   type="button"
-                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-md)] bg-accent font-medium text-accent-fg"
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent font-semibold text-accent-fg"
                   onClick={() => {
                     setOpen(false);
                     uiEvents.openChat();
@@ -154,7 +162,7 @@ export function Nav() {
                 </button>
                 <button
                   type="button"
-                  className="inline-flex h-11 flex-1 items-center justify-center rounded-[var(--radius-md)] border border-border font-medium text-text-strong"
+                  className="inline-flex h-11 flex-1 items-center justify-center rounded-full border border-border font-semibold text-text-strong"
                   onClick={() => {
                     setOpen(false);
                     uiEvents.openPalette();

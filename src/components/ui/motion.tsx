@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Layout wrapper kept for its API. Scroll fade-ins were removed on purpose: the page has one
- * orchestrated motion moment (the hero block wall) and everything else stays still.
+ * motion moment (the scroll-drawn route on the home page) and everything else stays still.
  */
 export function Reveal({
   children,

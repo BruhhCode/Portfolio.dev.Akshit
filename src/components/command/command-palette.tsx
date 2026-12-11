@@ -8,7 +8,6 @@ import {
   FlaskConical,
   Home,
   Mail,
-  Moon,
   Shuffle,
   Sparkles,
   User,
@@ -20,7 +19,6 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { profile } from "@/content/profile";
 import { projectsData } from "@/content/projects";
 import { uiEvents } from "@/lib/utils";
-import { toggleTheme } from "@/components/site/theme";
 
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -123,9 +121,6 @@ export default function CommandPalette() {
               onSelect={() => run(() => window.open(profile.links.linkedin, "_blank", "noopener"))}
             >
               Open LinkedIn
-            </Item>
-            <Item icon={<Moon />} onSelect={() => run(toggleTheme)}>
-              Toggle theme
             </Item>
             <Item
               icon={<Shuffle />}

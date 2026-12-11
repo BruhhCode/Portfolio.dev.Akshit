@@ -115,7 +115,7 @@ export function MiniBlocks() {
       <div className="mb-4 flex items-end justify-between">
         <div>
           <p className="eyebrow">Score</p>
-          <p className="font-display text-3xl font-bold [font-stretch:110%] text-text-strong tabular-nums" aria-live="polite">
+          <p className="font-display text-3xl font-bold text-text-strong tabular-nums" aria-live="polite">
             {score}
           </p>
         </div>
@@ -123,7 +123,7 @@ export function MiniBlocks() {
           <p className="eyebrow flex items-center justify-end gap-1">
             <Trophy className="size-3 text-accent" /> Best
           </p>
-          <p className="font-display text-xl font-bold text-muted [font-stretch:110%] tabular-nums">{best}</p>
+          <p className="font-display text-xl font-bold text-muted tabular-nums">{best}</p>
         </div>
       </div>
 

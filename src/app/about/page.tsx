@@ -61,8 +61,7 @@ export default function AboutPage() {
           </div>
         </div>
         <Reveal className="relative mx-auto w-full max-w-[420px]">
-          {/* Duotone: the photo's light and shade, recoloured into the site's cobalt. */}
-          <div className="overflow-hidden rounded-[var(--radius-xl)] bg-cobalt">
+          <div className="overflow-hidden rounded-[var(--radius-xl)]">
             <Image
               src="/images/profile/brand-orange-polo.webp"
               alt="Akshit Sharma smiling, wearing a black zip polo."
@@ -70,7 +69,7 @@ export default function AboutPage() {
               height={1254}
               priority
               sizes="(min-width: 1024px) 420px, 90vw"
-              className="h-auto w-full mix-blend-luminosity contrast-[1.1]"
+              className="h-auto w-full"
             />
           </div>
           <dl className="absolute -bottom-6 left-6 flex gap-6 rounded-[var(--radius-lg)] border border-border bg-surface-1/95 px-5 py-3 backdrop-blur">

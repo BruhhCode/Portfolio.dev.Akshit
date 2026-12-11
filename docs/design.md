@@ -1,21 +1,19 @@
 # Design System
 
-> **v2 direction (current).** The orange-on-black look below was replaced. Where this section and the older
-> sections disagree, this section wins.
+> **v3 direction (current): "The Route".** Earlier directions (orange-on-black, then the cobalt block wall)
+> were dropped. Where this note and the older sections disagree, this note wins.
 >
-> - **Idea:** "built block by block". The hero is a wall of game blocks (from BLOCKLY) that spells AKSHIT,
->   dodges the pointer, and bursts and rebuilds into BUILDS / WITH AI / + CODE on click. It is the page's one
->   orchestrated motion moment; everything else stays still (no scroll fade-ins).
-> - **Palette:** cobalt `#2F2CE0` (brand, hero panel, primary buttons), ink `#17153F` (text, dark theme
->   background, Lab panel), paper `#F4F3FB` (light background), flamingo `#FF77B7`, butter `#FFD448`,
->   mint `#4FE0B0` (blocks, covers, step markers). Light is the default theme; dark uses ink, not black.
-> - **Split bar:** human = mint/green, AI-assisted = butter, AI-generated = flamingo.
-> - **Type:** Anybody (variable width, set wide at 108–125%) for headings and display; Instrument Sans for
->   body; Geist Mono only for keyboard hints. No italic serif accents, no all-caps mono labels.
-> - **Shapes:** large rounded panels (32px) for the hero and Lab, pill buttons, small-radius blocks.
-> - **Photos:** the colour portrait is shown as a cobalt duotone; the mono square is the avatar.
-> - Tokens live in `src/app/globals.css`; the wall is `src/components/hero/block-wall.tsx` with the
->   font in `src/lib/block-font.ts`.
+> - **Idea:** the home page is one journey from dawn to night. A route line draws itself down the page as
+>   you scroll, with a sun-gold "you are here" dot; each chapter of the story is a stop (2022 DIT University,
+>   Deal Canvas, 2026 IBRA, BLOCKLY, graduation, now, next). Stops fill with gold when the dot reaches them.
+>   This scroll-linked route is the only orchestrated motion; nothing fades in on scroll.
+> - **Sky palette:** dawn `#CFE2F3`, morning `#E6EEF6`, noon `#F4E9E1`, apricot `#F7DCC6`, peach `#F2BFA6`,
+>   rose `#D99AAE`, mauve `#B58AB8` (sunset band only), dusk `#3E3170`, night `#221D4A`, midnight `#14122E`.
+>   Sun gold `#F6B53B` for the dot, reached stops and night buttons. Ink `#0E2238` text by day, starlight
+>   `#F3EEFF` by night (`data-tone="night"` swaps the tokens). No separate dark mode.
+> - **Type:** Overpass (from Highway Gothic, road-sign lettering) for everything; big milestone years in
+>   its extra-light weight; Overpass Mono only for keyboard hints.
+> - **Code:** `src/components/journey/route.tsx` (route drawing), `stop.tsx` (stop layout), `src/app/page.tsx`.
 
 > Visual language for Akshit's portfolio. Companion to [`ui-ux-layout.md`](./ui-ux-layout.md) (structure) and [`architecture.md`](./architecture.md) (implementation).
 > All tokens below are intended to be copied into `src/styles/tokens.css` as Tailwind v4 `@theme` variables.

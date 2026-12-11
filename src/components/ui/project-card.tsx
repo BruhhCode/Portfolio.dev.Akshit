@@ -22,35 +22,23 @@ export function StatusBadge({ project }: { project: Project }) {
   );
 }
 
-const coverTones = [
-  { bg: "bg-butter", block: "bg-ink/85" },
-  { bg: "bg-mint", block: "bg-ink/85" },
-  { bg: "bg-flamingo", block: "bg-ink/85" },
+// Each fallback cover is a slice of the home page's sky.
+const coverSkies = [
+  "bg-[linear-gradient(160deg,var(--color-dawn),var(--color-apricot))]",
+  "bg-[linear-gradient(160deg,var(--color-apricot),var(--color-rose))]",
+  "bg-[linear-gradient(160deg,var(--color-morning),var(--color-peach))]",
 ];
 
-/** Branded cover for projects without screenshots yet: a colour panel with a game piece. */
+/** Branded cover for projects without screenshots yet: a slice of sky with the project name. */
 export function CoverFallback({ project, className }: { project: Project; className?: string }) {
-  const tone = coverTones[[...project.slug].reduce((n, c) => n + c.charCodeAt(0), 0) % coverTones.length];
-  // An L-shaped piece, as in the game, set in the corner.
-  const piece = [1, 0, 1, 0, 1, 1];
+  const sky = coverSkies[[...project.slug].reduce((n, c) => n + c.charCodeAt(0), 0) % coverSkies.length];
   return (
-    <div className={cn("relative flex items-end overflow-hidden p-6", tone.bg, className)}>
-      <div aria-hidden className="absolute top-6 right-6 grid grid-cols-2 gap-1">
-        {piece.map((on, i) => (
-          <span
-            key={i}
-            className={cn(
-              "size-5 rounded-[4px] transition-transform duration-300 sm:size-6",
-              on ? tone.block : "bg-transparent",
-              "group-hover/spot:-translate-y-1",
-            )}
-            style={{ transitionDelay: `${i * 30}ms` }}
-          />
-        ))}
-      </div>
-      <p className="display relative text-[clamp(1.8rem,2.6vw,2.4rem)] !leading-none text-ink">
-        {project.title}
-      </p>
+    <div className={cn("relative flex items-end overflow-hidden p-6", sky, className)}>
+      <div
+        aria-hidden
+        className="absolute top-6 right-6 size-14 rounded-full bg-[radial-gradient(circle,var(--color-sun),rgb(246_181_59/0)_70%)]"
+      />
+      <p className="display relative text-[clamp(1.8rem,2.6vw,2.4rem)] text-ink">{project.title}</p>
     </div>
   );
 }
@@ -93,7 +81,7 @@ export function ProjectCard({
             <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-md)] border border-border bg-border sm:grid-cols-4">
               {project.metrics.map((m) => (
                 <div key={m.label} className="bg-surface-1 p-3.5">
-                  <dd className="font-display text-xl font-bold text-text-strong tabular-nums [font-stretch:110%]">{m.value}</dd>
+                  <dd className="font-display text-xl font-bold text-text-strong tabular-nums">{m.value}</dd>
                   <dt className="mt-0.5 text-[0.72rem] leading-snug text-muted">{m.label}</dt>
                 </div>
               ))}

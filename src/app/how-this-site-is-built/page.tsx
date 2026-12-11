@@ -10,7 +10,7 @@ const stack = [
   ["Framework", "Next.js 16 (App Router, Cache Components) on React 19"],
   ["Language", "TypeScript, strict"],
   ["Styling", "Tailwind CSS v4 with design tokens as CSS variables"],
-  ["Motion", "A canvas block wall in the hero, Motion for React for small UI moments. Reduced-motion is respected everywhere."],
+  ["Motion", "A scroll-drawn SVG route on the home page, Motion for React for small UI moments. Reduced-motion is respected everywhere."],
   ["AI", "Vercel AI SDK 7 through AI Gateway, streaming, grounded only in this site's content"],
   ["Content", "Typed TypeScript content validated with Zod at build time"],
   ["Hosting", "Vercel — preview deploy per branch, staging, then production"],

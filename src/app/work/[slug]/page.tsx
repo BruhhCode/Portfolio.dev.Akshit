@@ -94,7 +94,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-lg)] border border-border bg-border md:grid-cols-4">
               {project.metrics.map((m) => (
                 <div key={m.label} className="bg-bg p-5">
-                  <dd className="font-display text-2xl font-bold text-text-strong tabular-nums [font-stretch:110%] md:text-3xl">
+                  <dd className="font-display text-2xl font-bold text-text-strong tabular-nums md:text-3xl">
                     {m.value}
                   </dd>
                   <dt className="mt-1 text-sm text-muted">{m.label}</dt>

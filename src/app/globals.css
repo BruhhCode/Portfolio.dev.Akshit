@@ -1,12 +1,14 @@
 @import "tailwindcss";
 
-/* Light is the default theme; dark is applied via [data-theme="dark"] on <html>. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/*
+ * v3 "The Route": the home page is one journey from dawn to night. Inner pages live in the
+ * morning (light). There is no separate dark theme: the night is part of the journey.
+ */
 
 @theme inline {
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-anybody), var(--font-instrument-sans), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-overpass-mono), ui-monospace, SFMono-Regular, monospace;
 
   --color-bg: var(--bg);
   --color-surface-1: var(--surface-1);
@@ -25,62 +27,66 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
 
-  /* Brand palette (theme-independent) */
-  --color-cobalt: #2f2ce0;
-  --color-ink: #17153f;
-  --color-paper: #f4f3fb;
-  --color-flamingo: #ff77b7;
-  --color-butter: #ffd448;
-  --color-mint: #4fe0b0;
+  /* The sky, top of the route to the bottom. */
+  --color-dawn: #cfe2f3;
+  --color-morning: #e6eef6;
+  --color-noon: #f4e9e1;
+  --color-apricot: #f7dcc6;
+  --color-peach: #f2bfa6;
+  --color-rose: #d99aae;
+  --color-mauve: #b58ab8;
+  --color-dusk: #3e3170;
+  --color-night: #221d4a;
+  --color-midnight: #14122e;
+  --color-sun: #f6b53b;
+  --color-ink: #0e2238;
+  --color-starlight: #f3eeff;
 
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 32px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 :root {
-  --bg: #f4f3fb;
+  --bg: #f3f6fa;
   --surface-1: #ffffff;
-  --surface-2: #eae8f7;
-  --border: #dcd9ee;
-  --border-strong: #bdb8dc;
-  --text: #2b2858;
-  --text-strong: #17153f;
-  --text-muted: #5d5a85;
-  --accent: #2f2ce0;
+  --surface-2: #e8eef5;
+  --border: #d6dfea;
+  --border-strong: #b4c2d3;
+  --text: #1e3550;
+  --text-strong: #0e2238;
+  --text-muted: #4b607a;
+  --accent: #23306b;
   --accent-fg: #ffffff;
-  --accent-soft: rgb(47 44 224 / 0.1);
-  --human: #1fae80;
-  --ai-assisted: #e8b100;
-  --ai-generated: #e2559a;
-  --danger: #d4243f;
-  --success: #138a62;
-  --grid-line: rgb(23 21 63 / 0.06);
+  --accent-soft: rgb(35 48 107 / 0.08);
+  --human: #1f7a6b;
+  --ai-assisted: #c98a1b;
+  --ai-generated: #8a5bb8;
+  --danger: #c2334d;
+  --success: #1f7a6b;
   color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --bg: #17153f;
-  --surface-1: #1f1c4f;
-  --surface-2: #29265f;
-  --border: #353172;
-  --border-strong: #4a4590;
-  --text: #dedcf5;
-  --text-strong: #ffffff;
-  --text-muted: #a9a5d6;
-  --accent: #ffd448;
-  --accent-fg: #17153f;
-  --accent-soft: rgb(255 212 72 / 0.14);
-  --human: #4fe0b0;
-  --ai-assisted: #ffd448;
-  --ai-generated: #ff77b7;
-  --danger: #ff6b81;
-  --success: #4fe0b0;
-  --grid-line: rgb(255 255 255 / 0.05);
+/* Sections after sunset: light text, gold accent. */
+[data-tone="night"] {
+  --surface-1: rgb(255 255 255 / 0.06);
+  --surface-2: rgb(255 255 255 / 0.1);
+  --border: rgb(243 238 255 / 0.16);
+  --border-strong: rgb(243 238 255 / 0.3);
+  --text: #e4ddf7;
+  --text-strong: #f3eeff;
+  --text-muted: #c3b9e3;
+  --accent: #f6b53b;
+  --accent-fg: #14122e;
+  --accent-soft: rgb(246 181 59 / 0.14);
+  --human: #6fd6c2;
+  --ai-assisted: #f6b53b;
+  --ai-generated: #c9a2f0;
+  color: var(--text);
   color-scheme: dark;
 }
 
@@ -97,12 +103,12 @@
     color: var(--text);
   }
   ::selection {
-    background: var(--accent);
-    color: var(--accent-fg);
+    background: var(--color-sun);
+    color: var(--color-ink);
   }
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
     border-radius: 4px;
   }
   h1,
@@ -111,7 +117,7 @@
     color: var(--text-strong);
     text-wrap: balance;
     font-family: var(--font-display);
-    font-stretch: 112%;
+    letter-spacing: -0.025em;
   }
   p {
     text-wrap: pretty;
@@ -132,26 +138,15 @@
   }
   /* Small section label: sentence case, body face. */
   .eyebrow {
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     font-weight: 600;
     color: var(--accent);
   }
-  /* Legacy hook kept so old markup renders plainly. */
-  .serif-accent {
-    font: inherit;
-  }
   .display {
     font-family: var(--font-display);
-    font-stretch: 118%;
-    font-weight: 750;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    letter-spacing: -0.035em;
     line-height: 0.98;
-  }
-  .grid-bg {
-    background-image:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 64px 64px;
   }
   .card {
     background: var(--surface-1);
@@ -170,6 +165,25 @@
   .section-space {
     padding-block: clamp(80px, 12vw, 160px);
   }
+  /* A fixed, hand-placed star field (no randomness, so server and client match). */
+  .stars {
+    background-image:
+      radial-gradient(1.5px 1.5px at 8% 12%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1px 1px at 18% 38%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 27% 8%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1px 1px at 36% 62%, #f3eeff 50%, transparent 51%),
+      radial-gradient(2px 2px at 44% 22%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1px 1px at 52% 48%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 61% 14%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1px 1px at 69% 71%, #f3eeff 50%, transparent 51%),
+      radial-gradient(2px 2px at 77% 33%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1px 1px at 85% 9%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 92% 54%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1px 1px at 4% 78%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1px 1px at 14% 92%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 58% 88%, #f3eeff 50%, transparent 51%),
+      radial-gradient(1px 1px at 96% 86%, #f3eeff 50%, transparent 51%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -180,14 +194,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
   }
 }

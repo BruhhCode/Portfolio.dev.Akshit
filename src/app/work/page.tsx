@@ -19,6 +19,7 @@ export default function WorkPage() {
         Each card shows its Human ⟷ AI split. Open a project for the full story, including the honest
         limits.
       </p>
+      <h2 className="sr-only">Projects</h2>
       <WorkGrid projects={getProjects()} />
     </div>
   );

@@ -63,19 +63,19 @@ export function SplitBar({
         })}
       </div>
       {showLegend && (
-        <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {segments.map((s) => (
-            <div key={s.key} className="flex gap-2.5">
+            <li key={s.key} className="flex gap-2.5">
               <span className={cn("mt-1.5 size-2.5 shrink-0 rounded-full", s.color)} aria-hidden />
               <div>
-                <dt className="text-sm text-text-strong">
+                <p className="text-sm text-text-strong">
                   {s.label} <span className="font-mono text-muted">{value[s.key]}%</span>
-                </dt>
-                <dd className="text-xs text-muted">{s.desc}</dd>
+                </p>
+                <p className="text-xs text-muted">{s.desc}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul>
       )}
     </div>
   );

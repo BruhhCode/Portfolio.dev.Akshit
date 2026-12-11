@@ -1,14 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { HeroCopy } from "./hero-copy";
 
 /** Variant A — typography-led, with the monochrome portrait and brand marks. */
 export function HeroA() {
-  const reduce = useReducedMotion();
   const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 600], [0, reduce ? 0 : 60]);
+  // Subtle parallax; MotionConfig reducedMotion="user" disables it for reduced-motion visitors.
+  const y = useTransform(scrollY, [0, 600], [0, 60]);
 
   return (
     <section className="relative isolate overflow-hidden pt-28 pb-20 md:pt-36 md:pb-28">
@@ -19,7 +19,7 @@ export function HeroA() {
           {/* orange disc echoing the branded portraits, peeking out behind the photo card */}
           <motion.div
             aria-hidden
-            initial={reduce ? false : { scale: 0.6, opacity: 0 }}
+            initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="absolute -right-[14%] -bottom-[10%] aspect-square w-[78%] rounded-full bg-[radial-gradient(circle_at_35%_30%,oklch(0.82_0.17_62),var(--accent)_55%,oklch(0.55_0.17_40))]"
@@ -29,7 +29,7 @@ export function HeroA() {
             className="absolute -top-[8%] -left-[12%] aspect-square w-[70%] rounded-full border border-accent/30"
           />
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 24, rotate: 0 }}
+            initial={{ opacity: 0, y: 24, rotate: 0 }}
             animate={{ opacity: 1, y: 0, rotate: -2 }}
             transition={{ duration: 0.8, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="relative overflow-hidden rounded-[28px] border border-border-strong shadow-[0_40px_80px_-30px_rgb(0_0_0/0.65)]"
@@ -82,10 +82,9 @@ function FloatingChip({
   className: string;
   delay: number;
 }) {
-  const reduce = useReducedMotion();
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay }}
       className={`absolute rounded-full border border-border bg-surface-1/90 px-3.5 py-2 font-mono text-[0.7rem] text-muted shadow-[0_12px_40px_-12px_rgb(0_0_0/0.6)] backdrop-blur ${className}`}

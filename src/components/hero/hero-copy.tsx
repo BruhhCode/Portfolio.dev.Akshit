@@ -1,23 +1,19 @@
 "use client";
 
 import { ArrowRight, Sparkles } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { profile } from "@/content/profile";
 import { uiEvents } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Magnetic, WordReveal } from "@/components/ui/motion";
 
-/** Shared hero copy so both hero variants say exactly the same thing. */
+/** Hero headline, intro, calls to action and proof numbers. */
 export function HeroCopy() {
-  const reduce = useReducedMotion();
-  const fade = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 10 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] as const },
-        };
+  const fade = (delay: number) => ({
+    initial: { opacity: 0, y: 10 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] as const },
+  });
 
   return (
     <div className="relative z-10">

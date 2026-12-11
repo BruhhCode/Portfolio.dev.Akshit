@@ -26,10 +26,8 @@ const stackStrip = [
 export function StackMarquee() {
   const row = [...stackStrip, ...stackStrip];
   return (
-    <div
-      className="relative overflow-hidden border-y border-border py-5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
-      aria-label={`Tools I ship with: ${stackStrip.join(", ")}`}
-    >
+    <div className="relative overflow-hidden border-y border-border py-5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+      <p className="sr-only">Tools I ship with: {stackStrip.join(", ")}.</p>
       <div className="flex w-max animate-[marquee_40s_linear_infinite] gap-10 motion-reduce:animate-none" aria-hidden>
         {row.map((s, i) => (
           <span key={i} className="flex items-center gap-10 font-mono text-sm text-muted">

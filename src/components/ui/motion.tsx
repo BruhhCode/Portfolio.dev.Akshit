@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import { Fragment, useRef, type ReactNode, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 
@@ -16,12 +16,11 @@ export function Reveal({
   className?: string;
   as?: "div" | "li" | "section";
 }) {
-  const reduce = useReducedMotion();
   const Comp = motion[as];
   return (
     <Comp
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }}
@@ -71,18 +70,16 @@ export function SpotlightCard({
 
 /** Gentle magnetic pull toward the pointer (desktop pointer only). */
 export function Magnetic({ children, strength = 8 }: { children: ReactNode; strength?: number }) {
-  const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 380, damping: 32 });
   const sy = useSpring(y, { stiffness: 380, damping: 32 });
-  if (reduce) return <>{children}</>;
   return (
     <motion.span
       className="inline-block"
       style={{ x: sx, y: sy }}
       onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
+        if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const r = e.currentTarget.getBoundingClientRect();
         x.set(((e.clientX - r.left) / r.width - 0.5) * strength * 2);
         y.set(((e.clientY - r.top) / r.height - 0.5) * strength * 2);
@@ -99,7 +96,6 @@ export function Magnetic({ children, strength = 8 }: { children: ReactNode; stre
 
 /** Headline words that rise in sequence. */
 export function WordReveal({ children, className }: { children: ReactNode[]; className?: string }) {
-  const reduce = useReducedMotion();
   return (
     <span className={className}>
       {children.map((word, i) => (
@@ -107,7 +103,7 @@ export function WordReveal({ children, className }: { children: ReactNode[]; cla
           <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
             <motion.span
               className="inline-block"
-              initial={reduce ? false : { y: "110%" }}
+              initial={{ y: "110%" }}
               animate={{ y: 0 }}
               transition={{ duration: 0.6, delay: 0.05 + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
             >

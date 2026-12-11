@@ -64,10 +64,10 @@
   --text: oklch(0.25 0.01 270);
   --text-strong: oklch(0.15 0.01 270);
   --text-muted: oklch(0.48 0.01 270);
-  --accent: oklch(0.6 0.19 45);
+  --accent: oklch(0.53 0.17 42);
   --accent-fg: oklch(0.99 0.01 60);
-  --accent-soft: oklch(0.6 0.19 45 / 0.1);
-  --human: oklch(0.6 0.12 175);
+  --accent-soft: oklch(0.53 0.17 42 / 0.1);
+  --human: oklch(0.5 0.1 175);
   --ai-assisted: oklch(0.58 0.15 250);
   --ai-generated: oklch(0.55 0.18 310);
   --grid-line: oklch(0 0 0 / 0.05);

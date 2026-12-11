@@ -6,6 +6,7 @@ import { Nav } from "@/components/site/nav";
 import { Footer } from "@/components/site/footer";
 import { themeScript } from "@/components/site/theme";
 import { Overlays } from "@/components/site/overlays";
+import { MotionProvider } from "@/components/site/motion-provider";
 import { profile } from "@/content/profile";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -65,12 +66,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <Nav />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        <Overlays />
+        <MotionProvider>
+          <Nav />
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <Footer />
+          <Overlays />
+        </MotionProvider>
         <Analytics />
         <SpeedInsights />
       </body>

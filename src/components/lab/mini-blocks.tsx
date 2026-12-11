@@ -4,34 +4,25 @@ import { RotateCcw, Trophy } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import {
+  SHAPES,
+  SIZE,
+  canPlaceAnywhere,
+  emptyBoard,
+  fits,
+  place,
+  scoreMove,
+  type Cell,
+  type Piece,
+} from "@/lib/mini-blocks";
 
 /*
  * A tiny browser take on BLOCKLY's core loop. As in the real game, a logical board is the
  * single source of truth: rendering only reads it, and placement rules never look at the DOM.
  */
 
-const SIZE = 8;
-type Cell = number; // 0 = empty, otherwise a colour index
-type Shape = [number, number][]; // [row, col]
-
-const SHAPES: Shape[] = [
-  [[0, 0]],
-  [[0, 0], [0, 1]],
-  [[0, 0], [1, 0]],
-  [[0, 0], [0, 1], [0, 2]],
-  [[0, 0], [1, 0], [2, 0]],
-  [[0, 0], [0, 1], [1, 0], [1, 1]],
-  [[0, 0], [0, 1], [0, 2], [1, 1]],
-  [[0, 0], [1, 0], [2, 0], [2, 1]],
-  [[0, 1], [1, 1], [2, 1], [2, 0]],
-  [[0, 0], [0, 1], [1, 1], [1, 2]],
-  [[0, 0], [0, 1], [0, 2], [0, 3]],
-  [[0, 0], [1, 0], [1, 1]],
-];
-
 const COLORS = ["", "bg-accent", "bg-ai-assisted", "bg-human", "bg-ai-generated", "bg-text-strong/85"];
 
-type Piece = { id: number; shape: Shape; color: number };
 let nextId = 1;
 function randomPiece(): Piece {
   return {
@@ -46,36 +37,6 @@ const startTray = (): Piece[] => [
   { id: nextId++, shape: SHAPES[6], color: 2 },
   { id: nextId++, shape: SHAPES[3], color: 3 },
 ];
-const emptyBoard = () => Array.from({ length: SIZE * SIZE }, () => 0 as Cell);
-
-function fits(board: Cell[], shape: Shape, r: number, c: number) {
-  return shape.every(([dr, dc]) => {
-    const rr = r + dr;
-    const cc = c + dc;
-    return rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE && board[rr * SIZE + cc] === 0;
-  });
-}
-
-function canPlaceAnywhere(board: Cell[], shape: Shape) {
-  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (fits(board, shape, r, c)) return true;
-  return false;
-}
-
-function place(board: Cell[], piece: Piece, r: number, c: number) {
-  const next = [...board];
-  for (const [dr, dc] of piece.shape) next[(r + dr) * SIZE + (c + dc)] = piece.color;
-  const rows: number[] = [];
-  const cols: number[] = [];
-  for (let i = 0; i < SIZE; i++) {
-    if (Array.from({ length: SIZE }, (_, j) => next[i * SIZE + j]).every(Boolean)) rows.push(i);
-    if (Array.from({ length: SIZE }, (_, j) => next[j * SIZE + i]).every(Boolean)) cols.push(i);
-  }
-  const cleared = new Set<number>();
-  for (const i of rows) for (let j = 0; j < SIZE; j++) cleared.add(i * SIZE + j);
-  for (const i of cols) for (let j = 0; j < SIZE; j++) cleared.add(j * SIZE + i);
-  for (const idx of cleared) next[idx] = 0;
-  return { board: next, lines: rows.length + cols.length, cleared };
-}
 
 export function MiniBlocks() {
   const [board, setBoard] = useState<Cell[]>(emptyBoard);
@@ -116,10 +77,8 @@ export function MiniBlocks() {
     (r: number, c: number) => {
       if (!piece || selected === null || !fits(board, piece.shape, r, c)) return;
       const res = place(board, piece, r, c);
-      const newStreak = res.lines ? streak + 1 : 0;
-      const mult = Math.min(Math.max(newStreak, 1), 5);
-      const gained = piece.shape.length + res.lines * 10 * mult + (res.lines > 1 ? res.lines * 5 : 0);
-      const newScore = score + gained;
+      const { streak: newStreak, multiplier: mult, points } = scoreMove(piece.shape.length, res.lines, streak);
+      const newScore = score + points;
       setBoard(res.board);
       setScore(newScore);
       setStreak(newStreak);
@@ -170,8 +129,8 @@ export function MiniBlocks() {
 
       <div className="relative">
         <div
-          role="grid"
-          aria-label="Puzzle board, 8 by 8"
+          role="group"
+          aria-label="Puzzle board, 8 by 8. Choose a cell to place the selected piece with its top-left block there."
           className="grid grid-cols-8 gap-1 rounded-[var(--radius-lg)] border border-border bg-surface-1 p-2"
           onPointerLeave={() => setHover(null)}
         >
@@ -183,7 +142,6 @@ export function MiniBlocks() {
               <button
                 key={idx}
                 type="button"
-                role="gridcell"
                 aria-label={`Row ${r + 1}, column ${c + 1}${cell ? ", filled" : ""}`}
                 onPointerEnter={() => setHover([r, c])}
                 onFocus={() => setHover([r, c])}

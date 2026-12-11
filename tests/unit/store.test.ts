@@ -1,0 +1,156 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { initialGameState, isLocked, useGameStore } from "@/store/useGameStore";
+import { FAST_TRAVEL, INTERACTABLES, NPCS } from "@/data/worldData";
+import type { Dir, Vec2 } from "@/utils/grid";
+
+const s = () => useGameStore.getState();
+const place = (pos: Vec2, facing: Dir) => useGameStore.setState({ pos, prev: pos, facing });
+/** Walk one tile and finish the step, as the scene does when the tween ends. */
+const walk = (d: Dir) => {
+  s().tryMove(d);
+  s().finishStep();
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(10_000);
+  useGameStore.setState(initialGameState());
+});
+
+describe("movement", () => {
+  it("turns before stepping", () => {
+    place({ x: 8, y: 8 }, "down");
+    s().tryMove("right");
+    expect(s().facing).toBe("right");
+    expect(s().pos).toEqual({ x: 8, y: 8 });
+    expect(s().moving).toBe(false);
+    s().tryMove("right");
+    expect(s().pos).toEqual({ x: 9, y: 8 });
+    expect(s().prev).toEqual({ x: 8, y: 8 });
+    expect(s().moving).toBe(true);
+  });
+
+  it("blocked step only turns", () => {
+    place({ x: 4, y: 7 }, "down");
+    s().tryMove("up"); // turn
+    s().tryMove("up"); // (4,6) is grass
+    s().finishStep();
+    s().tryMove("left"); // turn to face (3,6) path
+    s().tryMove("up"); // turn up: (4,5) is the house wall
+    s().tryMove("up");
+    expect(s().pos).toEqual({ x: 4, y: 6 });
+    expect(s().facing).toBe("up");
+    expect(s().moving).toBe(false);
+  });
+
+  it("queues at most one step while moving", () => {
+    place({ x: 8, y: 8 }, "right");
+    s().tryMove("right");
+    s().tryMove("down");
+    s().tryMove("right");
+    expect(s().queued).toBe("right");
+    expect(s().pos).toEqual({ x: 9, y: 8 });
+    s().finishStep();
+    expect(s().pos).toEqual({ x: 10, y: 8 });
+    expect(s().queued).toBeNull();
+    s().finishStep();
+    expect(s().pos).toEqual({ x: 10, y: 8 });
+    expect(s().moving).toBe(false);
+  });
+
+  it("locked while dialogue open", () => {
+    place({ x: 5, y: 7 }, "up"); // facing the mailbox
+    s().interact();
+    expect(isLocked(s())).toBe(true);
+    s().tryMove("down");
+    expect(s().pos).toEqual({ x: 5, y: 7 });
+    expect(s().facing).toBe("up");
+  });
+
+  it("stepping on mat opens projects", () => {
+    place({ x: 17, y: 8 }, "up");
+    const wipe = s().wipe;
+    walk("up");
+    expect(s().pos).toEqual({ x: 17, y: 7 });
+    expect(s().modal).toBe("projects");
+    expect(s().wipe).toBe(wipe + 1);
+  });
+});
+
+describe("interaction", () => {
+  it("interact sign shows its dialogue", () => {
+    place({ x: 13, y: 10 }, "up");
+    s().interact();
+    expect(s().dialogue).toEqual(INTERACTABLES.find((i) => i.id === "town-sign")!.action.dialogue);
+    expect(s().dialogueIndex).toBe(0);
+  });
+
+  it("talks to an NPC, who turns to face the player", () => {
+    const prof = NPCS.find((n) => n.id === "professor")!;
+    place({ x: prof.at.x, y: prof.at.y - 1 }, "down");
+    s().interact();
+    expect(s().dialogue).toEqual(prof.lines);
+    expect(s().speaker).toBe("Professor");
+    expect(s().npcFacing.professor).toBe("up");
+  });
+
+  it("advance closes after last line", () => {
+    place({ x: 13, y: 10 }, "up");
+    s().interact();
+    s().advance();
+    expect(s().dialogueIndex).toBe(1);
+    s().advance();
+    expect(s().dialogue).toEqual([]);
+    expect(isLocked(s())).toBe(false);
+  });
+
+  it("a door with a greeting opens its section after the last line", () => {
+    place({ x: 3, y: 6 }, "up");
+    s().interact();
+    expect(s().dialogue).toHaveLength(1);
+    expect(s().modal).toBeNull();
+    s().advance();
+    expect(s().modal).toBe("about");
+  });
+
+  it("close then interact in one tick does not reopen", () => {
+    place({ x: 13, y: 10 }, "up");
+    s().interact();
+    s().close();
+    s().interact();
+    expect(s().dialogue).toEqual([]);
+    vi.setSystemTime(10_500);
+    s().interact();
+    expect(s().dialogue.length).toBeGreaterThan(0);
+  });
+
+  it("escape on a modal closes it", () => {
+    s().openModal("skills");
+    expect(isLocked(s())).toBe(true);
+    s().close();
+    expect(s().modal).toBeNull();
+  });
+});
+
+describe("fast travel", () => {
+  it("teleport cancels movement", () => {
+    place({ x: 8, y: 8 }, "right");
+    s().tryMove("right");
+    s().tryMove("right");
+    s().teleport("contact");
+    expect(s().pos).toEqual(FAST_TRAVEL.contact.at);
+    expect(s().prev).toEqual(FAST_TRAVEL.contact.at);
+    expect(s().facing).toBe(FAST_TRAVEL.contact.facing);
+    expect(s().moving).toBe(false);
+    expect(s().queued).toBeNull();
+    expect(s().modal).toBe("contact");
+  });
+
+  it("teleport replaces an open dialogue", () => {
+    place({ x: 13, y: 10 }, "up");
+    s().interact();
+    s().teleport("about");
+    expect(s().dialogue).toEqual([]);
+    expect(s().modal).toBe("about");
+  });
+});

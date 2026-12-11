@@ -1,0 +1,333 @@
+# Architecture
+
+> Portfolio of Akshit — an AI-native builder who ships products with a blend of AI-assisted and hand-written code.
+> Status: **v0.1 draft** · Owner: Akshit · Last updated: 2026-12-11
+
+---
+
+## 1. Purpose & product thesis
+
+The site is not a résumé in HTML. It is a **working proof of skill**: every interesting thing on it is something a visitor could ask, *"can you build that for me?"* about — and the answer is already on screen.
+
+Three audiences, in priority order:
+
+| Audience | What they want in <60 seconds | How the site answers |
+|---|---|---|
+| Client / founder | "Can this person ship a real product?" | Hero with live shipped projects, case studies with outcomes, contact CTA |
+| Recruiter / hiring manager | "What's the stack, level, and proof?" | Skills matrix, timeline, downloadable résumé, `Ask Akshit` AI |
+| Fellow developer | "How was this built? Is it clever?" | "How this site is built" page, source link, human/AI contribution split |
+
+### Differentiators (what makes this "new era")
+
+1. **Ask Akshit** — an AI agent grounded *only* in the portfolio's own content. Visitors interrogate the work instead of scrolling.
+2. **Human ⟷ AI split** on every project — an honest, visual breakdown of what was hand-written vs AI-generated vs AI-reviewed. This is the core brand statement.
+3. **Command palette (⌘K)** — keyboard-first navigation, actions, and easter eggs.
+4. **Live shipping feed** — recent commits / deploys pulled from GitHub, so the site is visibly alive.
+5. **Lab** — small interactive demos (not screenshots) that prove capability.
+
+---
+
+## 2. Architectural principles
+
+1. **Static by default, dynamic by exception.** Pages are prerendered; only the AI chat, shipping feed, and contact form touch the server at request time.
+2. **Content is data.** Projects, skills, and timeline live in typed, validated files — never hard-coded in JSX.
+3. **One source of truth feeds both humans and the AI.** The same content files render pages *and* ground the chat agent, so they can never drift apart.
+4. **Performance is a feature.** Lighthouse 95+ on mobile; motion is progressive enhancement, never a blocker.
+5. **Boring infrastructure, interesting frontend.** No database, no auth, no CMS in v1. Add them only when a real need appears.
+6. **Accessible by construction.** Keyboard, screen reader, and `prefers-reduced-motion` are first-class, not retrofits.
+
+---
+
+## 3. Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Framework | **Next.js (App Router)** | RSC, streaming, file-based routing, first-class Vercel support |
+| UI runtime | **React 19** | Server Components, Actions, `useOptimistic`, View Transitions |
+| Language | **TypeScript (strict)** | Typed content schemas and props end-to-end |
+| Styling | **Tailwind CSS v4** (CSS-first `@theme`) | Design tokens live in CSS, zero-runtime |
+| Components | **shadcn/ui primitives + Radix** (copied in, owned) | Accessible base, fully customizable |
+| Motion | **Motion** (`motion/react`) + CSS scroll-driven animations | Springs/gestures in JS; scroll effects in CSS where supported |
+| 3D (optional hero) | **react-three-fiber + drei**, lazy-loaded | Only if budget allows; always has a static fallback |
+| Command palette | **cmdk** | Small, accessible, composable |
+| Content | **MDX** + `gray-matter` + **Zod** | Typed frontmatter validated at build time |
+| AI | **Vercel AI SDK** via **AI Gateway** (`"provider/model"` strings) | Streaming, model fallbacks, observability, no provider lock-in |
+| Email | Transactional email provider (Resend or Marketplace equivalent) | Contact form delivery |
+| Analytics | **Vercel Web Analytics + Speed Insights** | Privacy-friendly, zero config |
+| Hosting | **Vercel** | Previews per branch, global CDN, Fluid Compute |
+| Lint/format | ESLint + Prettier (+ `prettier-plugin-tailwindcss`) | Consistency |
+| Tests | Vitest (unit) + Playwright (e2e/a11y smoke) | Fast feedback + real-browser checks |
+
+> **Version policy:** pin to the current stable majors at scaffold time. Before writing code against Next.js / AI SDK, read the version-matched docs shipped in `node_modules/next/dist/docs/` and `node_modules/ai/docs/` rather than relying on memory. AI SDK 7 requires Node ≥ 22.
+
+---
+
+## 4. System overview
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[React 19 UI<br/>Tailwind + Motion]
+    CMDK[Command palette]
+    CHAT[Ask Akshit chat UI]
+  end
+
+  subgraph Vercel["Vercel (Fluid Compute + CDN)"]
+    SSG[Prerendered pages<br/>/ , /work/*, /about, /lab]
+    API_CHAT[/api/chat<br/>streamText/]
+    API_FEED[/api/feed<br/>ISR 15 min/]
+    ACT[Server Action<br/>contact form]
+    OG[/og image route/]
+    FW[Firewall + BotID<br/>rate limits]
+  end
+
+  subgraph Content["Repo: /content"]
+    MDX[projects/*.mdx]
+    DATA[skills.ts · timeline.ts · profile.ts]
+  end
+
+  subgraph External
+    GW[AI Gateway → LLM]
+    GH[GitHub REST API]
+    MAIL[Email provider]
+  end
+
+  UI --> SSG
+  CMDK --> UI
+  CHAT --> FW --> API_CHAT --> GW
+  API_CHAT -. grounded on .-> Content
+  SSG -. built from .-> Content
+  UI --> API_FEED --> GH
+  UI --> ACT --> MAIL
+  SSG --> OG
+```
+
+### Rendering strategy
+
+| Route | Strategy | Notes |
+|---|---|---|
+| `/` | Static (prerendered) | Dynamic islands: shipping feed, chat launcher |
+| `/work` | Static | Filter/sort is client-side over a prebuilt JSON index |
+| `/work/[slug]` | Static (`generateStaticParams`) | MDX compiled at build; per-page OG image |
+| `/about` | Static | |
+| `/lab` and `/lab/[demo]` | Static shell, client-heavy demos | Each demo is code-split and lazy |
+| `/how-this-site-is-built` | Static | Architecture write-up for the dev audience |
+| `/contact` | Static + Server Action | Validation with Zod, honeypot + BotID |
+| `/api/chat` | Dynamic, streaming | Node.js runtime on Fluid Compute (no Edge runtime) |
+| `/api/feed` | Cached, revalidate 900 s | Falls back to last good snapshot on GitHub failure |
+| `/og/*`, `sitemap.xml`, `robots.txt`, `rss.xml` | Generated | |
+
+---
+
+## 5. Repository layout
+
+```
+portfolio/
+├─ docs/                      # architecture, ui-ux, setup, design (this folder)
+├─ content/
+│  ├─ projects/               # one .mdx per project (frontmatter = typed schema)
+│  ├─ profile.ts              # name, bio, links, availability, résumé URL
+│  ├─ skills.ts               # skill groups + proficiency + "how I use AI here"
+│  └─ timeline.ts             # roles, milestones
+├─ public/
+│  ├─ images/                 # optimized project media (AVIF/WebP)
+│  └─ resume.pdf
+├─ src/
+│  ├─ app/
+│  │  ├─ (site)/              # public routes (layout with nav + footer)
+│  │  │  ├─ page.tsx          # home
+│  │  │  ├─ work/             # list + [slug]
+│  │  │  ├─ about/
+│  │  │  ├─ lab/
+│  │  │  ├─ contact/
+│  │  │  └─ how-this-site-is-built/
+│  │  ├─ api/
+│  │  │  ├─ chat/route.ts
+│  │  │  └─ feed/route.ts
+│  │  ├─ og/[slug]/route.tsx
+│  │  ├─ layout.tsx · globals.css · not-found.tsx · error.tsx
+│  │  ├─ sitemap.ts · robots.ts
+│  ├─ components/
+│  │  ├─ ui/                  # primitives (button, dialog, tooltip…)
+│  │  ├─ sections/            # hero, bento, work-grid, skills, timeline…
+│  │  ├─ motion/              # reveal, magnetic, marquee, scroll-progress
+│  │  ├─ chat/                # chat panel, message, suggestions
+│  │  └─ command/             # palette + actions registry
+│  ├─ lib/
+│  │  ├─ content.ts           # loaders + Zod schemas + search index builder
+│  │  ├─ ai/                  # system prompt, context builder, guardrails
+│  │  ├─ github.ts            # feed fetcher + normalizer
+│  │  ├─ env.ts               # Zod-validated process.env
+│  │  └─ utils.ts
+│  └─ styles/tokens.css       # @theme tokens (see design.md)
+├─ tests/                     # vitest + playwright
+├─ .env.example
+├─ vercel.ts | vercel.json    # headers, redirects, schedules
+└─ package.json
+```
+
+---
+
+## 6. Content layer
+
+**Project frontmatter schema (Zod):**
+
+```ts
+const Project = z.object({
+  slug: z.string(),
+  title: z.string(),
+  tagline: z.string().max(120),
+  year: z.number(),
+  role: z.string(),                       // "Solo build", "Lead dev"…
+  status: z.enum(["live", "beta", "archived"]),
+  stack: z.array(z.string()),
+  links: z.object({ live: z.url().optional(), repo: z.url().optional() }),
+  cover: z.string(),                      // path under /public/images
+  metrics: z.array(z.object({ label: z.string(), value: z.string() })).max(4),
+  contribution: z.object({                // powers the Human ⟷ AI split visual
+    human: z.number().min(0).max(100),    // hand-written / designed / decided
+    aiAssisted: z.number().min(0).max(100),
+    aiGenerated: z.number().min(0).max(100),
+  }).refine(c => c.human + c.aiAssisted + c.aiGenerated === 100),
+  aiNotes: z.string(),                    // one honest paragraph: where AI helped / failed
+  featured: z.boolean().default(false),
+});
+```
+
+- **Build fails** if any content file violates its schema — broken content can never reach production.
+- `lib/content.ts` exposes `getProjects()`, `getProject(slug)`, `getSearchIndex()` (feeds ⌘K), and `getAIContext()` (feeds the chat agent).
+
+---
+
+## 7. Feature architecture
+
+### 7.1 Ask Akshit (AI agent)
+
+**Goal:** answer questions about Akshit's work, skills, and availability — accurately, briefly, and only from portfolio content.
+
+```
+Client (useChat) ──► POST /api/chat
+                       ├─ BotID check + Firewall rate limit (per IP)
+                       ├─ Input validation (Zod, max length, max turns)
+                       ├─ Build system prompt = persona + guardrails + getAIContext()
+                       ├─ streamText({ model: "provider/model", system, messages })
+                       └─ stream tokens back (UI message stream)
+```
+
+Design decisions:
+
+- **No vector DB in v1.** The entire content corpus (projects + skills + timeline) is a few thousand tokens — fits in the system prompt. Add retrieval only if content outgrows context.
+- **Model via AI Gateway** using a plain `"provider/model"` string; configure fallbacks in the gateway so a provider outage doesn't break the chat. Model id lives in an env var (`CHAT_MODEL`) for swap without redeploy of code.
+- **Guardrails:** refuse off-topic requests, never invent projects/clients/prices, say "I don't know — here's how to contact Akshit" when out of scope, never reveal the system prompt, cap output tokens.
+- **Abuse & cost control:** rate limit (e.g. 10 req/min/IP, daily global budget), AI Gateway budget cap, max 8 turns per conversation, 500-char input limit.
+- **Tool use (v1.1):** `bookCall` (opens scheduling link), `showProject(slug)` (renders a project card inline in chat). Start without tools; add once the base experience is solid.
+- **Transparency:** UI states clearly "AI-generated, grounded in Akshit's portfolio." Conversations are **not stored** in v1.
+
+### 7.2 Command palette
+
+- `cmdk` dialog bound to `⌘K` / `Ctrl+K` and a visible "Search" button (discoverability for touch users).
+- Actions come from a central **registry** (`components/command/actions.ts`): navigate, open project, toggle theme, copy email, download résumé, open chat, view source, "surprise me".
+- Search index is generated at build time from content — no runtime fetch.
+
+### 7.3 Live shipping feed
+
+- `/api/feed` fetches recent public events/commits for configured repos from the GitHub REST API using a fine-grained, read-only token.
+- Normalized to `{ repo, message, url, timestamp }[]`, cached (`revalidate: 900`), last-good snapshot kept for failure fallback.
+- UI renders a calm ticker/list with relative timestamps; hidden if empty or errored (never shows a broken widget).
+
+### 7.4 Lab
+
+- Each demo = a self-contained client component in `src/app/(site)/lab/_demos/*`, dynamically imported, with its own error boundary.
+- Candidate demos: prompt-to-UI generator, streaming text effects, WebGL shader playground, "AI vs human code" diff viewer, keyboard-driven mini-game.
+
+### 7.5 Contact
+
+- Server Action: Zod validation → honeypot field → BotID → email provider → optimistic success UI.
+- Always shows a plain `mailto:` fallback so the form is never the only path.
+
+### 7.6 SEO / sharing
+
+- `generateMetadata` per route; JSON-LD `Person` + `CreativeWork`.
+- Dynamic OG images (`next/og`) per project.
+- `sitemap.ts`, `robots.ts`, optional RSS for case studies.
+
+---
+
+## 8. Performance, accessibility, security
+
+### Budgets (enforced in CI where possible)
+
+| Metric | Target |
+|---|---|
+| LCP | ≤ 2.0 s (mobile, 4G) |
+| INP | ≤ 150 ms |
+| CLS | ≤ 0.02 |
+| JS on `/` (gzip) | ≤ 150 KB initial |
+| Lighthouse (mobile) | Perf ≥ 95, A11y 100, Best-Practices ≥ 95, SEO 100 |
+
+Tactics: `next/image` with AVIF/WebP, `next/font` (self-hosted, `display: swap`), lazy-load 3D/chat/cmdk, no layout-shifting reveals, defer non-critical third parties.
+
+### Accessibility
+
+- WCAG 2.2 AA minimum; visible focus rings; skip-to-content link; semantic landmarks.
+- Every animation respects `prefers-reduced-motion` (swap for fades/instant).
+- Chat and palette are fully keyboard- and screen-reader-operable (`aria-live` for streamed replies).
+- 3D/canvas content has a text equivalent.
+
+### Security
+
+- Secrets only in Vercel env vars; validated at boot by `lib/env.ts`; never `NEXT_PUBLIC_` for tokens.
+- Security headers (CSP with nonces, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS) set in `vercel.ts`/`next.config`.
+- Prompt-injection posture: chat has **no tools with side effects** in v1 and no access to secrets; user text is never concatenated into the system prompt.
+- Dependabot/Renovate for dependency updates; `npm audit` in CI.
+
+---
+
+## 9. Configuration & environment variables
+
+| Variable | Scope | Purpose |
+|---|---|---|
+| `AI_GATEWAY_API_KEY` | server | Local dev only; on Vercel prefer OIDC auth to AI Gateway |
+| `CHAT_MODEL` | server | `"provider/model"` string for Ask Akshit |
+| `GITHUB_TOKEN` | server | Read-only fine-grained token for the feed |
+| `GITHUB_FEED_REPOS` | server | Comma-separated `owner/repo` list |
+| `EMAIL_API_KEY` | server | Contact form delivery |
+| `CONTACT_TO_EMAIL` | server | Destination inbox |
+| `NEXT_PUBLIC_SITE_URL` | public | Canonical URL (differs per environment) |
+| `NEXT_PUBLIC_ENABLE_3D` | public | Feature toggle for the 3D hero |
+
+Full per-environment matrix lives in [`setup-and-staging.md`](./setup-and-staging.md).
+
+---
+
+## 10. Architecture decision records (short form)
+
+| # | Decision | Alternatives rejected | Reason |
+|---|---|---|---|
+| 1 | MDX + Zod in-repo content | Headless CMS, Contentlayer (unmaintained) | Zero infra, version-controlled, typed, AI-groundable |
+| 2 | No database in v1 | Postgres/KV for chat history, analytics | No requirement justifies it; revisit for guestbook/likes |
+| 3 | AI context stuffed in prompt | Vector DB / RAG | Corpus is tiny; simpler, cheaper, more accurate |
+| 4 | AI SDK through AI Gateway | Direct provider SDK | Fallbacks, budgets, observability, swap models by env var |
+| 5 | Node.js runtime (Fluid Compute) for APIs | Edge runtime | Edge is deprecated on Vercel; streaming works on Node |
+| 6 | Tailwind v4 CSS-first tokens | CSS-in-JS, Sass | Tokens as CSS variables, zero runtime, dark mode trivial |
+| 7 | Motion + CSS scroll-driven animation | GSAP everywhere | Smaller bundle; CSS handles scroll effects natively |
+
+---
+
+## 11. Roadmap
+
+| Phase | Scope |
+|---|---|
+| **M0 – Foundation** | Scaffold, tokens, layout shell, content pipeline, CI, preview deploys |
+| **M1 – Core pages** | Home, Work list + case study template, About, Contact, SEO/OG |
+| **M2 – Wow layer** | ⌘K palette, Ask Akshit, shipping feed, hero motion |
+| **M3 – Lab & polish** | 2–3 lab demos, a11y + perf pass, "How this site is built" |
+| **M4 – Launch** | Custom domain, analytics, final content, announce |
+| **Later** | Guestbook, blog/RSS, chat tools (`bookCall`, `showProject`), i18n |
+
+## 12. Open questions
+
+- Final domain name and brand mark?
+- Which 4–6 projects are featured at launch, and do all have shareable media?
+- Include a 3D hero, or stay typography-led? (Recommendation: typography-led first, 3D as an A/B behind a flag.)
+- Do you want a blog at launch or post-launch?

@@ -60,7 +60,7 @@ Defined in **OKLCH** for perceptual consistency; hex shown for reference only.
 
 | Token | OKLCH (dark / light) | Use |
 |---|---|---|
-| `--accent` | `0.74 0.19 52` / `0.63 0.19 48` | **Signal orange** (matches the orange circle in Akshit's portrait photos) — primary CTA, links, focus ring, "live" dots |
+| `--accent` | `0.74 0.19 52` / `0.63 0.19 48` | **Signal orange** (matches the orange circle in the branded portraits) — primary CTA, links, focus ring, "live" dots |
 | `--accent-fg` | `0.15 0.02 50` | Text on accent backgrounds |
 | `--human` | `0.80 0.13 175` | **Teal** — "hand-written / human" in the split bar (kept distinct from the orange accent) |
 | `--ai-assisted` | `0.75 0.13 250` | **Blue** — AI-assisted |
@@ -159,7 +159,7 @@ Rules: measure 55–70 characters; paragraphs left-aligned (never justified); `t
 - **Icons:** Lucide, 1.5 px stroke, 20 px default (16 / 24 variants). Icons always paired with text unless universally understood (close, menu, theme).
 - **Logo / wordmark:** "Akshit" in Geist 600, tight tracking, with a small two-tone split dot (`--human` | `--ai-generated`) as the mark; works at 16 px favicon.
 - **Project media:** real screenshots/recordings in consistent device frames (rounded, 1 px border). 16:10 covers; AVIF/WebP; blurred placeholder.
-- **Portrait:** see `profile-content.md` §9 — the branded orange-circle portraits (dark bg) for About/OG, and the moody monochrome portraits for hero/Creative. The orange circle motif is echoed in the UI (accent glow, the `///` slash mark, small orange square).
+- **Portrait:** see `profile-content.md` §9 — branded orange-circle portraits for About/Contact/OG, moody monochrome portrait for the home hero. The orange circle motif is echoed in the UI (accent glow, the `///` slash mark, small orange square).
 - **No stock illustrations or generic AI imagery.** If illustration is needed, build it from the grid/split motif.
 
 ---

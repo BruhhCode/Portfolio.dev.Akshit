@@ -1,145 +1,206 @@
 # Profile & Content Source of Truth
 
-> Extracted from Akshit's résumé (Dec 2026). This is the factual base for `content/profile.ts`, `content/projects/*.mdx`, `content/skills.ts`, `content/timeline.ts`, and the **Ask Akshit** AI context.
+> Factual base for `content/profile.ts`, `content/projects/*.mdx`, `content/skills.ts`, `content/timeline.ts`, and the **Ask Akshit** AI context.
 > Rule: nothing goes on the site that isn't in this file or explicitly added by Akshit.
+> **Scope decision (Dec 2026): the portfolio is development-only.** No photography, creative-marketing, or Loop Studio content appears anywhere on the site — not in pages, skills, timeline, or the AI's knowledge.
 
 ---
 
 ## 1. Identity
 
-| Field | Value | Public on site? |
+| Field | Value | Public? |
 |---|---|---|
 | Name | Akshit Sharma | ✅ |
-| Role headline | AI Engineer · Full-stack developer | ✅ |
-| Location | Greater Delhi Area, India | ✅ (city-level only) |
-| Email | akshits055@gmail.com | ✅ via copy button + contact form (avoid plain-text scraping) |
-| Phone | +91 78761 56503 | ❌ **Do not publish.** Keep on the PDF résumé only if you choose |
-| GitHub | `akshits055` (existing site: akshits055.github.io/portfolio) | ✅ |
+| Headline | AI Engineer · Full-stack developer · Indie game dev | ✅ |
+| Location | Greater Delhi Area, India | ✅ (region only) |
+| Email | akshits055@gmail.com | ✅ via copy button + contact form |
+| Phone | +91 78761 56503 | ❌ never on the site |
+| LinkedIn | https://www.linkedin.com/in/akshit-sharma-b29788267/ | ✅ |
+| GitHub | `akshits055` (legacy site: akshits055.github.io/portfolio) | ✅ |
 | Languages | English, Hindi, Punjabi | ✅ |
 | Education | B.Tech CSE (Data Science), DIT University, Dehradun, 2022–2026 | ✅ |
 
-**Summary (résumé wording, to be tightened for the site):**
-AI Engineer specializing in AI product development and business-process automation; implements ML models and SQL-based data modeling to turn raw client data into insights; builds full-stack AI solutions and automates manual data-processing workflows.
+**Summary draft:** AI engineer who ships full-stack products, automation systems, and mobile games — building with AI coding assistants *and* by hand, with tests and honest documentation.
 
 ---
 
 ## 2. Experience → `timeline.ts`
 
-### Software Engineer | AI Product Development — IBRA Digital Group
+### Software Engineer — AI Product Development · IBRA Digital Group
 *January 2026 – Present*
-- Architects AI-powered applications and scalable automation workflows using ML and NLP for manual data-processing tasks.
-- Builds full-stack platforms on **PostgreSQL + Supabase** with data modeling, **Row Level Security**, and iterative performance tuning.
-- Integrates **OpenAI and Claude APIs** for content generation and predictive data processing; builds **n8n and Make** workflows that cut operational overhead by **40%**.
+
+Résumé-verified facts:
+- Architects AI-powered applications and scalable automation workflows (ML / NLP) replacing manual data processing.
+- Builds full-stack platforms on **PostgreSQL + Supabase**: data modeling, **Row Level Security**, iterative performance tuning.
+- Integrates **OpenAI and Claude APIs** (content generation, predictive data processing).
+- Builds **n8n and Make** workflows that cut operational overhead by **40%**.
 - Scopes client requirements and turns raw data into predictive insights and technical plans for production releases.
 
-### Creative & Digital Marketing — Loop Studio India Pvt. Ltd.
-*August 2025 – July 2026*
-- Produced commercial photography and digital content; used predictive analytics to tune brand campaigns and short-form social content.
-- Supported creative ideation and visual branding; delivered client proposals combining data-driven insights and campaign planning.
-- Built short-form content generation pipelines and managed brand partnerships.
-- Automated visual-asset delivery workflows, cutting commercial-edit turnaround by **25%**.
+**Internal-impact framing for the site (draft — Akshit to confirm each line is true before it ships):**
+> At IBRA, I build the automation the company itself runs on: n8n and Make workflows wired to OpenAI and Claude that take repetitive, manual data-handling work off the team's plate — a **40% reduction in operational overhead**. Behind them sit Supabase/PostgreSQL data models with Row Level Security so each team only sees what it should. I also turn vague client requests into scoped technical plans, so builds reach production without rework.
 
-### Education — B.Tech CSE (Data Science), DIT University, Dehradun
-*2022 – 2026*
+*(Wording only restates résumé facts. Do not add tool names, team sizes, or hours-saved numbers unless confirmed. Client names stay out — NDA-safe.)*
+
+### Education — B.Tech CSE (Data Science), DIT University, Dehradun — 2022–2026
+
+> Loop Studio India (Aug 2025 – Jul 2026, creative/marketing) is **intentionally omitted** from the site.
 
 ---
 
 ## 3. Projects → `content/projects/*.mdx`
 
-| Project | Status (to confirm) | Stack | Notes for case study |
-|---|---|---|---|
-| **Deal Canvas** | Built | React, TanStack Start, TypeScript, Supabase, PostgreSQL, Node.js, Tailwind CSS | Aggregates product listings, offers, and coupons from multiple retailers; discovery, category browsing, brand exploration. **Best flagship candidate** — full-stack with real data modeling. |
-| **Castlebound** | In development | (game stack — confirm) | Mobile-oriented 2.5D medieval runner; protagonist Solen, the Gatekeeper's Apprentice; run/jump/double-jump/slide/obstacles/coins. Shows range beyond web. |
-| **Client landing pages** — Walk In Wood (restaurant), Odhani Ethnics (women's ethnic wear) | Delivered | React, JavaScript, HTML, CSS | Real client work, brand-focused layouts. Need live links + screenshots. |
-| **Personal portfolio (v1)** | Live | React, JS, HTML, CSS | Existing site; this build is v2. Could appear as "how it evolved". |
-| **Automation workflows (IBRA)** | Production | n8n, Make, OpenAI, Claude APIs | Likely under NDA — present as anonymized case study ("40% less operational overhead"). Confirm what can be shown. |
+### 3.1 BLOCKLY — hybrid-casual 3D block puzzle (Android, iOS-ready) ⭐ flagship
+- **Role:** Solo developer and designer, working with AI coding assistance
+- **Stack:** Godot 4.7, typed GDScript, Google AdMob, Google Play Billing, Android export (iOS preset ready)
+- **Status:** Feature-complete; release-candidate APK built (39.7 MB). Store release waits on physical-device testing and production AdMob/Billing IDs.
+- **Assets saved:** `public/images/projects/blockly/key-art.webp`, `ui-sheet.webp`
+- **Pitch:** Portrait puzzle in the style of Block Blast. Drag pieces onto an 8×8 board, clear rows/columns, build combos. Stylized 3D blocks, pastel/purple candy visuals.
+
+**Modes**
+- **Classic** — pure puzzle, streak multipliers up to ×5; score milestones spin the board into a new theme; clearing the whole board gives a bonus and a new look across five themes.
+- **Adventure** — 15-level campaign on *Bloom Island*: cut-out boards, hidden gems, special blocks (**Bomb** clears area, **Rainbow** wildcard, **Lightning** clears row/column, **Prism** charges meter), power-ups, 3-star ratings; finishing levels restores the island in stages.
+- **Daily Challenge** — one deterministic puzzle per day, coin rewards, 7-day streak.
+
+**What I built**
+- **Game logic:** a separate logical board is the single source of truth; rendering, input, scoring, progression and saves are split into modules. Visuals never decide whether a move is valid.
+- **Save system:** versioned save data, written safely, with recovery from corruption.
+- **Monetization:** rewarded ads (continue, extra reroll, double daily coins); interstitials with pacing caps and none in a player's first three runs; optional Home banner; Store sells Remove Ads, coin packs, themes and bundles. Ads never interrupt active play; the game works if ads/store are unavailable.
+- **Direct-sold sponsor ads:** 320×50 Home banner and 300×250 game-over card (closable after 5 s, auto-closes at 10 s), tracked via advertiser link; hidden for Remove Ads buyers.
+- **UI & art:** custom design system (themed buttons, popups, HUD, typography), integrated art/audio/3D asset packs, phone-safe layouts for varied aspect ratios and notches.
+- **Release tooling:** Android export presets; signed release APK shrunk **79 MB → ~39 MB** (64-bit only, code trimming, compressed code); headless project validation; documented iOS path (needs a Mac).
+
+**Quality**
+- **280 automated headless tests** — rules, scoring, saves, UI flows, monetization, platform behavior.
+- Project validator for scripts, scenes, resources; benchmark scene for performance work.
+- ~70 commits; architecture, setup, release and known-issues docs kept current.
+
+**Honest limits (shown on the page — it's the brand):** not yet tested on physical devices or with real AdMob/Billing IDs; no iOS build yet (needs Mac + Xcode); some art is temporary and listed for replacement.
+
+**Human ⟷ AI split:** TBD from Akshit (suggested starting point to confirm: Human 45 / AI-assisted 40 / AI-generated 15).
+
+### 3.2 Castlebound — 2.5D medieval runner (second game)
+- Mobile-oriented 2.5D runner; protagonist *Solen, the Gatekeeper's Apprentice*; ancient golden magic; run, jump, double-jump, slide, obstacles, coins. Status: in development. **Need:** engine/stack, screenshot, status.
+
+### 3.3 Deal Canvas — deal & coupon aggregator
+- Live: **https://dealscanvas.com**
+- Brings product listings, offers and coupons from multiple retailers into one place; discovery, category browsing, brand exploration.
+- Stack: React, TanStack Start, TypeScript, Supabase, PostgreSQL, Node.js, Tailwind CSS.
+- **Need:** 2–3 screenshots (I can capture them from the live site), data-pipeline details (how deals are ingested), human/AI split.
+
+### 3.4 Company websites — *in progress, "Coming soon" cards*
+| Project | Status |
+|---|---|
+| Bapstar Group | In progress |
+| Noah Digital | In progress |
+| G-Buzz Media | In progress |
+
+Rendered as locked/"shipping soon" cards (with a subtle progress state) — they signal a pipeline of client work. Each can be upgraded to a full case study when live. **Need:** industry, stack, and whether names may be shown publicly.
+
+### 3.5 Earlier work (collapsed "Archive" row, low prominence)
+- Personal portfolio v1 (React/JS/HTML/CSS) — "how it evolved to v2".
+- Client landing pages: Walk In Wood (restaurant), Odhani Ethnics (ethnic wear brand). Include only if links exist and quality bar is met.
 
 ---
 
-## 4. Skills → `skills.ts`
+## 4. Skills → `skills.ts` (development only)
 
 | Group | Skills |
 |---|---|
-| **AI / ML** | Python, Machine Learning, TensorFlow, PyTorch, NLP, OpenAI API, Claude API, LLM integration, Prompt Engineering, AI assistants |
-| **Data** | SQL, PostgreSQL, Supabase, MongoDB, MySQL, data modeling, predictive analytics, data analysis |
-| **Automation & DevOps** | n8n, Make, process automation, Docker, Kubernetes, CI/CD, cloud computing, Git, GitHub, Vercel |
-| **Software** | React, Next.js, Node.js, TypeScript, JavaScript, REST APIs, HTML, CSS, Tailwind CSS |
-| **Creative** | Commercial photography, visual branding, short-form content, campaign planning |
+| **AI / ML** | OpenAI API, Claude API, LLM integration, prompt engineering, AI assistants/agents, NLP, Python, ML (TensorFlow, PyTorch — level TBD) |
+| **Full-stack** | Next.js, React, TanStack Start, TypeScript, JavaScript, Node.js, REST APIs, Tailwind CSS, HTML, CSS |
+| **Data** | PostgreSQL, Supabase (RLS), SQL, MongoDB, MySQL, data modeling |
+| **Automation** | n8n, Make, process automation |
+| **Game dev** | Godot 4, typed GDScript, AdMob, Google Play Billing, Android export, headless testing |
+| **DevOps & tooling** | Git, GitHub, Vercel, CI/CD, Docker (Kubernetes — level TBD), AI-assisted development workflows |
 
-*Proficiency levels and "how I use it" lines still needed from Akshit (see §7).*
-
----
-
-## 5. Brand angle that falls out of the résumé
-
-Most developer portfolios are code-only. Akshit's real differentiator is the combination:
-
-> **AI engineer who builds the product, automates the workflow, and also has the eye to make it look right** — backed by commercial photography/branding experience.
-
-Implications for the design docs:
-
-1. **Hero copy** direction: *"AI engineer. I build products, automate the busywork, and make it look good."* (replaces the generic placeholder).
-2. **Add a "Creative" strand** to Work/Lab: a photography/visual gallery section (curated, fast, lightbox). Fits the editorial-serif "human" side of the design language.
-3. **Automation showcase:** an interactive "workflow diagram" demo (n8n/Make-style node graph) in Lab, showing how an automation saves 40% overhead — proves the headline skill visually.
-4. **Ask Akshit** should know about both engineering *and* creative work, and be able to answer "Do you do automation for businesses?" with the real numbers above.
-5. **Audience fit:** startups/agencies needing AI automation + full-stack + brand sensibility; also graduate AI/full-stack roles.
+Each skill gets an honest level (*Expert / Strong / Working / Learning*) — **Akshit to set**.
 
 ---
 
-## 6. Resume inconsistencies to resolve before publishing
+## 5. Brand angle
 
-These are not accusations — just things a sharp recruiter would notice. Please confirm so the site is airtight:
+> **AI engineer who ships.** Full-stack products, automations that run a company, and a game with 280 tests — built with AI assistants and verified like an engineer.
 
-| # | Issue | Suggested fix |
+Differentiators to exploit visually:
+1. **Human ⟷ AI split bar** on every project (signature component).
+2. **"Honest limits" block** on case studies (BLOCKLY's list is a model): builds trust with recruiters.
+3. **Numbers:** 280 tests · 79→39 MB APK · 15 levels · 40% overhead reduction · ~70 commits.
+4. **Playable/visual proof:** BLOCKLY key-art + UI sheet; Lab demo of a mini block-puzzle (client-side) is on-brand and cheap to build.
+
+---
+
+## 6. Component libraries approved by Akshit
+
+Use freely (copy-in, owned code): **shadcn/ui**, **React Bits**, **Motion Primitives**, **Bklit UI**, **Watermelon UI**, **Spectrum UI**.
+
+Mapping to our design:
+
+| Need | Preferred source |
+|---|---|
+| Base primitives (button, dialog, tabs, form, tooltip) | shadcn/ui |
+| Hero text effects, animated backgrounds, spotlight/tilt cards, marquee | React Bits |
+| Text reveal, morphing, scroll/inView motion helpers, disclosure | Motion Primitives |
+| Charts / stat visuals for metrics | Bklit UI (if suitable) |
+| Extra polished blocks (pricing-style cards, bento, buttons) | Watermelon UI / Spectrum UI |
+
+Rules: tokens from `design.md` override library defaults; verify each component against the accessibility checklist and reduced-motion rules; check license/attribution per library before copying; keep bundle budget (150 KB JS on `/`).
+
+---
+
+## 7. Resume inconsistencies to resolve
+
+| # | Issue | Fix |
 |---|---|---|
-| 1 | Summary says "**2+ years** of experience", but listed roles span Aug 2025 → present (~1.3 years). | Say "AI engineer since 2025" or count internships/freelance/client work separately if they pre-date Aug 2025. |
-| 2 | Education line says "Jan 2022 – **Present**", but you described 2022–2026 as completed. | Update to "2022 – 2026" (or "Graduated 2026"). |
-| 3 | Loop Studio ends "July 2026", IBRA starts "Jan 2026" — they overlap (Jan–Jul 2026). | Fine if concurrent; label as "part-time/concurrent" if so. |
-| 4 | Listed "Kubernetes", "TensorFlow", "PyTorch" with no project evidence. | Either add a project that uses them, or mark proficiency honestly ("familiar"). The site's Skills section will show levels. |
-| 5 | The 40% / 25% metrics have no baseline. | Add one line each: *what* was measured (e.g., "ops hours/week on X"). Ask Akshit will be asked about them. |
-| 6 | Phone number and personal email are on the résumé PDF. | Use a clean `resume-public.pdf` with email only (or just the site contact form). |
+| 1 | Summary says "2+ years" but roles start Aug 2025 | Say "AI engineer since 2025" unless earlier dev work can be counted |
+| 2 | Education says "2022 – Present" | Update to 2022–2026 |
+| 3 | Kubernetes / TensorFlow / PyTorch have no project evidence | Mark honest levels or add a project |
+| 4 | 40% metric has no baseline | One line on what was measured |
+| 5 | Phone on résumé PDF | Publish a `resume-public.pdf` without phone |
+| 6 | Résumé still lists Loop Studio / photography | Optional: make a dev-only résumé to match the site |
 
 ---
 
-## 7. Still needed from Akshit
+## 8. Still needed from Akshit
 
-1. **Live URLs + 2–3 screenshots** for Deal Canvas, Walk In Wood, Odhani Ethnics, and the current portfolio.
-2. **Castlebound:** engine/stack (Unity? Godot? web?), a screenshot or short clip.
-3. **Allowed-to-share details** for IBRA automation work (anonymized description is fine).
-4. **Human ⟷ AI split** estimate per project (the signature feature) — rough percentages are fine; we can refine together.
-5. **Photography:** 8–12 best images (for a Creative gallery) — or confirm we skip it for v1.
-6. **LinkedIn / X / Instagram** URLs you want public.
-7. **Availability:** full-time role, freelance, or both? Preferred roles/locations?
-8. **Domain** preference (e.g., `akshitsharma.dev`) and a photo for the About page.
-9. **Skill levels:** mark each skill *Expert / Strong / Working / Learning* so the matrix is honest.
-10. **Hero choice:** typography-led (recommended) or 3D.
+1. Castlebound: engine, screenshot, status.
+2. Human ⟷ AI split estimate for BLOCKLY, Deal Canvas, Castlebound.
+3. Company sites (Bapstar Group, Noah Digital, G-Buzz Media): may names be shown? industry? stack?
+4. Confirm the IBRA internal-impact paragraph (§2) is accurate.
+5. Skill levels.
+6. Availability (full-time / freelance / both) and domain name.
+7. X/Twitter or other links (optional). Demo video of BLOCKLY gameplay (optional, high impact).
 
 ---
 
-## 8. Ask Akshit — seed facts (grounding context draft)
+## 9. Photos (saved in `public/images/profile/`) — development-focused use only
 
-> Use only the facts in this file. If asked something not covered, say you don't know and point to the contact form.
+| File | Use |
+|---|---|
+| `brand-orange-polo.webp` | **About page** portrait, default OG image, chat avatar |
+| `brand-orange-blazer.webp` | **Contact page** portrait, author byline |
+| `mono-portrait.webp` | **Home hero** (right side; moody dark look suits the dark theme) |
+| `mono-square.jpg` | Favicon / social avatar crop, 404 page |
+| `office-formal.webp` | LinkedIn / résumé only — not on the site |
 
-- Akshit Sharma is an AI engineer and full-stack developer based in the Greater Delhi Area, India.
-- He graduated with a B.Tech in Computer Science & Engineering (Data Science) from DIT University, Dehradun (2022–2026).
-- Since January 2026 he works as a Software Engineer in AI Product Development at IBRA Digital Group: AI apps, Supabase/PostgreSQL platforms with Row Level Security, OpenAI/Claude integrations, and n8n/Make automations that reduced operational overhead by 40%.
-- From August 2025 to July 2026 he worked in creative & digital marketing at Loop Studio India: commercial photography, content pipelines, and automation that cut edit turnaround by 25%.
-- Projects: Deal Canvas (retail deals aggregator), Castlebound (2.5D mobile runner in development), client landing pages for Walk In Wood and Odhani Ethnics, and his personal portfolio.
-- Stack: Next.js, React, TypeScript, Tailwind, Node.js, Supabase/PostgreSQL, Python, OpenAI & Claude APIs, n8n, Make, deployed on Vercel.
-- Languages: English, Hindi, Punjabi.
+The orange circle, square and `///` slashes in the branded portraits define the accent (orange) used across the UI.
 
 ---
 
-## 9. Photos (saved in `public/images/profile/`)
+## 10. Hero decision — A/B by screenshot
 
-| File | What it is | Use it for | Avoid |
-|---|---|---|---|
-| `brand-orange-polo.webp` | Dark bg, orange circle, black zip polo, smiling | **About page portrait**, ⌘K/chat avatar crop, default OG image | — |
-| `brand-orange-blazer.webp` | Same style, blazer + turtleneck | **Contact page**, case-study author byline, OG variant | Using both orange shots on the same page |
-| `mono-portrait.webp` | Moody B&W, glasses, side-lit (4:5) | **Home hero** (right side, bleeding into the dark bg) or Creative gallery opener | Light theme (it only works on dark) |
-| `mono-square.jpg` | B&W square, glasses | Social avatar, favicon/app-icon crop, 404 page | Large hero use — resolution is lower (706 px) |
-| `office-formal.webp` | Smiling, suit, office background | LinkedIn / résumé PDF / recruiter-facing PDF only | The site itself — the generic office backdrop clashes with the dark editorial look |
+Per Akshit: build **two hero variants**, screenshot both, and let Akshit choose.
+- **Variant A — Typography-led:** huge headline, mono eyebrow, orange aura + grid lines, B&W portrait right, shipping strip.
+- **Variant B — Interactive/3D:** same copy; a lightweight interactive centerpiece (floating 3D blocks echoing BLOCKLY, pointer-reactive) behind/beside the portrait.
+Both share copy and layout; only the visual layer differs. Winner ships, loser deleted (or kept behind a flag).
 
-**Brand consequence:** the orange circle, small orange square, and `///` slashes in the first two photos are already a visual identity. The design system now uses **orange as the accent** (was green) so the photos and UI look like one system.
+---
 
-**Technical to-do:** convert/resize with `next/image` (AVIF/WebP, ≤ 1200 px, `priority` only on the hero image); add descriptive `alt` text; keep originals out of `public/` if larger than 300 KB.
+## 11. Ask Akshit — grounding facts (draft)
+
+> Use only facts in this file. If something isn't covered, say you don't know and point to the contact form.
+
+- Akshit Sharma is an AI engineer and full-stack developer in the Greater Delhi Area, India. B.Tech CSE (Data Science), DIT University, Dehradun (2022–2026).
+- Since Jan 2026: Software Engineer, AI Product Development at IBRA Digital Group — AI apps, Supabase/PostgreSQL with Row Level Security, OpenAI/Claude integrations, n8n/Make automations that cut operational overhead by 40%.
+- Projects: BLOCKLY (Godot 3D puzzle game, 280 tests, release-candidate APK), Castlebound (2.5D runner in development), Deal Canvas (dealscanvas.com), and upcoming company sites for Bapstar Group, Noah Digital and G-Buzz Media.
+- Stack: Next.js, React, TypeScript, Tailwind, Node.js, Supabase/PostgreSQL, Python, Godot/GDScript, OpenAI & Claude APIs, n8n, Make, Vercel.
+- Languages: English, Hindi, Punjabi. LinkedIn linked on the site.

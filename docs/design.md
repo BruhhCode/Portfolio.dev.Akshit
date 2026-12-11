@@ -60,9 +60,9 @@ Defined in **OKLCH** for perceptual consistency; hex shown for reference only.
 
 | Token | OKLCH (dark / light) | Use |
 |---|---|---|
-| `--accent` | `0.82 0.17 145` / `0.62 0.19 145` | **Signal green** — primary CTA, links, focus ring, "live" dots |
-| `--accent-fg` | `0.15 0.02 145` | Text on accent backgrounds |
-| `--human` | `0.80 0.12 70` | **Amber** — "hand-written / human" in the split bar |
+| `--accent` | `0.74 0.19 52` / `0.63 0.19 48` | **Signal orange** (matches the orange circle in Akshit's portrait photos) — primary CTA, links, focus ring, "live" dots |
+| `--accent-fg` | `0.15 0.02 50` | Text on accent backgrounds |
+| `--human` | `0.80 0.13 175` | **Teal** — "hand-written / human" in the split bar (kept distinct from the orange accent) |
 | `--ai-assisted` | `0.75 0.13 250` | **Blue** — AI-assisted |
 | `--ai-generated` | `0.72 0.16 310` | **Violet** — AI-generated |
 | `--success` | `0.78 0.16 150` | Confirmations |
@@ -159,7 +159,7 @@ Rules: measure 55–70 characters; paragraphs left-aligned (never justified); `t
 - **Icons:** Lucide, 1.5 px stroke, 20 px default (16 / 24 variants). Icons always paired with text unless universally understood (close, menu, theme).
 - **Logo / wordmark:** "Akshit" in Geist 600, tight tracking, with a small two-tone split dot (`--human` | `--ai-generated`) as the mark; works at 16 px favicon.
 - **Project media:** real screenshots/recordings in consistent device frames (rounded, 1 px border). 16:10 covers; AVIF/WebP; blurred placeholder.
-- **Portrait:** natural light photo, slight desaturation to sit with the palette; optional duotone hover.
+- **Portrait:** see `profile-content.md` §9 — the branded orange-circle portraits (dark bg) for About/OG, and the moody monochrome portraits for hero/Creative. The orange circle motif is echoed in the UI (accent glow, the `///` slash mark, small orange square).
 - **No stock illustrations or generic AI imagery.** If illustration is needed, build it from the grid/split motif.
 
 ---
@@ -261,7 +261,7 @@ Chip + level pips (●●●○). Tooltip/popover: "How I use it" one-liner and 
 
 ### 7.12 Code blocks (case studies / how-it-was-built)
 
-`--surface-1`, `--radius-md`, mono 14 px, line numbers off by default, copy button top-right, syntax theme tuned to palette (accent for keywords, amber for strings, blue for functions). Horizontal scroll with visible scroll cue; never wrap.
+`--surface-1`, `--radius-md`, mono 14 px, line numbers off by default, copy button top-right, syntax theme tuned to palette (accent for keywords, teal for strings, blue for functions). Horizontal scroll with visible scroll cue; never wrap.
 
 ---
 
@@ -321,9 +321,9 @@ Chip + level pips (●●●○). Tooltip/popover: "How I use it" one-liner and 
   --text: oklch(0.93 0.005 270);
   --text-strong: oklch(0.985 0.002 270);
   --text-muted: oklch(0.66 0.01 270);
-  --accent: oklch(0.82 0.17 145);
-  --accent-fg: oklch(0.15 0.02 145);
-  --human: oklch(0.80 0.12 70);
+  --accent: oklch(0.74 0.19 52);
+  --accent-fg: oklch(0.15 0.02 50);
+  --human: oklch(0.80 0.13 175);
   --ai-assisted: oklch(0.75 0.13 250);
   --ai-generated: oklch(0.72 0.16 310);
   color-scheme: dark;
@@ -338,7 +338,7 @@ Chip + level pips (●●●○). Tooltip/popover: "How I use it" one-liner and 
   --text: oklch(0.25 0.01 270);
   --text-strong: oklch(0.15 0.01 270);
   --text-muted: oklch(0.50 0.01 270);
-  --accent: oklch(0.62 0.19 145);
+  --accent: oklch(0.63 0.19 48);
   color-scheme: light;
 }
 

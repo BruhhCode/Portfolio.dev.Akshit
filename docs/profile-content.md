@@ -127,3 +127,19 @@ These are not accusations — just things a sharp recruiter would notice. Please
 - Projects: Deal Canvas (retail deals aggregator), Castlebound (2.5D mobile runner in development), client landing pages for Walk In Wood and Odhani Ethnics, and his personal portfolio.
 - Stack: Next.js, React, TypeScript, Tailwind, Node.js, Supabase/PostgreSQL, Python, OpenAI & Claude APIs, n8n, Make, deployed on Vercel.
 - Languages: English, Hindi, Punjabi.
+
+---
+
+## 9. Photos (saved in `public/images/profile/`)
+
+| File | What it is | Use it for | Avoid |
+|---|---|---|---|
+| `brand-orange-polo.webp` | Dark bg, orange circle, black zip polo, smiling | **About page portrait**, ⌘K/chat avatar crop, default OG image | — |
+| `brand-orange-blazer.webp` | Same style, blazer + turtleneck | **Contact page**, case-study author byline, OG variant | Using both orange shots on the same page |
+| `mono-portrait.webp` | Moody B&W, glasses, side-lit (4:5) | **Home hero** (right side, bleeding into the dark bg) or Creative gallery opener | Light theme (it only works on dark) |
+| `mono-square.jpg` | B&W square, glasses | Social avatar, favicon/app-icon crop, 404 page | Large hero use — resolution is lower (706 px) |
+| `office-formal.webp` | Smiling, suit, office background | LinkedIn / résumé PDF / recruiter-facing PDF only | The site itself — the generic office backdrop clashes with the dark editorial look |
+
+**Brand consequence:** the orange circle, small orange square, and `///` slashes in the first two photos are already a visual identity. The design system now uses **orange as the accent** (was green) so the photos and UI look like one system.
+
+**Technical to-do:** convert/resize with `next/image` (AVIF/WebP, ≤ 1200 px, `priority` only on the hero image); add descriptive `alt` text; keep originals out of `public/` if larger than 300 KB.

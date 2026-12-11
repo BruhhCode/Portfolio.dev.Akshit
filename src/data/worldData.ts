@@ -1,0 +1,206 @@
+import { inBounds, type Dir, type Vec2 } from "@/utils/grid";
+
+/**
+ * Dev Town, 24×24 tiles. One character per tile:
+ *   .  grass        ,  flowers      =  dirt path     ~  water
+ *   T  tree         f  fence        B  building      D  door
+ *   M  gym mat      s  sign         m  mailbox       p  post box
+ * Row index is y (north at the top), column index is x.
+ */
+export const TILE_ROWS: readonly string[] = [
+  "TTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT.......BBB..........TT",
+  "TTBBBB.T.BBB.,,BBBBBB..T",
+  "T.BBBB...BDB.,.BBBBBBT.T",
+  "T.BDBB....===..BBBBBB..T",
+  "T..=.m.....==..BBDBBB..T",
+  "T.,=...,,..==....M.s.T.T",
+  "TT.=.......==.T..=.....T",
+  "TT.=.......==s...=....TT",
+  "T.====================TT",
+  "T.====================.T",
+  "TT.......s.==......,,..T",
+  "TT......T..==.........TT",
+  "T..BBBBB...==..,,fffffTT",
+  "T..BBBBB...==......~~..T",
+  "T..BBDBB...==.....~~~~.T",
+  "T...s========...p.~~~~.T",
+  "T.....fffff======.~~~~.T",
+  "T.T...f,,,f==.....~~~..T",
+  "TT.T..f,,,f==T.........T",
+  "TT....fffff==...T...T.TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT",
+];
+
+export const MAP_W = 24;
+export const MAP_H = 24;
+
+export type ModalId = "about" | "projects" | "skills" | "contact" | null;
+export type Section = Exclude<ModalId, null>;
+export type Landmark = "house" | "cottage" | "gym" | "mart";
+export type RoofColor = "red" | "blue" | "green" | "orange";
+
+export function tileAt(p: Vec2): string {
+  if (!inBounds(p, MAP_W, MAP_H)) return "T";
+  return TILE_ROWS[p.y][p.x];
+}
+
+export type Building = {
+  id: Landmark;
+  /** Top-left tile and footprint in tiles; `h` is the wall height in world units. */
+  x: number;
+  y: number;
+  w: number;
+  d: number;
+  h: number;
+  roof: RoofColor;
+  label: string;
+  door: Vec2;
+};
+
+export const BUILDINGS: readonly Building[] = [
+  { id: "house", x: 2, y: 3, w: 4, d: 3, h: 1.5, roof: "orange", label: "HOME", door: { x: 3, y: 5 } },
+  { id: "cottage", x: 9, y: 2, w: 3, d: 3, h: 1.3, roof: "green", label: "", door: { x: 10, y: 4 } },
+  { id: "gym", x: 15, y: 3, w: 6, d: 4, h: 2.1, roof: "red", label: "PROJECT GYM", door: { x: 17, y: 6 } },
+  { id: "mart", x: 3, y: 14, w: 5, d: 3, h: 1.7, roof: "blue", label: "TECH MART", door: { x: 5, y: 16 } },
+];
+
+export type Action = { dialogue?: readonly string[]; modal?: Section };
+
+export type Interactable = {
+  id: string;
+  at: Vec2;
+  kind: "sign" | "door" | "mailbox" | "post";
+  action: Action;
+};
+
+export const INTERACTABLES: readonly Interactable[] = [
+  {
+    id: "house-door",
+    at: { x: 3, y: 5 },
+    kind: "door",
+    action: { dialogue: ["Home sweet home. Akshit's whole story is inside."], modal: "about" },
+  },
+  {
+    id: "mailbox",
+    at: { x: 5, y: 6 },
+    kind: "mailbox",
+    action: {
+      dialogue: [
+        "There's a letter in the mailbox. It reads...",
+        "Hi! I'm Akshit Sharma, an AI engineer and full-stack developer from the Greater Delhi Area.",
+        "I studied Computer Science (Data Science) at DIT University, Dehradun, and graduated in 2026.",
+        "Since January 2026 I've built AI products and automations at IBRA Digital Group.",
+        "AI writes much of my code. I own the design, the architecture and the tests.",
+        "I'm open to full-time roles and freelance projects. The post box by the pond reaches me!",
+      ],
+    },
+  },
+  {
+    id: "cottage-door",
+    at: { x: 10, y: 4 },
+    kind: "door",
+    action: { dialogue: ["The door is locked. A note says: Back after the next sprint."] },
+  },
+  { id: "gym-door", at: { x: 17, y: 6 }, kind: "door", action: { modal: "projects" } },
+  { id: "mart-door", at: { x: 5, y: 16 }, kind: "door", action: { modal: "skills" } },
+  { id: "post-box", at: { x: 16, y: 17 }, kind: "post", action: { modal: "contact" } },
+  {
+    id: "town-sign",
+    at: { x: 13, y: 9 },
+    kind: "sign",
+    action: { dialogue: ["DEV TOWN", "Population: one developer and a great many commits."] },
+  },
+  {
+    id: "gym-sign",
+    at: { x: 19, y: 7 },
+    kind: "sign",
+    action: { dialogue: ["PROJECT GYM", "Step on the mat by the door to see the featured projects."] },
+  },
+  {
+    id: "mart-sign",
+    at: { x: 4, y: 17 },
+    kind: "sign",
+    action: { dialogue: ["TECH MART", "Every skill in stock. Walk in and open the bag."] },
+  },
+  {
+    id: "tip-sign",
+    at: { x: 9, y: 12 },
+    kind: "sign",
+    action: { dialogue: ["TIP", "In a hurry? The buttons in the top-right corner take you straight to any section."] },
+  },
+];
+
+export type NpcId = "professor" | "recruiter" | "bughunter";
+
+export type Npc = { id: NpcId; name: string; at: Vec2; facing: Dir; lines: readonly string[] };
+
+export const NPCS: readonly Npc[] = [
+  {
+    id: "professor",
+    name: "Professor",
+    at: { x: 6, y: 8 },
+    facing: "down",
+    lines: [
+      "Welcome to Dev Town! I'm the Professor. Everything here is part of Akshit's portfolio.",
+      "Walk with the arrow keys or WASD. Press Space or Enter to talk, read signs and open doors.",
+      "In a hurry? The buttons in the top-right corner take you straight to any section.",
+    ],
+  },
+  {
+    id: "recruiter",
+    name: "Recruiter",
+    at: { x: 13, y: 12 },
+    facing: "left",
+    lines: [
+      "Hiring? Here's the short version: Next.js, React and TypeScript up front; Supabase, PostgreSQL and the OpenAI and Claude APIs behind them.",
+      "His best work is in the Project Gym, the big red-roofed building to the north-east.",
+    ],
+  },
+  {
+    id: "bughunter",
+    name: "Bug Hunter",
+    at: { x: 5, y: 19 },
+    facing: "right",
+    lines: [
+      "I've been hunting bugs all day.",
+      "Caught one that only shows up when nobody is watching. I've named it Heisenberg.",
+    ],
+  },
+];
+
+export const SPAWN: Vec2 = { x: 4, y: 7 };
+export const SPAWN_FACING: Dir = "down";
+
+/** Steps onto these tiles open a section. */
+export const MATS: readonly { at: Vec2; modal: Section }[] = [{ at: { x: 17, y: 7 }, modal: "projects" }];
+
+/** Where fast travel puts the player: in front of the landmark, facing it. */
+export const FAST_TRAVEL: Record<Section, { at: Vec2; facing: Dir }> = {
+  about: { at: { x: 3, y: 6 }, facing: "up" },
+  projects: { at: { x: 17, y: 7 }, facing: "up" },
+  skills: { at: { x: 5, y: 17 }, facing: "up" },
+  contact: { at: { x: 16, y: 18 }, facing: "up" },
+};
+
+const SOLID = new Set(["T", "f", "B", "~", "s", "m", "p"]);
+const TRIGGER = new Set(["D", "M"]);
+
+/** 0 = walkable, 1 = solid, 2 = trigger (doors and mats). NPC tiles are solid. */
+export const COLLISION: readonly (readonly number[])[] = TILE_ROWS.map((row, y) =>
+  [...row].map((c, x) => {
+    if (NPCS.some((n) => n.at.x === x && n.at.y === y)) return 1;
+    if (SOLID.has(c)) return 1;
+    if (TRIGGER.has(c)) return 2;
+    return 0;
+  }),
+);
+
+/** Doors are triggers you face, not tiles you walk onto; mats are triggers you step on. */
+export function isWalkable(p: Vec2): boolean {
+  if (!inBounds(p, MAP_W, MAP_H)) return false;
+  const code = COLLISION[p.y][p.x];
+  return code === 0 || (code === 2 && tileAt(p) !== "D");
+}

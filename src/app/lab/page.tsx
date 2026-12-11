@@ -13,7 +13,7 @@ export default function LabPage() {
     <div className="container-page pt-32 pb-10 md:pt-40">
       <p className="eyebrow">Lab</p>
       <h1 className="mt-4 max-w-3xl text-[clamp(2.4rem,4vw+1rem,4.5rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
-        Experiments you can <span className="serif-accent text-accent">touch</span>.
+        Experiments you can touch.
       </h1>
       <p className="mt-5 max-w-2xl text-lg text-muted">
         Small, working demos instead of screenshots. More coming soon.
@@ -21,7 +21,7 @@ export default function LabPage() {
 
       <section className="mt-14 grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
         <div className="lg:sticky lg:top-28">
-          <p className="font-mono text-sm text-accent">Experiment 01</p>
+          <p className="eyebrow">Experiment 1</p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight">Mini Blocks</h2>
           <p className="mt-4 leading-relaxed text-muted">
             A pocket-sized, browser version of the core loop from BLOCKLY, my Godot mobile game.

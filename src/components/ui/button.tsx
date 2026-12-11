@@ -6,13 +6,13 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "group inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-medium whitespace-nowrap transition-[background,color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
+  "group inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background,color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-accent text-accent-fg hover:shadow-[0_0_0_4px_var(--accent-soft),0_8px_30px_-8px_var(--accent)]",
+    "bg-accent text-accent-fg hover:-translate-y-0.5 active:translate-y-0",
   secondary:
-    "bg-surface-2 text-text-strong border border-border hover:border-border-strong",
+    "bg-transparent text-text-strong border border-border-strong hover:bg-surface-2",
   ghost: "text-text hover:bg-surface-2",
 };
 

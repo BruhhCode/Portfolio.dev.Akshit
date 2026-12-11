@@ -12,7 +12,7 @@ export default function WorkPage() {
     <div className="container-page pt-32 pb-10 md:pt-40">
       <p className="eyebrow">Work</p>
       <h1 className="mt-4 max-w-3xl text-[clamp(2.4rem,4vw+1rem,4.5rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
-        Products, automations and games — <span className="serif-accent text-accent">built with AI</span>,
+        Products, automations and games — built with AI,
         owned by me.
       </h1>
       <p className="mt-5 mb-14 max-w-2xl text-lg text-muted">

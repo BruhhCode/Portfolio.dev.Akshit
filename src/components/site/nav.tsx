@@ -17,12 +17,16 @@ const links = [
 
 export function Logo() {
   return (
-    <Link href="/" className="group flex items-center gap-2.5" aria-label="Akshit Sharma — home">
-      <span aria-hidden className="relative size-3.5">
-        <span className="absolute inset-0 rounded-[3px] bg-accent transition-transform duration-300 group-hover:rotate-45" />
+    <Link href="/" className="group flex items-center gap-2.5" aria-label="Akshit Sharma, home">
+      {/* 2×2 block mark in the wall's colours; the pieces shift on hover. */}
+      <span aria-hidden className="grid size-5 grid-cols-2 gap-[2px]">
+        <span className="rounded-[2px] bg-flamingo transition-transform duration-300 group-hover:-translate-y-0.5" />
+        <span className="rounded-[2px] bg-butter" />
+        <span className="rounded-[2px] bg-mint" />
+        <span className="rounded-[2px] bg-cobalt transition-transform duration-300 group-hover:translate-x-0.5 dark:bg-paper" />
       </span>
-      <span className="text-[1.05rem] font-semibold tracking-tight text-text-strong">
-        akshit<span className="text-accent">.</span>dev
+      <span className="font-display text-[1.05rem] font-bold tracking-tight text-text-strong [font-stretch:115%]">
+        Akshit Sharma
       </span>
     </Link>
   );

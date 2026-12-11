@@ -4,13 +4,13 @@ import { LocalTime } from "./local-time";
 
 export function Footer() {
   return (
-    <footer className="relative mt-24 overflow-hidden border-t border-border">
+    <footer className="relative overflow-hidden border-t border-border">
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="max-w-sm text-sm text-muted">
             {profile.name} — {profile.role}. {profile.availability}.
           </p>
-          <p className="mt-4 font-mono text-xs text-muted">
+          <p className="mt-4 text-xs text-muted">
             Delhi · <LocalTime timeZone={profile.timezone} />
           </p>
         </div>
@@ -53,12 +53,12 @@ export function Footer() {
         <span>© 2026 {profile.name}</span>
         <span>Built with Next.js, React, Tailwind CSS & AI — deployed on Vercel.</span>
       </div>
+      {/* Decorative wordmark, drawn by CSS (::before) so it isn't read or contrast-checked as text. */}
       <div
         aria-hidden
-        className="pointer-events-none select-none text-center text-[22vw] leading-[0.75] font-semibold tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_var(--border)]"
-      >
-        akshit
-      </div>
+        data-word="akshit"
+        className="pointer-events-none mt-[4vw] select-none text-center font-display text-[19vw] leading-[0.8] font-extrabold tracking-[-0.04em] text-surface-2 [font-stretch:125%] before:content-[attr(data-word)]"
+      />
     </footer>
   );
 }

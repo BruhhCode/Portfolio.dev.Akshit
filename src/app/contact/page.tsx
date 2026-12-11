@@ -16,7 +16,7 @@ export default function ContactPage() {
         <div>
           <p className="eyebrow">Contact</p>
           <h1 className="mt-4 text-[clamp(2.4rem,4vw+1rem,4.5rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
-            Let&apos;s build <span className="serif-accent text-accent">something</span>.
+            Let&apos;s build something.
           </h1>
           <p className="mt-5 max-w-md text-lg text-muted">
             {profile.availability}. Tell me what you&apos;re working on — I usually reply within
@@ -25,11 +25,11 @@ export default function ContactPage() {
 
           <div className="mt-10 flex items-center gap-4">
             <Image
-              src="/images/profile/brand-orange-blazer.webp"
-              alt="Akshit Sharma in a dark blazer and turtleneck."
+              src="/images/profile/mono-square.jpg"
+              alt="Akshit Sharma"
               width={72}
               height={72}
-              className="size-16 rounded-full border border-border object-cover"
+              className="size-16 rounded-full object-cover ring-4 ring-butter"
             />
             <div>
               <p className="font-medium text-text-strong">{profile.name}</p>

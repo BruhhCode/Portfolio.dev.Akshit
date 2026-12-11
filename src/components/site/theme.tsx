@@ -5,9 +5,9 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Runs before first paint (inlined in <head>) so the saved theme applies without a flash.
- * Dark is the brand default; light only applies once the visitor picks it with the toggle.
+ * Light is the default; dark only applies once the visitor picks it with the toggle.
  */
-export const themeScript = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem('theme')==='light'?'light':'dark'}catch(e){}})()`;
+export const themeScript = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light'}catch(e){}})()`;
 
 function subscribe(cb: () => void) {
   const obs = new MutationObserver(cb);
@@ -18,14 +18,14 @@ function subscribe(cb: () => void) {
 export function useTheme() {
   return useSyncExternalStore(
     subscribe,
-    () => (document.documentElement.dataset.theme === "light" ? "light" : "dark"),
-    () => "dark" as const,
+    () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light"),
+    () => "light" as const,
   );
 }
 
 export function toggleTheme() {
   const root = document.documentElement;
-  const next = root.dataset.theme === "light" ? "dark" : "light";
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
   const apply = () => {
     root.dataset.theme = next;
     try {

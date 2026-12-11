@@ -37,7 +37,7 @@ export default function AboutPage() {
         <div>
           <p className="eyebrow">About</p>
           <h1 className="mt-4 text-[clamp(2.4rem,4vw+1rem,4.5rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
-            I&apos;m Akshit — I turn ideas into <span className="serif-accent text-accent">shipped</span>{" "}
+            I&apos;m Akshit — I turn ideas into shipped{" "}
             software.
           </h1>
           <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-muted">
@@ -61,15 +61,16 @@ export default function AboutPage() {
           </div>
         </div>
         <Reveal className="relative mx-auto w-full max-w-[420px]">
-          <div className="overflow-hidden rounded-[28px] border border-border">
+          {/* Duotone: the photo's light and shade, recoloured into the site's cobalt. */}
+          <div className="overflow-hidden rounded-[var(--radius-xl)] bg-cobalt">
             <Image
               src="/images/profile/brand-orange-polo.webp"
-              alt="Akshit Sharma smiling, wearing a black zip polo, in front of an orange circle on a dark background."
+              alt="Akshit Sharma smiling, wearing a black zip polo."
               width={1254}
               height={1254}
               priority
               sizes="(min-width: 1024px) 420px, 90vw"
-              className="h-auto w-full"
+              className="h-auto w-full mix-blend-luminosity contrast-[1.1]"
             />
           </div>
           <dl className="absolute -bottom-6 left-6 flex gap-6 rounded-[var(--radius-lg)] border border-border bg-surface-1/95 px-5 py-3 backdrop-blur">
@@ -88,10 +89,9 @@ export default function AboutPage() {
       <section className="container-page section-space">
         <p className="eyebrow">How I work with AI</p>
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          {principles.map((p, i) => (
-            <Reveal key={p.title} delay={0.05 * i} className="card p-6 md:p-8">
-              <span className="font-mono text-sm text-accent">0{i + 1}</span>
-              <h2 className="mt-3 text-xl font-semibold tracking-tight">{p.title}</h2>
+          {principles.map((p) => (
+            <Reveal key={p.title} className="card p-6 md:p-8">
+              <h2 className=" text-xl font-semibold tracking-tight">{p.title}</h2>
               <p className="mt-2 text-muted">{p.body}</p>
             </Reveal>
           ))}
@@ -108,7 +108,7 @@ export default function AboutPage() {
                   aria-hidden
                   className={`absolute top-1.5 -left-[37px] size-2.5 rounded-full ring-4 ring-bg ${t.current ? "bg-accent" : "bg-border-strong"}`}
                 />
-                <p className="font-mono text-xs text-muted">{t.period}</p>
+                <p className="text-sm text-muted">{t.period}</p>
                 <h3 className="mt-1 text-lg font-semibold">{t.role}</h3>
                 <p className="text-sm text-accent">{t.org}</p>
                 <ul className="mt-3 space-y-1.5 text-sm text-muted">

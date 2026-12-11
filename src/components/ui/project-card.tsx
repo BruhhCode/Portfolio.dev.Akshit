@@ -15,36 +15,41 @@ const statusColor: Record<Project["status"], string> = {
 
 export function StatusBadge({ project }: { project: Project }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] tracking-wide text-muted uppercase">
-      <span className={cn("size-1.5 rounded-full", statusColor[project.status])} />
+    <span className="inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-muted">
+      <span className={cn("size-2 rounded-[2px]", statusColor[project.status])} />
       {project.statusLabel}
     </span>
   );
 }
 
-/** Branded cover for projects without screenshots yet. */
+const coverTones = [
+  { bg: "bg-butter", block: "bg-ink/85" },
+  { bg: "bg-mint", block: "bg-ink/85" },
+  { bg: "bg-flamingo", block: "bg-ink/85" },
+];
+
+/** Branded cover for projects without screenshots yet: a colour panel with a game piece. */
 export function CoverFallback({ project, className }: { project: Project; className?: string }) {
+  const tone = coverTones[[...project.slug].reduce((n, c) => n + c.charCodeAt(0), 0) % coverTones.length];
+  // An L-shaped piece, as in the game, set in the corner.
+  const piece = [1, 0, 1, 0, 1, 1];
   return (
-    <div
-      className={cn(
-        "grid-bg relative flex items-end overflow-hidden bg-surface-2 p-6 [background-size:32px_32px]",
-        className,
-      )}
-    >
-      <div className="absolute -top-16 -right-10 size-56 rounded-full bg-accent opacity-20 blur-3xl" />
-      <div className="absolute top-5 right-5 flex gap-1.5">
-        {project.stack.slice(0, 3).map((s) => (
+    <div className={cn("relative flex items-end overflow-hidden p-6", tone.bg, className)}>
+      <div aria-hidden className="absolute top-6 right-6 grid grid-cols-2 gap-1">
+        {piece.map((on, i) => (
           <span
-            key={s}
-            className="rounded-full border border-border bg-surface-1/80 px-2 py-0.5 font-mono text-[0.62rem] text-muted"
-          >
-            {s}
-          </span>
+            key={i}
+            className={cn(
+              "size-5 rounded-[4px] transition-transform duration-300 sm:size-6",
+              on ? tone.block : "bg-transparent",
+              "group-hover/spot:-translate-y-1",
+            )}
+            style={{ transitionDelay: `${i * 30}ms` }}
+          />
         ))}
       </div>
-      <p className="relative text-[clamp(1.8rem,3vw,2.6rem)] leading-none font-semibold tracking-[-0.04em] text-text-strong">
+      <p className="display relative text-[clamp(1.8rem,2.6vw,2.4rem)] !leading-none text-ink">
         {project.title}
-        <span className="text-accent">.</span>
       </p>
     </div>
   );
@@ -77,7 +82,7 @@ export function ProjectCard({
         <div className="flex flex-1 flex-col gap-3 border-t border-border p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <StatusBadge project={project} />
-            <span className="font-mono text-[0.7rem] text-muted">{project.kind}</span>
+            <span className="text-[0.8rem] text-muted">{project.kind}</span>
           </div>
           <h3 className="flex items-start justify-between gap-3 text-xl font-semibold tracking-tight">
             {project.title}
@@ -88,7 +93,7 @@ export function ProjectCard({
             <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-md)] border border-border bg-border sm:grid-cols-4">
               {project.metrics.map((m) => (
                 <div key={m.label} className="bg-surface-1 p-3.5">
-                  <dd className="font-mono text-lg font-medium text-text-strong tabular-nums">{m.value}</dd>
+                  <dd className="font-display text-xl font-bold text-text-strong tabular-nums [font-stretch:110%]">{m.value}</dd>
                   <dt className="mt-0.5 text-[0.72rem] leading-snug text-muted">{m.label}</dt>
                 </div>
               ))}
@@ -96,7 +101,7 @@ export function ProjectCard({
           )}
           {size === "lg" && project.aiNotes && (
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              <span className="text-text-strong">How AI was used — </span>
+              <span className="font-semibold text-text-strong">How AI was used: </span>
               {project.aiNotes}
             </p>
           )}
@@ -104,13 +109,13 @@ export function ProjectCard({
             {project.stack.slice(0, 4).map((s) => (
               <li
                 key={s}
-                className="rounded-[var(--radius-sm)] border border-border bg-surface-2 px-2 py-0.5 font-mono text-[0.68rem] text-muted"
+                className="rounded-full border border-border px-2.5 py-0.5 text-[0.75rem] text-muted"
               >
                 {s}
               </li>
             ))}
             {project.stack.length > 4 && (
-              <li className="px-1 py-0.5 font-mono text-[0.68rem] text-muted">
+              <li className="px-1 py-0.5 text-[0.75rem] text-muted">
                 +{project.stack.length - 4}
               </li>
             )}
@@ -130,12 +135,14 @@ export function ComingSoonCard({ project }: { project: Project }) {
         <Lock className="size-4 text-muted" aria-hidden />
       </div>
       <div>
-        <p className="font-mono text-[0.7rem] text-muted">{project.kind}</p>
+        <p className="text-[0.8rem] text-muted">{project.kind}</p>
         <h3 className="mt-1 text-xl font-semibold tracking-tight">{project.title}</h3>
         <p className="mt-1 text-sm text-muted">Case study lands when the site goes live.</p>
       </div>
-      <div className="h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-        <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-accent/20 via-accent to-accent/20" />
+      <div className="flex gap-1" aria-hidden>
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+          <span key={i} className={cn("h-2 flex-1 rounded-[2px]", i < 5 ? "bg-accent" : "bg-surface-2")} />
+        ))}
       </div>
     </div>
   );

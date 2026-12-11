@@ -1,5 +1,22 @@
 # Design System
 
+> **v2 direction (current).** The orange-on-black look below was replaced. Where this section and the older
+> sections disagree, this section wins.
+>
+> - **Idea:** "built block by block". The hero is a wall of game blocks (from BLOCKLY) that spells AKSHIT,
+>   dodges the pointer, and bursts and rebuilds into BUILDS / WITH AI / + CODE on click. It is the page's one
+>   orchestrated motion moment; everything else stays still (no scroll fade-ins).
+> - **Palette:** cobalt `#2F2CE0` (brand, hero panel, primary buttons), ink `#17153F` (text, dark theme
+>   background, Lab panel), paper `#F4F3FB` (light background), flamingo `#FF77B7`, butter `#FFD448`,
+>   mint `#4FE0B0` (blocks, covers, step markers). Light is the default theme; dark uses ink, not black.
+> - **Split bar:** human = mint/green, AI-assisted = butter, AI-generated = flamingo.
+> - **Type:** Anybody (variable width, set wide at 108–125%) for headings and display; Instrument Sans for
+>   body; Geist Mono only for keyboard hints. No italic serif accents, no all-caps mono labels.
+> - **Shapes:** large rounded panels (32px) for the hero and Lab, pill buttons, small-radius blocks.
+> - **Photos:** the colour portrait is shown as a cobalt duotone; the mono square is the avatar.
+> - Tokens live in `src/app/globals.css`; the wall is `src/components/hero/block-wall.tsx` with the
+>   font in `src/lib/block-font.ts`.
+
 > Visual language for Akshit's portfolio. Companion to [`ui-ux-layout.md`](./ui-ux-layout.md) (structure) and [`architecture.md`](./architecture.md) (implementation).
 > All tokens below are intended to be copied into `src/styles/tokens.css` as Tailwind v4 `@theme` variables.
 

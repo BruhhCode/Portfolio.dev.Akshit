@@ -47,7 +47,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-4">
               <StatusBadge project={project} />
-              <span className="font-mono text-[0.7rem] tracking-wide text-muted uppercase">
+              <span className="text-[0.8rem] text-muted">
                 {project.kind}
               </span>
             </div>
@@ -94,7 +94,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-lg)] border border-border bg-border md:grid-cols-4">
               {project.metrics.map((m) => (
                 <div key={m.label} className="bg-bg p-5">
-                  <dd className="font-mono text-2xl font-medium text-text-strong tabular-nums md:text-3xl">
+                  <dd className="font-display text-2xl font-bold text-text-strong tabular-nums [font-stretch:110%] md:text-3xl">
                     {m.value}
                   </dd>
                   <dt className="mt-1 text-sm text-muted">{m.label}</dt>
@@ -203,7 +203,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                   {project.stack.map((s) => (
                     <li
                       key={s}
-                      className="rounded-[var(--radius-sm)] border border-border bg-surface-2 px-2 py-0.5 font-mono text-[0.7rem] text-muted"
+                      className="rounded-full border border-border px-2.5 py-0.5 text-[0.75rem] text-muted"
                     >
                       {s}
                     </li>

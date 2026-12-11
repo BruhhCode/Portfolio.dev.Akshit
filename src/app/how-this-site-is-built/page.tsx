@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 const stack = [
   ["Framework", "Next.js 16 (App Router, Cache Components) on React 19"],
   ["Language", "TypeScript, strict"],
-  ["Styling", "Tailwind CSS v4 with design tokens as CSS variables (OKLCH)"],
-  ["Motion", "Motion for React + CSS — every animation respects reduced-motion"],
+  ["Styling", "Tailwind CSS v4 with design tokens as CSS variables"],
+  ["Motion", "A canvas block wall in the hero, Motion for React for small UI moments. Reduced-motion is respected everywhere."],
   ["AI", "Vercel AI SDK 7 through AI Gateway, streaming, grounded only in this site's content"],
   ["Content", "Typed TypeScript content validated with Zod at build time"],
   ["Hosting", "Vercel — preview deploy per branch, staging, then production"],
@@ -44,7 +44,7 @@ export default function HowBuiltPage() {
     <div className="container-page pt-32 pb-10 md:pt-40">
       <p className="eyebrow">Colophon</p>
       <h1 className="mt-4 max-w-3xl text-[clamp(2.4rem,4vw+1rem,4.5rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
-        How this site is <span className="serif-accent text-accent">built</span>.
+        How this site is built.
       </h1>
       <p className="mt-5 max-w-2xl text-lg text-muted">
         For the developers in the room: the stack, the decisions, and how AI fits into the workflow.
@@ -56,7 +56,7 @@ export default function HowBuiltPage() {
           <dl className="mt-6 divide-y divide-border border-y border-border">
             {stack.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[110px_1fr] gap-4 py-4 text-sm">
-                <dt className="font-mono text-muted">{k}</dt>
+                <dt className="font-medium text-muted">{k}</dt>
                 <dd className="text-text">{v}</dd>
               </div>
             ))}
@@ -64,15 +64,14 @@ export default function HowBuiltPage() {
         </div>
         <div>
           <h2 className="eyebrow">Decisions</h2>
-          <ol className="mt-6 space-y-5">
-            {decisions.map((d, i) => (
-              <Reveal as="li" key={d.t} delay={0.04 * i} className="card p-6">
-                <span className="font-mono text-sm text-accent">0{i + 1}</span>
-                <h3 className="mt-2 text-lg font-semibold">{d.t}</h3>
+          <ul className="mt-6 space-y-5">
+            {decisions.map((d) => (
+              <Reveal as="li" key={d.t} className="card p-6">
+                <h3 className="text-lg font-semibold">{d.t}</h3>
                 <p className="mt-1.5 text-muted">{d.b}</p>
               </Reveal>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
     </div>

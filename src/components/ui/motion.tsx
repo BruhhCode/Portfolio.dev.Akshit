@@ -4,10 +4,12 @@ import { motion, useMotionValue, useSpring } from "motion/react";
 import { Fragment, useRef, type ReactNode, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 
-/** Fade + rise on first view. Reduced-motion users get the content instantly. */
+/**
+ * Layout wrapper kept for its API. Scroll fade-ins were removed on purpose: the page has one
+ * orchestrated motion moment (the hero block wall) and everything else stays still.
+ */
 export function Reveal({
   children,
-  delay = 0,
   className,
   as = "div",
 }: {
@@ -16,18 +18,8 @@ export function Reveal({
   className?: string;
   as?: "div" | "li" | "section";
 }) {
-  const Comp = motion[as];
-  return (
-    <Comp
-      className={className}
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </Comp>
-  );
+  const Comp = as;
+  return <Comp className={className}>{children}</Comp>;
 }
 
 /** Card with a soft spotlight that follows the pointer. */

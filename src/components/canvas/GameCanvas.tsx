@@ -27,9 +27,6 @@ export default function GameCanvas() {
       gl={{ antialias: true, powerPreference: "high-performance" }}
       aria-hidden
       className="touch-none"
-      onCreated={({ scene }) => {
-        (window as unknown as { __scene: unknown }).__scene = scene;
-      }}
     >
       <color attach="background" args={["#3d7a3a"]} />
       <PerspectiveCamera makeDefault fov={FOV} near={1} far={120} />

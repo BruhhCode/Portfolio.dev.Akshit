@@ -40,6 +40,11 @@ function releaseFocus(e: MouseEvent<HTMLButtonElement>) {
   if (e.detail > 0) e.currentTarget.blur();
 }
 
+const initials = profile.name
+  .split(" ")
+  .map((w) => w[0])
+  .join("");
+
 export function TopNavHUD() {
   const teleport = useGameStore((s) => s.teleport);
   const isMuted = useGameStore((s) => s.isMuted);
@@ -47,15 +52,23 @@ export function TopNavHUD() {
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2 sm:gap-3 sm:p-3 md:p-4">
-      <div className="rpg-window pointer-events-auto px-3 py-1.5 sm:px-4 sm:py-2">
-        <h1 className="font-pixel text-base leading-tight text-ink sm:text-lg md:text-xl">
-          {profile.name}
-        </h1>
-        <p className="text-xs text-muted sm:text-sm">{profile.role}</p>
+      <div className="glass pointer-events-auto flex items-center gap-2.5 rounded-2xl py-1.5 pr-4 pl-1.5 sm:gap-3 sm:py-2 sm:pl-2">
+        <span
+          aria-hidden
+          className="hex font-pixel grid size-9 shrink-0 place-items-center bg-[#c4392e] text-sm text-white sm:size-11 sm:text-base"
+        >
+          {initials}
+        </span>
+        <div>
+          <h1 className="font-pixel text-base leading-tight text-ink sm:text-lg md:text-xl">
+            {profile.name}
+          </h1>
+          <p className="text-xs text-muted sm:text-sm">{profile.role}</p>
+        </div>
       </div>
       <nav
         aria-label="Sections"
-        className="rpg-window pointer-events-auto flex w-full items-center justify-between gap-0.5 p-1 sm:w-auto sm:justify-start sm:gap-1 sm:p-1.5"
+        className="glass pointer-events-auto flex w-full items-center justify-between gap-0.5 rounded-full p-1 sm:w-auto sm:justify-start sm:gap-1 sm:p-1.5"
       >
         {LINKS.map(([id, label]) => (
           <button
@@ -65,7 +78,7 @@ export function TopNavHUD() {
               releaseFocus(e);
               teleport(id);
             }}
-            className="font-pixel rounded-md px-2 py-1.5 text-sm text-ink sm:px-2.5 sm:text-base hover:bg-[#c4392e] hover:text-white focus-visible:bg-[#c4392e] focus-visible:text-white md:px-3"
+            className="font-pixel rounded-full px-2.5 py-1.5 text-sm text-ink transition-colors sm:px-3 sm:text-base hover:bg-[#c4392e] hover:text-white focus-visible:bg-[#c4392e] focus-visible:text-white md:px-3.5"
           >
             {label}
           </button>
@@ -78,12 +91,9 @@ export function TopNavHUD() {
           }}
           aria-pressed={!isMuted}
           aria-label="Audio"
-          className="font-pixel flex items-center gap-1.5 rounded-md border-2 border-ink/20 px-2 py-1 text-sm text-ink sm:ml-1 sm:px-2.5 sm:text-base hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
+          className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink/25 text-ink ring-2 ring-white transition-colors sm:ml-1 sm:size-10 hover:bg-ink hover:text-white aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
         >
           <SpeakerIcon on={!isMuted} />
-          <span aria-hidden className="hidden sm:inline">
-            Audio
-          </span>
         </button>
       </nav>
     </header>

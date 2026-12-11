@@ -19,7 +19,7 @@ export function Game() {
           <Scene />
         </div>
         <TopNavHUD />
-        <p className="pointer-events-none absolute bottom-4 left-4 z-10 hidden gap-2 text-sm text-white drop-shadow-[0_1px_0_#14182a] md:flex [@media(pointer:coarse)]:hidden">
+        <p className="glass pointer-events-none absolute bottom-4 left-4 z-10 hidden items-center gap-2 rounded-full px-3 py-1.5 text-sm text-ink md:flex [@media(pointer:coarse)]:hidden">
           <span className="kbd">Arrows / WASD</span> move
           <span className="kbd ml-2">Space</span> talk
           <span className="kbd ml-2">Esc</span> close

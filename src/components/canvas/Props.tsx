@@ -376,7 +376,7 @@ function OrbPedestal({ animate }: { animate: boolean }) {
     if (!animate) return;
     const t = clock.elapsedTime;
     if (orb.current) {
-      orb.current.position.y = 1.85 + Math.sin(t * 2) * 0.06;
+      orb.current.position.y = 1.3 + Math.sin(t * 2) * 0.06;
       orb.current.rotation.y = t * 0.8;
     }
     const m = halo.current?.material as THREE.MeshBasicMaterial | undefined;
@@ -408,7 +408,7 @@ function OrbPedestal({ animate }: { animate: boolean }) {
               depthWrite={false}
             />
           </mesh>
-          <group ref={orb} position={[0, 1.85, 0]}>
+          <group ref={orb} position={[0, 1.3, 0]}>
             <mesh>
               <icosahedronGeometry args={[0.15, 2]} />
               <meshBasicMaterial color="#fff2b8" />

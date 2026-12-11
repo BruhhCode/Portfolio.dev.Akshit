@@ -20,13 +20,16 @@
 
 ---
 
-> **Current build: Dev Town (2026-12-11).** The live site is a pixel-art town. Its look is set here; the sections below are the earlier design system, kept for reference.
+> **Current build: Dev Town 3D (2026-12-11).** The live site is a toy-like 3D town you walk around. Its look is set here; the sections below are the earlier design system, kept for reference.
 >
-> - **Art:** 16 px tiles drawn in code, hard pixel edges, a dark navy outline (#22283a) on every sprite. Grass greens, a sand path, red, blue, green and orange roofs.
+> - **Art:** a small 3D diorama seen from a tilted perspective camera. Toon shading in three steps, a dark navy outline (#1d2233) on buildings, trees, props and people. Chunky low-poly trees, rounded toy buildings with shingled roofs, glowing windows and pixel name boards (HOME, PROJECT GYM, TECH MART, DEV LAB). Grass, paths and faces keep small pixel textures drawn in code.
+> - **People:** chibi figures with big heads, pixel faces, swinging arms and legs, and a soft shadow underneath.
+> - **Light:** warm daylight with soft shadows, a sky/grass fill light, and floating sparkles on faster computers.
 > - **Type:** Pixelify Sans for headings, buttons and the dialogue box; Atkinson Hyperlegible for longer reading text in the windows.
+> - **HUD:** frosted-glass pills (white 82 %, blur) with a red hexagon initials badge and a round audio button.
 > - **Windows:** cream panels (#fffaf0) with a navy outer frame and a periwinkle inner frame (#b9c6e4), a red title bar (#c4392e, white text passes AA). Buttons use the same red.
-> - **Dialogue:** bottom box, text types out at 42 characters a second, a blinking red ▼ when the line is done. Reduced motion shows the whole line at once.
-> - **Motion:** a white wipe when fast travelling (a fade under reduced motion); walking, water and flowers animate in the scene.
+> - **Dialogue:** bottom box that springs in, text types out at 42 characters a second, a blinking red ▼ when the line is done. Reduced motion shows the whole line at once.
+> - **Motion:** the camera follows on a spring; a white wipe when fast travelling (a fade under reduced motion). Reduced motion stops limb swing, tree sway and sparkles.
 > - **Previews:** `docs/previews/dev-town-*.png`.
 
 

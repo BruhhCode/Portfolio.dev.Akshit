@@ -65,10 +65,10 @@ export function DialogueBox() {
       {line !== undefined && (
         <motion.div
           key="dialogue"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
+          initial={{ opacity: 0, y: 28, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.98 }}
+          transition={{ type: "spring", stiffness: 520, damping: 34 }}
           className="pointer-events-auto absolute inset-x-3 bottom-3 z-30 mx-auto max-w-3xl md:bottom-6 [@media(pointer:coarse)]:bottom-44"
         >
           {speaker && (

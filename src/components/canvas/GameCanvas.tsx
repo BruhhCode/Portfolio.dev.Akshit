@@ -36,7 +36,7 @@ export default function GameCanvas() {
       <Lighting tier={tier} />
       <Terrain tier={tier} reducedMotion={reducedMotion} />
       <Props reducedMotion={reducedMotion} />
-      <Buildings reducedMotion={reducedMotion} />
+      <Buildings />
       <NPCs reducedMotion={reducedMotion} />
       <Player reducedMotion={reducedMotion} />
       <CameraRig reducedMotion={reducedMotion} />

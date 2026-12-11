@@ -465,7 +465,7 @@ type WallStyle = {
   board?: string;
 };
 
-const WALLS: Record<Building["id"], WallStyle> = {
+export const WALLS: Record<Building["id"], WallStyle> = {
   house: { wall: "#f6e8c8", line: "#e2cfa4", trim: "#b98a56", door: "wood" },
   cottage: { wall: "#d8a46a", line: "#b88450", trim: "#8a5a2e", door: "wood" },
   gym: {
@@ -702,4 +702,17 @@ export function makeCharacterFrames(id: LookId): CharacterFrames {
     left: tri(left),
     right: tri(left.map((p) => p.mirror())),
   };
+}
+
+/** A building's name in the pixel font, white on its board colour. */
+export function makeLabelTexture(
+  text: string,
+  board: string,
+): THREE.CanvasTexture {
+  const w = text.length * 4 + 5;
+  const [c, ctx] = canvas(w, 9);
+  px(ctx, 0, 0, board, w, 9);
+  px(ctx, 0, 8, "rgba(0,0,0,0.25)", w, 1);
+  drawText(ctx, text, w / 2, 2, "#ffffff");
+  return pixelTexture(c);
 }

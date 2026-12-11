@@ -1,99 +1,211 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
+import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
-import { BUILDINGS, MATS, type Building } from "@/data/worldData";
-import { makeRoofTexture, makeWallTexture } from "@/utils/pixelArtGenerator";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { BUILDINGS, type Building } from "@/data/worldData";
+import {
+  WALLS,
+  makeLabelTexture,
+  makeRoofTexture,
+} from "@/utils/pixelArtGenerator";
 import { ROOFS } from "@/utils/palette";
+import { facade } from "./buildingLayout";
+import { OUTLINE, toon } from "./materials";
 
-const OVERHANG = 0.18;
+const OVERHANG = 0.22;
+const INSET = 0.12;
+const SLAB = 0.12;
 
+const WINDOW = new THREE.MeshToonMaterial({
+  color: "#ffe7a3",
+  emissive: "#ffc65a",
+  emissiveIntensity: 0.6,
+});
+const GLASS_DOOR = new THREE.MeshToonMaterial({
+  color: "#9fd8f8",
+  emissive: "#6fb8e8",
+  emissiveIntensity: 0.25,
+});
+
+function Line() {
+  return <Outlines thickness={OUTLINE.thickness} color={OUTLINE.color} />;
+}
+
+/** A rounded toy building: stone base, walls, gable roof with shingles, glowing windows, sign. */
 function House({ b }: { b: Building }) {
-  const left = b.x - 0.5;
-  const back = b.y - 0.5;
-  const front = b.y + b.d - 0.5;
-  const cx = left + b.w / 2;
-  const ridgeZ = back + b.d / 2;
-  const rise = Math.min(b.d * 0.3, 0.85);
-  const run = b.d / 2 + OVERHANG;
+  const style = WALLS[b.id];
+  const roof = ROOFS[b.roof];
+  const cx = b.x + b.w / 2 - 0.5;
+  const cz = b.y + b.d / 2 - 0.5;
+  const bodyW = b.w - INSET;
+  const bodyD = b.d - INSET;
+  const front = cz + bodyD / 2;
+  const rise = Math.min(b.d * 0.34, 0.95);
+  const run = bodyD / 2 + OVERHANG;
   const slope = Math.hypot(run, rise);
   const angle = Math.atan2(rise, run);
+  const f = facade(b);
 
   const parts = useMemo(() => {
-    const wall = makeWallTexture(b);
-    const roof = makeRoofTexture(b.roof, b.w + OVERHANG * 2, slope);
-    return {
-      wall: new THREE.MeshBasicMaterial({ map: wall }),
-      roofFront: new THREE.MeshBasicMaterial({ map: roof }),
-      // The far slope is in shade.
-      roofBack: new THREE.MeshBasicMaterial({ map: roof, color: "#b8b8c8" }),
-      body: new THREE.MeshBasicMaterial({
-        color: ROOFS[b.roof].dark,
-        side: THREE.DoubleSide,
-      }),
-      textures: [wall, roof],
-    };
-  }, [b, slope]);
+    const body = new RoundedBoxGeometry(bodyW, b.h, bodyD, 3, 0.1);
+    const gable = new THREE.ExtrudeGeometry(
+      new THREE.Shape([
+        new THREE.Vector2(-bodyD / 2, 0),
+        new THREE.Vector2(bodyD / 2, 0),
+        new THREE.Vector2(0, rise),
+      ]),
+      { depth: bodyW, bevelEnabled: false },
+    );
+    const shingles = makeRoofTexture(b.roof, b.w + OVERHANG * 2, slope);
+    const roofMat = new THREE.MeshToonMaterial({
+      map: shingles,
+      gradientMap: toon("#fff").gradientMap,
+    });
+    const label = makeLabelTexture(b.label, style.board ?? "#8a5a2e");
+    const boardMat = new THREE.MeshToonMaterial({
+      map: label,
+      gradientMap: toon("#fff").gradientMap,
+    });
+    return { body, gable, shingles, roofMat, label, boardMat };
+  }, [b, bodyW, bodyD, rise, slope, style.board]);
 
   useEffect(
     () => () => {
-      parts.textures.forEach((t) => t.dispose());
-      [parts.wall, parts.roofFront, parts.roofBack, parts.body].forEach((m) =>
-        m.dispose(),
-      );
+      [parts.body, parts.gable].forEach((g) => g.dispose());
+      [parts.shingles, parts.label].forEach((t) => t.dispose());
+      [parts.roofMat, parts.boardMat].forEach((m) => m.dispose());
     },
     [parts],
   );
 
+  const onWall = (depth: number) => front + depth / 2 - 0.01;
+  const glassDoor = style.door === "glass";
+
   return (
     <group>
-      {/* Body behind the facade, so the sides read as solid. */}
-      <mesh material={parts.body} position={[cx, b.h / 2, back + b.d / 2]}>
-        <boxGeometry args={[b.w - 0.02, b.h, b.d - 0.02]} />
+      {/* Stone base */}
+      <mesh material={toon("#bdb5a4")} position={[cx, 0.07, cz]} receiveShadow>
+        <boxGeometry args={[b.w - 0.02, 0.14, b.d - 0.02]} />
+        <Line />
       </mesh>
-      <mesh material={parts.wall} position={[cx, b.h / 2, front + 0.001]}>
-        <planeGeometry args={[b.w, b.h]} />
+      <mesh
+        geometry={parts.body}
+        material={toon(style.wall)}
+        position={[cx, b.h / 2 + 0.1, cz]}
+        castShadow
+        receiveShadow
+      >
+        <Line />
       </mesh>
-      {/* Gable ends fill the triangles between the slopes. */}
-      {[left + 0.001, left + b.w - 0.001].map((x) => (
+      {/* Trim under the eaves */}
+      <mesh material={toon(style.trim)} position={[cx, b.h + 0.05, cz]}>
+        <boxGeometry args={[bodyW + 0.04, 0.1, bodyD + 0.04]} />
+      </mesh>
+      <mesh
+        geometry={parts.gable}
+        material={toon(style.wall)}
+        position={[cx - bodyW / 2, b.h + 0.1, cz]}
+        rotation-y={Math.PI / 2}
+        castShadow
+      >
+        <Line />
+      </mesh>
+      {/* Roof slopes and ridge cap */}
+      {[1, -1].map((side) => (
         <mesh
-          key={x}
-          material={parts.body}
-          position={[x, b.h, ridgeZ]}
-          rotation-y={Math.PI / 2}
+          key={side}
+          material={parts.roofMat}
+          position={[
+            cx,
+            b.h + 0.1 + rise / 2 + SLAB / 2,
+            cz + (side * run) / 2,
+          ]}
+          rotation-x={side * angle}
+          castShadow
+          receiveShadow
         >
-          <shapeGeometry
-            args={[
-              new THREE.Shape([
-                new THREE.Vector2(-b.d / 2, 0),
-                new THREE.Vector2(b.d / 2, 0),
-                new THREE.Vector2(0, rise),
-              ]),
-            ]}
-          />
+          <boxGeometry args={[b.w + OVERHANG * 2, SLAB, slope]} />
+          <Line />
         </mesh>
       ))}
       <mesh
-        material={parts.roofFront}
-        position={[cx, b.h + rise / 2, ridgeZ + run / 2]}
-        rotation-x={-(Math.PI / 2 - angle)}
+        material={toon(roof.dark)}
+        position={[cx, b.h + 0.12 + rise + SLAB * 0.6, cz]}
+        castShadow
       >
-        <planeGeometry args={[b.w + OVERHANG * 2, slope]} />
+        <boxGeometry args={[b.w + OVERHANG * 2 + 0.02, 0.1, 0.2]} />
+        <Line />
       </mesh>
+      {b.id === "house" && (
+        <mesh
+          material={toon("#b5523b")}
+          position={[cx + b.w / 4, b.h + rise * 0.75, cz - bodyD / 5]}
+          castShadow
+        >
+          <boxGeometry args={[0.32, 0.7, 0.32]} />
+          <Line />
+        </mesh>
+      )}
+
+      {/* Door */}
       <mesh
-        material={parts.roofBack}
-        position={[cx, b.h + rise / 2, ridgeZ - run / 2]}
-        rotation-x={-(Math.PI / 2 + angle)}
-        rotation-z={Math.PI}
+        material={glassDoor ? GLASS_DOOR : toon("#a8703a")}
+        position={[f.door.x, f.door.y + 0.1, onWall(0.08)]}
       >
-        <planeGeometry args={[b.w + OVERHANG * 2, slope]} />
+        <boxGeometry args={[f.door.w, f.door.h, 0.08]} />
+        <Line />
+      </mesh>
+      {glassDoor ? (
+        <mesh
+          material={toon("#2d3550")}
+          position={[f.door.x, f.door.y + 0.1, onWall(0.1)]}
+        >
+          <boxGeometry args={[0.04, f.door.h, 0.1]} />
+        </mesh>
+      ) : (
+        <mesh
+          material={toon("#f2c14e")}
+          position={[f.door.x + 0.18, f.door.y + 0.1, onWall(0.14)]}
+        >
+          <sphereGeometry args={[0.04, 8, 6]} />
+        </mesh>
+      )}
+
+      {/* Windows glow warm */}
+      {f.windows.map((w) => (
+        <group key={`${w.x},${w.y}`} position={[w.x, w.y + 0.1, onWall(0.06)]}>
+          <mesh material={WINDOW}>
+            <boxGeometry args={[w.w, w.h, 0.06]} />
+            <Line />
+          </mesh>
+          <mesh material={toon("#fbfbf4")} position={[0, 0, 0.035]}>
+            <boxGeometry args={[0.04, w.h, 0.02]} />
+          </mesh>
+          <mesh material={toon("#fbfbf4")} position={[0, 0, 0.035]}>
+            <boxGeometry args={[w.w, 0.04, 0.02]} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Pixel name board */}
+      <mesh
+        material={[
+          ...Array<THREE.Material>(4).fill(toon(style.board ?? "#8a5a2e")),
+          parts.boardMat,
+          toon(style.board ?? "#8a5a2e"),
+        ]}
+        position={[f.board.x, f.board.y + 0.1, onWall(0.07)]}
+      >
+        <boxGeometry args={[f.board.w, f.board.h, 0.07]} />
+        <Line />
       </mesh>
     </group>
   );
 }
 
-export function Buildings({ reducedMotion }: { reducedMotion: boolean }) {
+export function Buildings() {
   return (
     <>
       {BUILDINGS.map((b) => (

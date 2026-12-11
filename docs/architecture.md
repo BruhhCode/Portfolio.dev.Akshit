@@ -47,8 +47,10 @@ Three audiences, in priority order:
 | Language | **TypeScript (strict)** | Typed content schemas and props end-to-end |
 | Styling | **Tailwind CSS v4** (CSS-first `@theme`) | Design tokens live in CSS, zero-runtime |
 | Components | **shadcn/ui primitives + Radix** (copied in, owned) | Accessible base, fully customizable |
-| Motion | **Motion** (`motion/react`) + CSS scroll-driven animations | Springs/gestures in JS; scroll effects in CSS where supported |
-| 3D (optional hero) | **react-three-fiber + drei**, lazy-loaded | Only if budget allows; always has a static fallback |
+| Motion | **Framer Motion** (now published as `motion`, imported from `motion/react`) + CSS scroll-driven animations | Springs, gestures, layout and page transitions in JS; simple scroll effects in CSS where supported |
+| 3D | **@react-three/fiber (R3F)** + **@react-three/drei** | WebGL scenes written as React components; drei adds ready-made cameras, controls, loaders, text and helpers. Lazy-loaded on the client, with a static fallback for reduced motion and low-power devices |
+| Client state | **Zustand** | Small store for state shared across components without prop drilling (e.g. the 3D scene, scroll progress, UI toggles) |
+| Smooth scroll | **Lenis** | Smooth, inertia-based scrolling that drives scroll-linked motion and 3D; turned off when `prefers-reduced-motion` is set |
 | Command palette | **cmdk** | Small, accessible, composable |
 | Content | **MDX** + `gray-matter` + **Zod** | Typed frontmatter validated at build time |
 | AI | **Vercel AI SDK** via **AI Gateway** (`"provider/model"` strings) | Streaming, model fallbacks, observability, no provider lock-in |
@@ -313,6 +315,9 @@ Full per-environment matrix lives in [`setup-and-staging.md`](./setup-and-stagin
 | 5 | Node.js runtime (Fluid Compute) for APIs | Edge runtime | Edge is deprecated on Vercel; streaming works on Node |
 | 6 | Tailwind v4 CSS-first tokens | CSS-in-JS, Sass | Tokens as CSS variables, zero runtime, dark mode trivial |
 | 7 | Motion + CSS scroll-driven animation | GSAP everywhere | Smaller bundle; CSS handles scroll effects natively |
+| 8 | R3F + drei for 3D | Raw three.js, Spline embeds | Declarative React components, shares state and lifecycle with the rest of the UI; drei avoids hand-writing common helpers |
+| 9 | Zustand for shared client state | React Context, Redux | Tiny, no provider wrapper, components re-render only on the slices they read; works outside React (e.g. inside an R3F frame loop) |
+| 10 | Lenis for smooth scrolling | Native scroll only, GSAP ScrollSmoother | Small and framework-agnostic; keeps native scrollbars and accessibility; exposes scroll progress for Framer Motion and R3F |
 
 ---
 

@@ -1,8 +1,13 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { OrthographicCamera } from "@react-three/drei";
+import { PerspectiveCamera } from "@react-three/drei";
+import { useMemo } from "react";
 import { useReducedMotion } from "motion/react";
+import * as THREE from "three";
+import { FOV } from "./cameraMath";
+import { Lighting } from "./Lighting";
+import { detectTier } from "./quality";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
 import { NPCs } from "./NPC";
@@ -12,17 +17,19 @@ import { WorldMap } from "./WorldMap";
 /** The 3D town. Rendered on the client only; the portfolio itself lives in the DOM UI. */
 export default function GameCanvas() {
   const reducedMotion = useReducedMotion() ?? false;
+  const tier = useMemo(() => detectTier(reducedMotion), [reducedMotion]);
 
   return (
     <Canvas
-      flat
-      dpr={[1, 2]}
-      gl={{ antialias: false, powerPreference: "high-performance" }}
+      shadows={{ type: THREE.PCFSoftShadowMap }}
+      dpr={[1, tier.maxDpr]}
+      gl={{ antialias: true, powerPreference: "high-performance" }}
       aria-hidden
       className="touch-none"
     >
       <color attach="background" args={["#2c7640"]} />
-      <OrthographicCamera makeDefault near={0.1} far={200} zoom={64} />
+      <PerspectiveCamera makeDefault fov={FOV} near={1} far={120} />
+      <Lighting tier={tier} />
       <WorldMap reducedMotion={reducedMotion} />
       <Buildings reducedMotion={reducedMotion} />
       <NPCs reducedMotion={reducedMotion} />

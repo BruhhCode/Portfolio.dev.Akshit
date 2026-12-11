@@ -13,9 +13,19 @@ const LINKS: [Section, string][] = [
 
 function SpeakerIcon({ on }: { on: boolean }) {
   return (
-    <svg aria-hidden viewBox="0 0 16 16" className="size-4" shapeRendering="crispEdges" fill="currentColor">
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      className="size-4"
+      shapeRendering="crispEdges"
+      fill="currentColor"
+    >
       <path d="M2 6h3l4-3v10l-4-3H2z" />
-      {on ? <path d="M11 5h1v1h1v4h-1v1h-1v-1h1V6h-1z" /> : <path d="M11 6h1v1h1V6h1v1h-1v1h1v1h-1V8h-1v1h-1V8h1V7h-1z" />}
+      {on ? (
+        <path d="M11 5h1v1h1v4h-1v1h-1v-1h1V6h-1z" />
+      ) : (
+        <path d="M11 6h1v1h1V6h1v1h-1v1h1v1h-1V8h-1v1h-1V8h1V7h-1z" />
+      )}
     </svg>
   );
 }
@@ -27,18 +37,23 @@ export function TopNavHUD() {
   const toggleAudio = useGameStore((s) => s.toggleAudio);
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-3 p-3 md:p-4">
-      <div className="rpg-window pointer-events-auto px-4 py-2">
-        <h1 className="font-pixel text-lg leading-tight text-ink md:text-xl">{profile.name}</h1>
-        <p className="text-sm text-muted">{profile.role}</p>
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2 sm:gap-3 sm:p-3 md:p-4">
+      <div className="rpg-window pointer-events-auto px-3 py-1.5 sm:px-4 sm:py-2">
+        <h1 className="font-pixel text-base leading-tight text-ink sm:text-lg md:text-xl">
+          {profile.name}
+        </h1>
+        <p className="text-xs text-muted sm:text-sm">{profile.role}</p>
       </div>
-      <nav aria-label="Sections" className="rpg-window pointer-events-auto flex items-center gap-1 p-1.5">
+      <nav
+        aria-label="Sections"
+        className="rpg-window pointer-events-auto flex w-full items-center justify-between gap-0.5 p-1 sm:w-auto sm:justify-start sm:gap-1 sm:p-1.5"
+      >
         {LINKS.map(([id, label]) => (
           <button
             key={id}
             type="button"
             onClick={() => teleport(id)}
-            className="font-pixel rounded-md px-2.5 py-1.5 text-base text-ink hover:bg-[#e0473a] hover:text-white focus-visible:bg-[#e0473a] focus-visible:text-white md:px-3"
+            className="font-pixel rounded-md px-2 py-1.5 text-sm text-ink sm:px-2.5 sm:text-base hover:bg-[#c4392e] hover:text-white focus-visible:bg-[#c4392e] focus-visible:text-white md:px-3"
           >
             {label}
           </button>
@@ -47,10 +62,13 @@ export function TopNavHUD() {
           type="button"
           onClick={toggleAudio}
           aria-pressed={audio}
-          className="font-pixel ml-1 flex items-center gap-1.5 rounded-md border-2 border-ink/20 px-2.5 py-1 text-base text-ink hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
+          aria-label="Audio"
+          className="font-pixel flex items-center gap-1.5 rounded-md border-2 border-ink/20 px-2 py-1 text-sm text-ink sm:ml-1 sm:px-2.5 sm:text-base hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
         >
           <SpeakerIcon on={audio} />
-          <span>Audio</span>
+          <span aria-hidden className="hidden sm:inline">
+            Audio
+          </span>
         </button>
       </nav>
     </header>

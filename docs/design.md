@@ -20,6 +20,16 @@
 
 ---
 
+> **Current build: Dev Town (2026-12-11).** The live site is a pixel-art town. Its look is set here; the sections below are the earlier design system, kept for reference.
+>
+> - **Art:** 16 px tiles drawn in code, hard pixel edges, a dark navy outline (#22283a) on every sprite. Grass greens, a sand path, red, blue, green and orange roofs.
+> - **Type:** Pixelify Sans for headings, buttons and the dialogue box; Atkinson Hyperlegible for longer reading text in the windows.
+> - **Windows:** cream panels (#fffaf0) with a navy outer frame and a periwinkle inner frame (#b9c6e4), a red title bar (#c4392e, white text passes AA). Buttons use the same red.
+> - **Dialogue:** bottom box, text types out at 42 characters a second, a blinking red ▼ when the line is done. Reduced motion shows the whole line at once.
+> - **Motion:** a white wipe when fast travelling (a fade under reduced motion); walking, water and flowers animate in the scene.
+> - **Previews:** `docs/previews/dev-town-*.png`.
+
+
 ## 1. Design concept — "Human craft × machine speed"
 
 The identity expresses the brand statement: **a person with taste, amplified by AI.**

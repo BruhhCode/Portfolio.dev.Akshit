@@ -4,7 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useGameStore } from "@/store/useGameStore";
 import type { Section } from "@/data/worldData";
-import { experience, inProgress, profile, projects, skillGroups } from "@/data/portfolio";
+import {
+  experience,
+  inProgress,
+  profile,
+  projects,
+  skillGroups,
+} from "@/data/portfolio";
 import { makeCharacterFrames } from "@/utils/pixelArtGenerator";
 
 const TITLES: Record<Section, string> = {
@@ -25,13 +31,23 @@ function Portrait() {
   }, []);
   return (
     <div className="grid size-28 shrink-0 place-items-center rounded-lg border-4 border-ink bg-[linear-gradient(#b8e2fc,#8ccf66_70%)]">
-      <canvas ref={ref} width={16} height={20} aria-hidden className="h-20 w-16 [image-rendering:pixelated]" />
+      <canvas
+        ref={ref}
+        width={16}
+        height={20}
+        aria-hidden
+        className="h-20 w-16 [image-rendering:pixelated]"
+      />
     </div>
   );
 }
 
 function Tag({ children }: { children: ReactNode }) {
-  return <li className="rounded border-2 border-ink/80 bg-[#fffaf0] px-2 py-0.5 text-sm">{children}</li>;
+  return (
+    <li className="rounded border-2 border-ink/80 bg-[#fffaf0] px-2 py-0.5 text-sm">
+      {children}
+    </li>
+  );
 }
 
 function About() {
@@ -40,7 +56,9 @@ function About() {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <Portrait />
         <div>
-          <p className="font-pixel text-3xl leading-none text-ink">{profile.name}</p>
+          <p className="font-pixel text-3xl leading-none text-ink">
+            {profile.name}
+          </p>
           <p className="mt-2 text-lg">{profile.role}</p>
           <p className="mt-1 text-muted">{profile.location}</p>
         </div>
@@ -48,12 +66,21 @@ function About() {
       <p className="text-lg leading-relaxed">{profile.summary}</p>
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
         {[
-          ["Now", `${experience.role}, ${experience.org} (${experience.period})`],
-          ["Education", `${profile.education.degree}, ${profile.education.school}, ${profile.education.years}`],
+          [
+            "Now",
+            `${experience.role}, ${experience.org} (${experience.period})`,
+          ],
+          [
+            "Education",
+            `${profile.education.degree}, ${profile.education.school}, ${profile.education.years}`,
+          ],
           ["Open to", profile.availability],
           ["Speaks", profile.languages.join(", ")],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-md border-2 border-ink/15 bg-white/60 p-3">
+          <div
+            key={k}
+            className="rounded-md border-2 border-ink/15 bg-white/60 p-3"
+          >
             <dt className="font-pixel text-sm text-[#b2392e]">{k}</dt>
             <dd className="mt-1">{v}</dd>
           </div>
@@ -74,22 +101,41 @@ function About() {
   );
 }
 
+function UnderConstruction() {
+  return (
+    <>
+      <p className="font-pixel mt-6 text-sm text-muted">Under construction</p>
+      <ul className="mt-2 space-y-1 pl-3 text-muted">
+        {inProgress.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function Projects() {
   const [active, setActive] = useState(0);
   const p = projects[active];
   return (
     <div className="grid gap-6 md:grid-cols-[220px_1fr]">
       <div>
-        <ul className="space-y-2" aria-label="Projects">
+        <ul
+          className="flex flex-wrap gap-2 md:block md:space-y-2"
+          aria-label="Projects"
+        >
           {projects.map((proj, i) => (
             <li key={proj.slug}>
               <button
                 type="button"
                 aria-pressed={i === active}
                 onClick={() => setActive(i)}
-                className="font-pixel flex w-full items-center gap-2 rounded-md border-2 border-transparent px-3 py-2 text-left text-lg aria-pressed:border-ink aria-pressed:bg-white"
+                className="font-pixel flex w-full items-center gap-2 rounded-md border-2 border-ink/20 px-3 py-1.5 text-left text-base aria-pressed:border-ink aria-pressed:bg-white md:border-transparent md:py-2 md:text-lg"
               >
-                <span aria-hidden className={i === active ? "text-[#e0473a]" : "invisible"}>
+                <span
+                  aria-hidden
+                  className={i === active ? "text-[#e0473a]" : "invisible"}
+                >
                   ▶
                 </span>
                 {proj.title}
@@ -97,16 +143,17 @@ function Projects() {
             </li>
           ))}
         </ul>
-        <p className="font-pixel mt-6 text-sm text-muted">Under construction</p>
-        <ul className="mt-2 space-y-1 pl-3 text-muted">
-          {inProgress.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
+        <div className="hidden md:block">
+          <UnderConstruction />
+        </div>
       </div>
-      <article aria-live="polite" className="rounded-lg border-2 border-ink/15 bg-white/70 p-5">
+      <article
+        aria-live="polite"
+        className="rounded-lg border-2 border-ink/15 bg-white/70 p-5"
+      >
         <p className="text-sm text-muted">
-          {p.kind} <span className="mx-1">/</span> <span className="font-semibold text-[#2f7a3e]">{p.status}</span>
+          {p.kind} <span className="mx-1">/</span>{" "}
+          <span className="font-semibold text-[#2f7a3e]">{p.status}</span>
         </p>
         <h3 className="font-pixel mt-1 text-3xl text-ink">{p.title}</h3>
         <p className="mt-3 text-lg leading-relaxed">{p.summary}</p>
@@ -124,23 +171,43 @@ function Projects() {
           ))}
         </ul>
         {p.live && (
-          <a href={p.live} target="_blank" rel="noreferrer" className="rpg-button mt-6 inline-flex">
+          <a
+            href={p.live}
+            target="_blank"
+            rel="noreferrer"
+            className="rpg-button mt-6 inline-flex"
+          >
             Visit {new URL(p.live).hostname} ↗
           </a>
         )}
       </article>
+      <div className="md:hidden">
+        <UnderConstruction />
+      </div>
     </div>
   );
 }
 
-const POCKET_COLOURS = ["#e0473a", "#3f68b0", "#2f9a5a", "#e6863a", "#8a5ab8", "#2a8aa8"];
+// Dark enough for white text at 4.5:1 or better.
+const POCKET_COLOURS = [
+  "#c4392e",
+  "#3a5ea6",
+  "#23774a",
+  "#a85a1c",
+  "#7a4aa8",
+  "#1f6f8a",
+];
 
 function Skills() {
   const [active, setActive] = useState(0);
   const group = skillGroups[active];
   return (
     <div>
-      <div role="tablist" aria-label="Skill pockets" className="flex flex-wrap gap-2">
+      <div
+        role="tablist"
+        aria-label="Skill pockets"
+        className="flex flex-wrap gap-2"
+      >
         {skillGroups.map((g, i) => (
           <button
             key={g.group}
@@ -156,23 +223,28 @@ function Skills() {
           </button>
         ))}
       </div>
-      <ul
+      <div
         id="pocket-panel"
         role="tabpanel"
         aria-labelledby={`pocket-${active}`}
-        className="mt-5 grid gap-2 sm:grid-cols-2"
+        className="mt-5"
       >
-        {group.items.map((item) => (
-          <li key={item} className="flex items-center gap-3 rounded-md border-2 border-ink/15 bg-white/70 px-3 py-2.5 text-lg">
-            <span
-              aria-hidden
-              className="size-4 shrink-0 border-2 border-ink"
-              style={{ background: POCKET_COLOURS[active] }}
-            />
-            {item}
-          </li>
-        ))}
-      </ul>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {group.items.map((item) => (
+            <li
+              key={item}
+              className="flex items-center gap-3 rounded-md border-2 border-ink/15 bg-white/70 px-3 py-2.5 text-lg"
+            >
+              <span
+                aria-hidden
+                className="size-4 shrink-0 border-2 border-ink"
+                style={{ background: POCKET_COLOURS[active] }}
+              />
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -191,8 +263,8 @@ function Contact() {
   return (
     <div className="space-y-6">
       <p className="text-lg leading-relaxed">
-        {profile.availability}. Write about a product, an automation, a game, or a team that needs an
-        AI-fluent engineer.
+        {profile.availability}. Write about a product, an automation, a game, or
+        a team that needs an AI-fluent engineer.
       </p>
       <div className="rounded-lg border-2 border-ink/15 bg-white/70 p-5">
         <p className="font-pixel text-sm text-[#b2392e]">Email</p>
@@ -201,7 +273,11 @@ function Contact() {
           <a href={`mailto:${profile.email}`} className="rpg-button">
             Write an email
           </a>
-          <button type="button" onClick={copy} className="rpg-button rpg-button-light">
+          <button
+            type="button"
+            onClick={copy}
+            className="rpg-button rpg-button-light"
+          >
             {copied ? "Copied!" : "Copy email"}
           </button>
         </div>
@@ -209,14 +285,24 @@ function Contact() {
           {copied ? "Email address copied" : ""}
         </p>
       </div>
-      <a href={profile.linkedin} target="_blank" rel="noreferrer" className="inline-flex text-lg underline underline-offset-4">
+      <a
+        href={profile.linkedin}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex text-lg underline underline-offset-4"
+      >
         Find me on LinkedIn ↗
       </a>
     </div>
   );
 }
 
-const PANELS: Record<Section, () => ReactNode> = { about: About, projects: Projects, skills: Skills, contact: Contact };
+const PANELS: Record<Section, () => ReactNode> = {
+  about: About,
+  projects: Projects,
+  skills: Skills,
+  contact: Contact,
+};
 
 export function PortfolioModal() {
   const modal = useGameStore((s) => s.modal);
@@ -232,11 +318,16 @@ export function PortfolioModal() {
     el?.focus();
     const trap = (e: KeyboardEvent) => {
       if (e.key !== "Tab" || !el) return;
-      const items = el.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), [tabindex='0']");
+      const items = el.querySelectorAll<HTMLElement>(
+        "a[href], button:not([disabled]), [tabindex='0']",
+      );
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === el)) {
+      if (
+        e.shiftKey &&
+        (document.activeElement === first || document.activeElement === el)
+      ) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -277,12 +368,16 @@ export function PortfolioModal() {
             transition={{ type: "spring", stiffness: 420, damping: 32 }}
             className="rpg-window flex max-h-full w-full max-w-4xl flex-col overflow-hidden outline-none"
           >
-            <header className="flex items-center justify-between gap-4 border-b-4 border-ink bg-[#e0473a] px-5 py-3 text-white">
+            <header className="flex items-center justify-between gap-4 border-b-4 border-ink bg-[#c4392e] px-5 py-3 text-white">
               <h2 id="modal-title" className="font-pixel text-2xl">
                 {TITLES[modal]}
               </h2>
-              <button type="button" onClick={close} className="font-pixel rounded-md border-2 border-white/80 px-3 py-1 text-sm hover:bg-white/15">
-                Close <span className="opacity-75">(Esc)</span>
+              <button
+                type="button"
+                onClick={close}
+                className="font-pixel rounded-md border-2 border-white/80 px-3 py-1 text-sm hover:bg-white/15"
+              >
+                Close (Esc)
               </button>
             </header>
             <div className="overflow-y-auto px-5 py-6 md:px-8">

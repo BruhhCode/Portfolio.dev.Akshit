@@ -5,6 +5,21 @@
 
 ---
 
+## 0. Current build: Dev Town (2026-12-11)
+
+The site is now a small playable town, not a scrolling page. Sections 1 to 12 below are the earlier plan; where they disagree with this section, this section wins.
+
+- **Route:** one page, `/`, renders `src/components/Game.tsx`. The 3D canvas loads on the client only (`ssr: false`); the HUD, dialogue box and windows are plain React and work without WebGL.
+- **World data:** `src/data/worldData.ts` holds the 24×24 tile map, buildings, signs, NPCs, the gym mat, fast-travel spots and the collision grid (0 walk, 1 blocked, 2 interact). `src/data/portfolio.ts` holds the real profile, experience, skills and projects.
+- **State:** one Zustand store, `src/store/useGameStore.ts`: position, facing, step timing, dialogue, open window, screen wipe, audio. Movement is locked while a dialogue or window is open.
+- **Input:** `src/utils/input.ts` is shared by the keyboard (arrows / WASD, Space / Enter, Escape) and the touch D-pad with A / B buttons.
+- **Rendering:** R3F with an orthographic camera tilted 48°. All art is drawn at runtime on small canvases (`src/utils/pixelArtGenerator.ts`) with nearest-neighbour filtering: no image files. Unlit materials; repeated props use instanced meshes (about 40 draw calls).
+- **Sound:** `src/utils/chiptune.ts` makes blips and an original short loop with Web Audio. Off until the visitor turns it on.
+- **Tests:** Vitest covers the grid, the world (every interactable reachable from spawn) and the store. Browser checks (walking, dialogue, every window, axe, mobile, reduced motion) run with Playwright before each ship.
+- **Not used yet:** Lenis (nothing scrolls), the AI chat, MDX, the command palette and the contact form backend. Contact is a mailto link plus copy email.
+
+---
+
 ## 1. Purpose & product thesis
 
 The site is not a résumé in HTML. It is a **working proof of skill**: every interesting thing on it is something a visitor could ask, *"can you build that for me?"* about — and the answer is already on screen.

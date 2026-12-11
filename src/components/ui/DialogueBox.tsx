@@ -20,7 +20,10 @@ function Line({ text }: { text: string }) {
     }
     typing.active = true;
     typing.finish = () => setShown(text.length);
-    const id = setInterval(() => setShown((n) => Math.min(text.length, n + 1)), 1000 / CHARS_PER_SECOND);
+    const id = setInterval(
+      () => setShown((n) => Math.min(text.length, n + 1)),
+      1000 / CHARS_PER_SECOND,
+    );
     return () => {
       clearInterval(id);
       typing.active = false;
@@ -29,7 +32,10 @@ function Line({ text }: { text: string }) {
 
   return (
     <>
-      <p aria-hidden className="min-h-[3.2em] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-snug text-ink">
+      <p
+        aria-hidden
+        className="min-h-[3.2em] text-[clamp(1.05rem,1.6vw,1.35rem)] leading-snug text-ink"
+      >
         {text.slice(0, shown)}
         <span className="invisible">{text.slice(shown)}</span>
       </p>

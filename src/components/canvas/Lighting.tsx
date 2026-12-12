@@ -41,13 +41,16 @@ export function Lighting({ tier, dim = false }: { tier: Tier; dim?: boolean }) {
   return (
     <>
       <hemisphereLight
-        args={dim ? ["#7d86d8", "#1c1f36", 0.75] : ["#cfe9ff", "#6a9a4a", 1.1]}
+        args={dim ? ["#a3adff", "#2a2e50", 1.15] : ["#cfe9ff", "#6a9a4a", 1.1]}
       />
-      <ambientLight intensity={0.25} color={dim ? "#b8c0ff" : "#fff4e0"} />
+      <ambientLight
+        intensity={dim ? 0.45 : 0.25}
+        color={dim ? "#b8c0ff" : "#fff4e0"}
+      />
       <directionalLight
         ref={sun}
         color={dim ? "#a9b4ff" : "#fff0d0"}
-        intensity={dim ? 0.55 : 1.7}
+        intensity={dim ? 0.8 : 1.7}
         castShadow
         shadow-mapSize={[tier.shadowMapSize, tier.shadowMapSize]}
         shadow-bias={-0.0004}

@@ -166,7 +166,7 @@ export function doorFront(id: InteriorId): { at: Vec2; facing: Dir } {
 }
 
 /** Where you come out after the cave: beside the stone steps, facing away from them. */
-const CAVE_RETURN = { at: { x: 32, y: 28 }, facing: "up" as Dir };
+const CAVE_RETURN = { at: { x: 32, y: 27 }, facing: "up" as Dir };
 
 export function placeName(p: AwayId): string {
   return p === "cave" ? CAVE_NAME : INTERIORS[p].name;

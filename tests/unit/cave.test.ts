@@ -41,7 +41,10 @@ function reachable(from: Vec2, ok: (p: Vec2) => boolean): Set<string> {
 
 /** Go down the stairs and through the loading card. */
 function goDown() {
-  useGameStore.setState({ pos: { x: STAIRS.x, y: STAIRS.y - 1 }, facing: "down" });
+  useGameStore.setState({
+    pos: { x: STAIRS.x, y: STAIRS.y - 1 },
+    facing: "down",
+  });
   walk("down");
   s().arrive();
 }
@@ -84,7 +87,9 @@ describe("cave data", () => {
   it("the stairs are in the Wild Meadow and reachable from spawn", () => {
     expect(areaAt(STAIRS)).toBe("Wild Meadow");
     expect(isWalkable(STAIRS)).toBe(true);
-    expect(reachable(SPAWN, isWalkable).has(`${STAIRS.x},${STAIRS.y}`)).toBe(true);
+    expect(reachable(SPAWN, isWalkable).has(`${STAIRS.x},${STAIRS.y}`)).toBe(
+      true,
+    );
   });
 });
 
@@ -97,7 +102,10 @@ describe("going down and back up", () => {
 
   it("leaving the cave lands beside the stairs", () => {
     goDown();
-    useGameStore.setState({ pos: { x: CAVE_EXIT.x, y: CAVE_EXIT.y - 1 }, facing: "down" });
+    useGameStore.setState({
+      pos: { x: CAVE_EXIT.x, y: CAVE_EXIT.y - 1 },
+      facing: "down",
+    });
     walk("down");
     s().arrive();
     const back = returnTo("cave");
@@ -105,9 +113,13 @@ describe("going down and back up", () => {
     expect(s().pos).toEqual(back.at);
     expect(isWalkable(back.at)).toBe(true);
     expect(back.at).not.toEqual(STAIRS);
-    for (const c of CREATURES) expect(inZone(back.at, c.zone), c.id).toBe(false);
+    for (const c of CREATURES)
+      expect(inZone(back.at, c.zone), c.id).toBe(false);
     // Facing away from the stairs: one more step forward doesn't go straight back down.
-    const ahead = { x: back.at.x + DIRS[back.facing].x, y: back.at.y + DIRS[back.facing].y };
+    const ahead = {
+      x: back.at.x + DIRS[back.facing].x,
+      y: back.at.y + DIRS[back.facing].y,
+    };
     expect(ahead).not.toEqual(STAIRS);
   });
 
@@ -118,7 +130,8 @@ describe("going down and back up", () => {
       .map((d) => ({ x: crystal.x + d.x, y: crystal.y + d.y }))
       .find((p) => walkableIn("cave", p))!;
     const d = (Object.keys(DIRS) as Dir[]).find(
-      (k) => from.x + DIRS[k].x === crystal.x && from.y + DIRS[k].y === crystal.y,
+      (k) =>
+        from.x + DIRS[k].x === crystal.x && from.y + DIRS[k].y === crystal.y,
     )!;
     useGameStore.setState({ pos: from, prev: from, facing: d });
     s().tryMove(d);
@@ -131,7 +144,10 @@ describe("going down and back up", () => {
   it("going down stops followers", () => {
     const follower = CREATURES.find((c) => c.follows)!.id;
     useGameStore.setState((st) => ({
-      creatures: { ...st.creatures, [follower]: { ...st.creatures[follower], follow: 4 } },
+      creatures: {
+        ...st.creatures,
+        [follower]: { ...st.creatures[follower], follow: 4 },
+      },
     }));
     goDown();
     expect(s().creatures[follower].follow).toBe(0);
@@ -167,7 +183,9 @@ describe("crystals", () => {
   };
 
   it("Space on a crystal chimes, shows its line and counts", () => {
-    const chime = vi.spyOn(soundEngine, "playChime").mockImplementation(() => {});
+    const chime = vi
+      .spyOn(soundEngine, "playChime")
+      .mockImplementation(() => {});
     goDown();
     const lines = ring(0);
     expect(chime).toHaveBeenCalledWith(CRYSTALS[0].pitch);

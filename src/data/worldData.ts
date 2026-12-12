@@ -40,8 +40,8 @@ export const TILE_ROWS: readonly string[] = [
   "TTTTTTTTTTTTTTTTTTTTTTTTgg......==..b.TT",
   "TTTTTTTTTTTTTTTTTTTTTTTTggg.....==....TT",
   "TTTTTTTTTTTTTTTTTTTTTTTTgggg...====...TT",
-  "TTTTTTTTTTTTTTTTTTTTTTTT.gg.......s...TT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTT.....rS...TTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT.gg....rS.s...TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTT..........TTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 ];
@@ -334,7 +334,7 @@ export const SPAWN_FACING: Dir = "down";
 /** Step onto these tiles to go somewhere: the gym mat, and the stone steps down to the cave. */
 export const MATS: readonly { at: Vec2; enter: Landmark | "cave" }[] = [
   { at: { x: 17, y: 7 }, enter: "gym" },
-  { at: { x: 32, y: 29 }, enter: "cave" },
+  { at: { x: 32, y: 28 }, enter: "cave" },
 ];
 
 /** Where fast travel puts the player: in front of the landmark, facing it. */

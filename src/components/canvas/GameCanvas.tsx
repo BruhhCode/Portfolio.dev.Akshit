@@ -20,7 +20,10 @@ import { Decor } from "./Decor";
 import { DoorArrows } from "./DoorArrows";
 import { Props } from "./Props";
 import { Terrain } from "./Terrain";
-import { Cave } from "./Cave";
+import { Cave, CaveSteps } from "./Cave";
+import { MATS } from "@/data/worldData";
+
+const STAIRS = MATS.find((m) => m.enter === "cave")!.at;
 
 /** The 3D town. Rendered on the client only; the portfolio itself lives in the DOM UI. */
 export default function GameCanvas() {
@@ -39,7 +42,11 @@ export default function GameCanvas() {
       <color
         attach="background"
         args={[
-          place === "town" ? "#3d7a3a" : place === "cave" ? "#0e1020" : "#1d2233",
+          place === "town"
+            ? "#3d7a3a"
+            : place === "cave"
+              ? "#0e1020"
+              : "#1d2233",
         ]}
       />
       <PerspectiveCamera makeDefault fov={FOV} near={1} far={120} />
@@ -54,6 +61,7 @@ export default function GameCanvas() {
           <DoorArrows reducedMotion={reducedMotion} />
           <NPCs reducedMotion={reducedMotion} />
           <Creatures reducedMotion={reducedMotion} />
+          <CaveSteps at={STAIRS} />
         </>
       ) : place === "cave" ? (
         <Cave reducedMotion={reducedMotion} />

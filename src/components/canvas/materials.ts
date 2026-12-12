@@ -3,7 +3,7 @@ import * as THREE from "three";
 let gradient: THREE.DataTexture | null = null;
 
 /** Three flat light bands: the cel-shaded look. */
-function toonGradient(): THREE.DataTexture {
+export function toonGradient(): THREE.DataTexture {
   if (!gradient) {
     gradient = new THREE.DataTexture(
       new Uint8Array([110, 190, 255]),

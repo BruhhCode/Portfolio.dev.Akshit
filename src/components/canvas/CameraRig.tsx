@@ -16,7 +16,7 @@ import {
 import { playerWorld, viewFocus } from "./shared";
 import { useGameStore } from "@/store/useGameStore";
 import { MAP_H, MAP_W } from "@/data/worldData";
-import { ROOM_H, ROOM_W } from "@/data/interiors";
+import { placeSize } from "@/data/interiors";
 
 const DIR = new THREE.Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION));
 
@@ -56,8 +56,12 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
     if (aspect !== v.aspect || moved) {
       v.aspect = aspect;
       v.place = place;
-      // Rooms are small: come in closer and keep the whole room in view where it fits.
-      v.distance = cameraDistance(aspect, inside ? 9 : undefined);
+      // Rooms are small: come in closer and keep the whole room in view where it fits. The cave
+      // is bigger, so it sits between a room and the town.
+      v.distance = cameraDistance(
+        aspect,
+        place === "cave" ? 11 : inside ? 9 : undefined,
+      );
       groundFootprint(v.distance, aspect, FP);
     }
     const [gx, gz] = inside
@@ -66,9 +70,9 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
           playerWorld.z,
           FP,
           GOAL,
-          ROOM_W,
+          placeSize(place).w,
           // Walls and signs stand up at the back: frame a little further back than the floor's middle.
-          ROOM_H - 2.6,
+          placeSize(place).h - (place === "cave" ? 1.6 : 2.6),
         )
       : clampTarget(playerWorld.x, playerWorld.z, FP, GOAL);
 

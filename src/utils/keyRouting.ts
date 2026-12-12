@@ -4,7 +4,7 @@ import type { Dir } from "@/utils/grid";
 export type KeyTarget = "text" | "control" | "dialog" | "none";
 
 export type KeyAction =
-  { kind: "dir"; dir: Dir } | { kind: "a" } | { kind: "b" };
+  { kind: "dir"; dir: Dir } | { kind: "a" } | { kind: "b" } | { kind: "map" };
 
 const KEY_DIRS: Record<string, Dir> = {
   ArrowUp: "up",
@@ -27,6 +27,7 @@ export function keyAction(code: string, target: KeyTarget): KeyAction | null {
   if (target === "text" || target === "dialog") return null;
   const dir = KEY_DIRS[code];
   if (dir) return { kind: "dir", dir };
+  if (code === "KeyM") return { kind: "map" };
   if (code === "Space" || code === "Enter")
     return target === "control" ? null : { kind: "a" };
   return null;

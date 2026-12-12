@@ -50,6 +50,8 @@ export type GameState = {
   /** Where each townsperson is on their route; `stepId` bumps on each step so the scene tweens. */
   npcs: Record<NpcId, NpcState>;
   lastClosedAt: number;
+  /** False while the title screen shows. */
+  started: boolean;
 };
 
 export type NpcState = {
@@ -66,10 +68,15 @@ export type GameActions = {
   interact: () => void;
   advance: () => void;
   /** `via` picks the sound: a door chime from the world, or the menu chime from the HUD. */
-  openModal: (m: Section, via?: "door" | "menu") => void;
+  openModal: (m: Section | "map", via?: "door" | "menu") => void;
   close: () => void;
-  teleport: (m: Section) => void;
+  /** Jump to a section's spot in town; `open` (default) also opens its window. */
+  teleport: (m: Section, open?: boolean) => void;
   toggleMute: () => void;
+  /** Leave the title screen. */
+  start: () => void;
+  /** Fast travel from the Town Map: walk-in spot in front of the landmark, no window. */
+  travel: (m: Section) => void;
   /** Move one townsperson one tile along their route, unless something is in the way. */
   npcTick: (id: NpcId) => void;
 };
@@ -113,6 +120,7 @@ export function initialGameState(): GameState {
       ]),
     ) as Record<NpcId, NpcState>,
     lastClosedAt: -Infinity,
+    started: false,
   };
 }
 
@@ -135,6 +143,10 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
 
     tryMove(d) {
       const s = get();
+      if (!s.started) {
+        get().start();
+        return;
+      }
       if (isLocked(s)) return;
       if (s.moving) {
         set({ queued: d });
@@ -174,6 +186,10 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
 
     interact() {
       const s = get();
+      if (!s.started) {
+        get().start();
+        return;
+      }
       if (s.modal) return;
       if (s.dialogue.length) {
         get().advance();
@@ -215,7 +231,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
     },
 
     openModal(m, via = "menu") {
-      set((s) => ({ modal: m, wipe: s.wipe + 1 }));
+      set((s) => ({ modal: m, wipe: s.wipe + 1, started: true }));
       if (via === "door") soundEngine.playDoorEnter();
       else soundEngine.playModalOpen();
     },
@@ -236,7 +252,17 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       }
     },
 
-    teleport(m) {
+    start() {
+      if (get().started) return;
+      set({ started: true });
+      soundEngine.playMenuSelect();
+    },
+
+    travel(m) {
+      get().teleport(m, false);
+    },
+
+    teleport(m, open = true) {
       soundEngine.playMenuSelect();
       const spot = FAST_TRAVEL[m];
       set((s) => ({
@@ -250,8 +276,10 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         dialogueIndex: 0,
         speaker: null,
         pendingModal: null,
+        started: true,
       }));
-      get().openModal(m);
+      if (open) get().openModal(m);
+      else set({ modal: null, lastClosedAt: Date.now() });
     },
 
     npcTick(id) {

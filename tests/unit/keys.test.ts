@@ -25,3 +25,12 @@ describe("keyAction", () => {
     expect(keyAction("Escape", "dialog")).toEqual({ kind: "b" });
   });
 });
+
+describe("map key", () => {
+  it("M opens the town map unless typing or a window is open", () => {
+    expect(keyAction("KeyM", "none")).toEqual({ kind: "map" });
+    expect(keyAction("KeyM", "control")).toEqual({ kind: "map" });
+    expect(keyAction("KeyM", "text")).toBe(null);
+    expect(keyAction("KeyM", "dialog")).toBe(null);
+  });
+});

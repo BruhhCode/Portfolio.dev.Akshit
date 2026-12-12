@@ -106,3 +106,23 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Title-screen prompt: a slow on/off blink, held steady for reduced motion. */
+@keyframes title-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+.title-blink {
+  animation: title-blink 1.2s steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-blink {
+    animation: none;
+  }
+}

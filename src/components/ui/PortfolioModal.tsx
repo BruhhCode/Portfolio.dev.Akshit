@@ -13,8 +13,10 @@ import {
   skillGroups,
 } from "@/data/portfolio";
 import { makeCharacterFrames } from "@/utils/pixelArtGenerator";
+import { TownMap } from "./TownMap";
 
-const TITLES: Record<Section, string> = {
+const TITLES: Record<Section | "map", string> = {
+  map: "Town Map",
   about: "Dev Card",
   projects: "Project Gym",
   skills: "Tech Mart: the Bag",
@@ -324,7 +326,8 @@ function Lab() {
   );
 }
 
-const PANELS: Record<Section, () => ReactNode> = {
+const PANELS: Record<Section | "map", () => ReactNode> = {
+  map: TownMap,
   about: About,
   projects: Projects,
   skills: Skills,

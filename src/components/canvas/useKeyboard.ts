@@ -9,6 +9,7 @@ import {
   releaseDir,
 } from "@/utils/input";
 import { dirForKey, keyAction, type KeyTarget } from "@/utils/keyRouting";
+import { isLocked, useGameStore } from "@/store/useGameStore";
 
 function targetKind(target: EventTarget | null): KeyTarget {
   if (!(target instanceof HTMLElement)) return "none";
@@ -23,7 +24,15 @@ export function useKeyboard() {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const action = keyAction(e.code, targetKind(e.target));
+      const kind = targetKind(e.target);
+      const game = useGameStore.getState();
+      // On the title screen any key starts, except Tab (and keys aimed at a button or field).
+      if (!game.started && kind === "none" && e.code !== "Tab") {
+        e.preventDefault();
+        if (!e.repeat) game.start();
+        return;
+      }
+      const action = keyAction(e.code, kind);
       if (!action) return;
       if (action.kind === "b") {
         pressB();
@@ -32,7 +41,9 @@ export function useKeyboard() {
       e.preventDefault();
       if (e.repeat) return;
       if (action.kind === "dir") pressDir(action.dir);
-      else pressA();
+      else if (action.kind === "map") {
+        if (!isLocked(game)) game.openModal("map");
+      } else pressA();
     };
     const up = (e: KeyboardEvent) => {
       const dir = dirForKey(e.code);

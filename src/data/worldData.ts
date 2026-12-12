@@ -39,9 +39,10 @@ export const TILE_ROWS: readonly string[] = [
 export const MAP_W = 24;
 export const MAP_H = 24;
 
-export type ModalId =
-  "about" | "projects" | "skills" | "contact" | "lab" | null;
-export type Section = Exclude<ModalId, null>;
+/** The portfolio's sections: each has a window and a place in town. */
+export type Section = "about" | "projects" | "skills" | "contact" | "lab";
+/** Any window: a section, or the Town Map. */
+export type ModalId = Section | "map" | null;
 export type Landmark = "house" | "cottage" | "gym" | "mart";
 export type RoofColor = "red" | "blue" | "green" | "orange";
 

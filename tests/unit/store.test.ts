@@ -17,7 +17,8 @@ beforeEach(() => {
   vi.restoreAllMocks();
   vi.useFakeTimers();
   vi.setSystemTime(10_000);
-  useGameStore.setState(initialGameState());
+  // Most tests play the game; the title-screen tests switch `started` back off.
+  useGameStore.setState({ ...initialGameState(), started: true });
 });
 
 describe("movement", () => {
@@ -291,5 +292,46 @@ describe("walking townspeople", () => {
     const home = NPCS[0].route[0];
     expect(isLocked(s())).toBe(false);
     expect(home).not.toEqual(at);
+  });
+});
+
+describe("title screen and town map", () => {
+  it("any start action leaves the title", () => {
+    useGameStore.setState({ started: false });
+    expect(initialGameState().started).toBe(false);
+    s().start();
+    expect(s().started).toBe(true);
+    useGameStore.setState({ started: false });
+    s().teleport("about");
+    expect(s().started).toBe(true);
+    useGameStore.setState({ started: false, modal: null });
+    s().openModal("skills");
+    expect(s().started).toBe(true);
+  });
+
+  it("movement is locked on the title screen; the first press only starts", () => {
+    useGameStore.setState({ started: false });
+    place({ x: 8, y: 8 }, "right");
+    s().tryMove("right");
+    expect(s().started).toBe(true);
+    expect(s().pos).toEqual({ x: 8, y: 8 });
+    useGameStore.setState({ started: false });
+    s().interact();
+    expect(s().started).toBe(true);
+    expect(s().dialogue).toEqual([]);
+  });
+
+  it("town map travels", () => {
+    s().start();
+    s().openModal("map");
+    expect(s().modal).toBe("map");
+    expect(isLocked(s())).toBe(true);
+    s().travel("lab");
+    expect(s().modal).toBe(null);
+    expect(s().pos).toEqual(FAST_TRAVEL.lab.at);
+    expect(s().facing).toBe(FAST_TRAVEL.lab.facing);
+    s().openModal("map");
+    s().close();
+    expect(s().modal).toBe(null);
   });
 });

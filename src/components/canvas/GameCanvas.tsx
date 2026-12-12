@@ -14,6 +14,7 @@ import { NPCs } from "./NPC";
 import { Player } from "./Player";
 import { Critters } from "./Critters";
 import { Decor } from "./Decor";
+import { DoorArrows } from "./DoorArrows";
 import { Props } from "./Props";
 import { Terrain } from "./Terrain";
 
@@ -38,6 +39,7 @@ export default function GameCanvas() {
       <Decor tier={tier} />
       <Critters tier={tier} reducedMotion={reducedMotion} />
       <Buildings />
+      <DoorArrows reducedMotion={reducedMotion} />
       <NPCs reducedMotion={reducedMotion} />
       <Player reducedMotion={reducedMotion} />
       <CameraRig reducedMotion={reducedMotion} />

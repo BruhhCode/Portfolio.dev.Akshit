@@ -67,7 +67,7 @@ function makeFaceTexture(id: LookId): THREE.CanvasTexture {
 const R = F.headR;
 const SLEEVE = 0.24; // shoulder to elbow
 const GEO = {
-  head: new THREE.SphereGeometry(R, 24, 18),
+  head: new THREE.SphereGeometry(R, 32, 24),
   ear: new THREE.SphereGeometry(0.045, 10, 8),
   nose: new THREE.SphereGeometry(0.026, 8, 6),
   // Top of the hair, down to the brow.
@@ -143,15 +143,30 @@ const GEO = {
     2,
     0.012,
   ),
-  leg: new THREE.CapsuleGeometry(F.legR, F.legLength - F.legR * 2, 4, 10),
-  sleeve: new THREE.CapsuleGeometry(0.052, SLEEVE - 0.1, 4, 8),
-  forearm: new THREE.CapsuleGeometry(0.044, F.armLength - SLEEVE - 0.12, 4, 8),
-  hand: new RoundedBoxGeometry(0.075, 0.085, 0.065, 2, 0.03),
-  shoe: new RoundedBoxGeometry(0.125, F.shoeH, F.shoeL, 2, 0.035),
+  leg: new THREE.CapsuleGeometry(F.legR, F.legLength - F.legR * 2, 6, 16),
+  sleeve: new THREE.CapsuleGeometry(0.052, SLEEVE - 0.1, 6, 14),
+  forearm: new THREE.CapsuleGeometry(0.044, F.armLength - SLEEVE - 0.12, 6, 12),
+  hand: new RoundedBoxGeometry(0.075, 0.085, 0.065, 3, 0.03),
+  shoe: new RoundedBoxGeometry(0.125, F.shoeH, F.shoeL, 3, 0.035),
   sole: new RoundedBoxGeometry(0.13, 0.025, F.shoeL + 0.01, 1, 0.01),
   pack: new RoundedBoxGeometry(0.26, 0.3, 0.12, 3, 0.05),
   packFlap: new RoundedBoxGeometry(0.24, 0.1, 0.13, 2, 0.04),
   strap: new THREE.BoxGeometry(0.035, 0.19, 0.02),
+  // The adventurer's gear.
+  vest: new THREE.CylinderGeometry(
+    F.shoulderW / 2 + 0.012,
+    F.waistW / 2 + 0.03,
+    F.shoulderY + 0.03 - F.waistY,
+    18,
+    1,
+    true,
+    // Open at the front: a gap of about 70 degrees shows the shirt.
+    Math.PI * 0.2,
+    Math.PI * 1.6,
+  ),
+  capButton: new THREE.SphereGeometry(0.03, 10, 8),
+  cuff: new THREE.CylinderGeometry(0.05, 0.05, 0.035, 12),
+  packPocket: new RoundedBoxGeometry(0.16, 0.1, 0.05, 2, 0.02),
 };
 // Legs and arm parts hang down from their pivots.
 GEO.leg.translate(0, -(F.legLength - F.legR) / 2 - F.legR / 2, 0);
@@ -161,6 +176,7 @@ GEO.forearm.translate(0, -SLEEVE - (F.armLength - SLEEVE - 0.08) / 2 + 0.03, 0);
 GEO.torso.scale(1, 1, F.torsoDepth);
 GEO.hem.scale(1, 1, F.torsoDepth);
 GEO.coat.scale(1, 1, F.torsoDepth + 0.08);
+GEO.vest.scale(1, 1, F.torsoDepth + 0.1);
 
 /** Hair shaped per person: a fringe, side puffs, a bun, or a cap. */
 function Hair({ look }: { look: Look }) {
@@ -171,6 +187,46 @@ function Hair({ look }: { look: Look }) {
       <Line />
     </mesh>
   );
+  if (look.gear) {
+    // An adventurer's cap over short hair: crown, a button on top and a stiff brim.
+    return (
+      <>
+        {back}
+        <mesh
+          geometry={GEO.hairTop}
+          material={toon(look.gear.cap)}
+          scale={1.06}
+        >
+          <Line />
+        </mesh>
+        <mesh
+          geometry={GEO.capButton}
+          material={toon(look.gear.brim)}
+          position={[0, R + F.hair + 0.01, 0]}
+        />
+        <mesh
+          geometry={GEO.brim}
+          material={toon(look.gear.brim)}
+          position={[0, R * 0.7, R * 0.88]}
+          rotation-x={0.1}
+          scale={[1.05, 1, 1.15]}
+        >
+          <Line />
+        </mesh>
+        {/* A few tufts poke out under the cap at the sides. */}
+        {[-1, 1].map((s) => (
+          <mesh
+            key={s}
+            geometry={GEO.tuft}
+            material={hair}
+            position={[s * R * 0.86, R * 0.36, R * 0.3]}
+            rotation={[0.3, s * 0.9, s * 0.5]}
+            scale={0.8}
+          />
+        ))}
+      </>
+    );
+  }
   if (look.extra === "cap") {
     return (
       <>
@@ -304,6 +360,7 @@ export function Character({
   });
 
   const coat = look.extra === "coat";
+  const gear = look.gear;
   const longSleeves = coat || look.extra === "bun";
   const top = toon(coat ? look.extraColor! : look.shirt);
   const shirt = toon(look.shirt);
@@ -366,6 +423,16 @@ export function Character({
           material={shade}
           position={[0, F.waistY + 0.03, 0]}
         />
+        {gear && (
+          <mesh
+            geometry={GEO.vest}
+            material={toon(gear.vest)}
+            position={[0, torsoY + 0.005, 0]}
+            castShadow
+          >
+            <Line />
+          </mesh>
+        )}
         {coat && (
           <>
             <mesh
@@ -410,23 +477,34 @@ export function Character({
             ref={ref as RefObject<THREE.Group>}
             position={[x as number, F.shoulderY, 0]}
           >
-            <mesh geometry={GEO.shoulder} material={top} />
+            <mesh
+              geometry={GEO.shoulder}
+              material={gear ? toon(gear.vest) : top}
+              scale={gear ? 1.08 : 1}
+            />
             <mesh geometry={GEO.sleeve} material={top}>
               <Line />
             </mesh>
             <mesh geometry={GEO.forearm} material={longSleeves ? top : skin} />
             <mesh
               geometry={GEO.hand}
-              material={skin}
+              material={gear ? toon(gear.gloves) : skin}
               position={[0, -F.armLength + 0.045, 0]}
             />
+            {gear && (
+              <mesh
+                geometry={GEO.cuff}
+                material={toon(gear.cuff)}
+                position={[0, -F.armLength + 0.1, 0]}
+              />
+            )}
           </group>
         ))}
-        {id === "player" && (
+        {gear && (
           <>
             <mesh
               geometry={GEO.pack}
-              material={toon("#d9503f")}
+              material={toon(gear.pack)}
               position={[0, 0.64, -0.155]}
               castShadow
             >
@@ -434,9 +512,16 @@ export function Character({
             </mesh>
             <mesh
               geometry={GEO.packFlap}
-              material={toon("#b23a2c")}
+              material={toon(gear.packFlap)}
               position={[0, 0.76, -0.16]}
             />
+            <mesh
+              geometry={GEO.packPocket}
+              material={toon(gear.packFlap)}
+              position={[0, 0.58, -0.225]}
+            >
+              <Line />
+            </mesh>
             {[-0.085, 0.085].map((x) => (
               <mesh
                 key={x}

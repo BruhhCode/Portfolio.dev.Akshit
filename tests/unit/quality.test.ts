@@ -10,7 +10,7 @@ describe("pickTier", () => {
     });
     expect(desk).toEqual({
       level: "high",
-      shadowMapSize: 2048,
+      shadowMapSize: 4096,
       sparkles: true,
       sway: true,
       maxDpr: 2,
@@ -21,7 +21,7 @@ describe("pickTier", () => {
       cores: 8,
     });
     expect(phone.level).toBe("low");
-    expect(phone.shadowMapSize).toBe(1024);
+    expect(phone.shadowMapSize).toBe(2048);
     expect(phone.sparkles).toBe(false);
     expect(phone.maxDpr).toBe(1.5);
     expect(
@@ -33,7 +33,7 @@ describe("pickTier", () => {
       cores: 8,
     });
     expect(calm.level).toBe("low");
-    expect(calm.shadowMapSize).toBe(1024);
+    expect(calm.shadowMapSize).toBe(2048);
     expect(calm.maxDpr).toBe(1.5);
     expect(calm.sparkles).toBe(false);
     expect(calm.sway).toBe(false);

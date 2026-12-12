@@ -290,11 +290,28 @@ function drawFront(look: Look, step: 0 | 1 | 2, back: boolean): Pix {
     if (!back) p.rect(3, 3, 12, 3, "#2a7a36");
     else p.rect(4, 3, 11, 3, look.extraColor!);
   }
+  if (look.gear) {
+    p.rect(4, 0, 11, 2, look.gear.cap);
+    p.rect(5, 0, 10, 0, look.gear.cap);
+    if (!back) p.rect(3, 3, 12, 3, look.gear.brim);
+    else p.rect(4, 3, 11, 3, look.gear.cap);
+  }
   // Body
   const coat = look.extra === "coat";
   p.rect(4, 9, 11, 14, coat ? look.extraColor! : look.shirt);
   p.rect(10, 9, 11, 14, coat ? "#d6d6de" : look.shirtShade);
   if (coat && !back) p.rect(7, 9, 8, 14, look.shirt);
+  if (look.gear) {
+    // An open vest: both sides from the front, the whole back from behind.
+    if (back) {
+      p.rect(4, 9, 11, 14, look.gear.vest);
+      p.rect(5, 10, 10, 13, look.gear.pack);
+      p.rect(5, 10, 10, 10, look.gear.packFlap);
+    } else {
+      p.rect(4, 9, 6, 14, look.gear.vest);
+      p.rect(9, 9, 11, 14, look.gear.vestShade);
+    }
+  }
   if (!back) p.rect(7, 9, 8, 9, look.skin);
   // Arms swing opposite to the legs.
   const armL = step === 1 ? 1 : step === 2 ? -1 : 0;
@@ -305,7 +322,7 @@ function drawFront(look: Look, step: 0 | 1 | 2, back: boolean): Pix {
     12 + armL,
     coat ? look.extraColor! : look.shirt,
   );
-  p.rect(3, 13 + armL, 3, 13 + armL, look.skin);
+  p.rect(3, 13 + armL, 3, 13 + armL, look.gear?.gloves ?? look.skin);
   p.rect(
     12,
     9 + Math.max(0, -armL),
@@ -313,7 +330,7 @@ function drawFront(look: Look, step: 0 | 1 | 2, back: boolean): Pix {
     12 - armL,
     coat ? "#d6d6de" : look.shirtShade,
   );
-  p.rect(12, 13 - armL, 12, 13 - armL, look.skin);
+  p.rect(12, 13 - armL, 12, 13 - armL, look.gear?.gloves ?? look.skin);
   // Legs
   p.rect(5, 15, 10, 15, coat ? look.extraColor! : look.pants);
   const leftDown = step !== 2;
@@ -343,13 +360,21 @@ function drawSide(look: Look, step: 0 | 1 | 2): Pix {
     p.rect(4, 0, 11, 2, look.extraColor!);
     p.rect(2, 3, 7, 3, "#2a7a36");
   }
+  if (look.gear) {
+    p.rect(4, 0, 11, 2, look.gear.cap);
+    p.rect(2, 3, 7, 3, look.gear.brim);
+  }
   const coat = look.extra === "coat";
   p.rect(5, 9, 10, 14, coat ? look.extraColor! : look.shirt);
   p.rect(9, 9, 10, 14, coat ? "#d6d6de" : look.shirtShade);
+  if (look.gear) {
+    p.rect(6, 9, 10, 14, look.gear.vest);
+    p.rect(10, 10, 11, 13, look.gear.pack);
+  }
   // One visible arm, swinging forward and back.
   const swing = step === 1 ? -1 : step === 2 ? 1 : 0;
   p.rect(7 + swing, 10, 8 + swing, 12, coat ? "#d6d6de" : look.shirtShade);
-  p.rect(7 + swing, 13, 8 + swing, 13, look.skin);
+  p.rect(7 + swing, 13, 8 + swing, 13, look.gear?.gloves ?? look.skin);
   // Legs: standing together, or striding.
   if (step === 0) {
     p.rect(6, 15, 9, 17, look.pants);

@@ -64,18 +64,41 @@ export type Look = {
   shoes: string;
   extra?: "glasses" | "coat" | "cap" | "bun";
   extraColor?: string;
+  /** The adventurer's outfit, worn over the rest: cap, open vest, fingerless gloves and a pack. */
+  gear?: Gear;
+};
+
+export type Gear = {
+  cap: string;
+  brim: string;
+  vest: string;
+  vestShade: string;
+  gloves: string;
+  cuff: string;
+  pack: string;
+  packFlap: string;
 };
 
 export const LOOKS = {
   player: {
     hair: "#2a2430",
     skin: C.skin,
-    shirt: "#2fa8a0",
-    shirtShade: "#21807a",
+    shirt: "#f3efe4",
+    shirtShade: "#d6cfbd",
     pants: "#34405e",
-    shoes: "#f4f4f4",
+    shoes: "#e2483a",
     extra: "glasses",
     extraColor: "#3a3a48",
+    gear: {
+      cap: "#2fa8a0",
+      brim: "#24304f",
+      vest: "#ef8a3a",
+      vestShade: "#c96a22",
+      gloves: "#2a2430",
+      cuff: "#2fa8a0",
+      pack: "#f2c14e",
+      packFlap: "#c9982c",
+    },
   },
   professor: {
     hair: "#c9c9d2",

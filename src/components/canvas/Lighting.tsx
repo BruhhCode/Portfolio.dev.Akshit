@@ -8,7 +8,7 @@ import { viewFocus } from "./shared";
 
 const SUN_OFFSET = new THREE.Vector3(-8, 16, 6);
 
-/** Warm sun with soft shadows plus sky-to-grass fill light; `dim` turns them to a cool trickle for the cave. */
+/** Warm sun with crisp, lightly feathered shadows plus sky-to-grass fill light; `dim` turns them to a cool trickle for the cave. */
 export function Lighting({ tier, dim = false }: { tier: Tier; dim?: boolean }) {
   const sun = useRef<THREE.DirectionalLight>(null);
   const half = useRef(0);
@@ -53,8 +53,9 @@ export function Lighting({ tier, dim = false }: { tier: Tier; dim?: boolean }) {
         intensity={dim ? 0.8 : 1.7}
         castShadow
         shadow-mapSize={[tier.shadowMapSize, tier.shadowMapSize]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.015}
+        shadow-radius={tier.level === "high" ? 1.4 : 1}
       />
     </>
   );

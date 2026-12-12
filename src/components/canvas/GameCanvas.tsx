@@ -37,7 +37,7 @@ export default function GameCanvas() {
 
   return (
     <Canvas
-      shadows={{ type: THREE.PCFSoftShadowMap }}
+      shadows={{ type: THREE.PCFShadowMap }}
       dpr={[1, tier.maxDpr]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       aria-hidden

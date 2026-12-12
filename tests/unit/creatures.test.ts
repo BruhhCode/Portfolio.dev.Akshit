@@ -70,7 +70,7 @@ describe("nextCreatureStep", () => {
   });
   it("heads home when outside its zone", () => {
     for (let r = 0.35; r < 1; r += 0.01) {
-      const to = nextCreatureStep({ x: 31, y: 5 }, zone, r, () => false);
+      const to = nextCreatureStep({ x: 31, y: 6 }, zone, r, () => false);
       if (to) expect(to.x).toBeLessThan(31);
     }
   });
@@ -170,5 +170,39 @@ describe("creatures in the store", () => {
     walk("left");
     walk("left");
     expect(areaAt(at(follower))).toBe("Wild Meadow");
+  });
+
+  it("walking back into your follower swaps places with it", () => {
+    const follower = CREATURES.find((c) => c.follows)!.id;
+    put(follower, { x: 33, y: 14 });
+    place({ x: 33, y: 15 }, "up");
+    s().interact();
+    s().close();
+    vi.advanceTimersByTime(500);
+    walk("down");
+    walk("down");
+    expect(at(follower)).toEqual({ x: 33, y: 15 });
+    walk("up"); // turn
+    walk("up");
+    expect(s().pos).toEqual({ x: 33, y: 15 });
+    expect(at(follower)).toEqual({ x: 33, y: 16 });
+  });
+
+  it("a creature outside its zone finds its way home around obstacles", () => {
+    // Under the meadow sign at (25,9): the straight way north is blocked.
+    put("mossmop", { x: 25, y: 10 });
+    const zone = CREATURES.find((c) => c.id === "mossmop")!.zone;
+    for (let i = 0; i < 400 && !inZone(at("mossmop"), zone); i++) {
+      s().creatureTick("mossmop", 0.36 + ((i * 0.37) % 0.63));
+    }
+    expect(inZone(at("mossmop"), zone)).toBe(true);
+  });
+
+  it("under reduced motion, creatures don't follow", () => {
+    s().setReducedMotion(true);
+    const follower = CREATURES.find((c) => c.follows)!.id;
+    faceFromBelow(follower);
+    s().interact();
+    expect(s().creatures[follower].follow).toBe(0);
   });
 });

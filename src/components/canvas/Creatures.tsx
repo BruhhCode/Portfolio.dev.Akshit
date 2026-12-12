@@ -579,6 +579,7 @@ function Critter({
 /** The meadow's creatures. Each wanders on its own timer; reduced motion keeps them still. */
 export function Creatures({ reducedMotion }: { reducedMotion: boolean }) {
   useEffect(() => {
+    useGameStore.getState().setReducedMotion(reducedMotion);
     if (reducedMotion) return;
     const timers = CREATURES.map((c, i) =>
       setInterval(

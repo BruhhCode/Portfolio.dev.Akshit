@@ -72,6 +72,8 @@ export type GameState = {
   detail: Detail | null;
   /** The meadow's creatures: where they are, which way they look, and whether they follow you. */
   creatures: Record<CreatureId, CreatureState>;
+  /** The visitor asked for less motion: creatures stay put and don't follow. */
+  reducedMotion: boolean;
 };
 
 export type CreatureState = {
@@ -120,6 +122,7 @@ export type GameActions = {
   openDetail: (d: Detail) => void;
   /** Let a wandering creature take a step (or rest); `roll` in [0, 1) picks which. */
   creatureTick: (id: CreatureId, roll?: number) => void;
+  setReducedMotion: (on: boolean) => void;
 };
 
 /** The townsperson standing on (or walking onto) `p`, if any. */
@@ -200,6 +203,7 @@ export function initialGameState(): GameState {
         { pos: c.at, prev: c.at, stepId: 0, facing: "down", hop: 0, follow: 0 },
       ]),
     ) as Record<CreatureId, CreatureState>,
+    reducedMotion: false,
   };
 }
 
@@ -248,10 +252,34 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         return;
       }
       const target = ahead(s.pos, d);
+      // Walking back into the creature that follows you swaps places, so it can never box you in.
+      const blocker = creatureAt(s, target);
+      if (blocker && s.creatures[blocker].follow > 0) {
+        const me = s.creatures[blocker];
+        set({
+          prev: s.pos,
+          pos: target,
+          moving: true,
+          stepId: s.stepId + 1,
+          creatures: {
+            ...s.creatures,
+            [blocker]: {
+              ...me,
+              pos: s.pos,
+              prev: me.pos,
+              stepId: me.stepId + 1,
+              facing: dirBetween(me.pos, s.pos),
+              follow: me.follow - 1,
+            },
+          },
+        });
+        soundEngine.playStep();
+        return;
+      }
       if (
         !walkableIn(s.place, target) ||
         npcAt(s, target) ||
-        creatureAt(s, target)
+        blocker
       ) {
         soundEngine.playBump();
         return;
@@ -338,7 +366,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
               ...me,
               facing: OPPOSITE[s.facing],
               hop: me.hop + 1,
-              follow: c.follows ? FOLLOW_STEPS : 0,
+              follow: c.follows && !s.reducedMotion ? FOLLOW_STEPS : 0,
             },
           },
         });
@@ -454,6 +482,13 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         },
         npcFacing: { ...s.npcFacing, [id]: dirBetween(me.pos, to) },
       });
+    },
+
+    setReducedMotion(on) {
+      set((s) => ({
+        reducedMotion: on,
+        creatures: on ? stopFollowing(s.creatures) : s.creatures,
+      }));
     },
 
     creatureTick(id, roll = Math.random()) {

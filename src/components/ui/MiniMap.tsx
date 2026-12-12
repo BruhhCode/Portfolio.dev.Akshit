@@ -12,12 +12,13 @@ export function MiniMap() {
   const base = useRef<HTMLCanvasElement>(null);
   const dot = useRef<HTMLSpanElement>(null);
   const started = useGameStore((s) => s.started);
+  const inTown = useGameStore((s) => s.place === "town");
   const openModal = useGameStore((s) => s.openModal);
 
   useEffect(() => {
     const g = base.current?.getContext("2d");
     if (g) drawTownMap(g, PX);
-  }, [started]);
+  }, [started, inTown]);
 
   useEffect(() => {
     const place = (p: { x: number; y: number }) => {
@@ -28,9 +29,9 @@ export function MiniMap() {
     return useGameStore.subscribe((s, prev) => {
       if (s.pos !== prev.pos) place(s.pos);
     });
-  }, [started]);
+  }, [started, inTown]);
 
-  if (!started) return null;
+  if (!started || !inTown) return null;
   return (
     <button
       type="button"

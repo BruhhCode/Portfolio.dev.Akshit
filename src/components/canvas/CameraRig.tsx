@@ -61,7 +61,15 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
       groundFootprint(v.distance, aspect, FP);
     }
     const [gx, gz] = inside
-      ? clampTarget(playerWorld.x, playerWorld.z, FP, GOAL, ROOM_W, ROOM_H)
+      ? clampTarget(
+          playerWorld.x,
+          playerWorld.z,
+          FP,
+          GOAL,
+          ROOM_W,
+          // Walls and signs stand up at the back: frame a little further back than the floor's middle.
+          ROOM_H - 2,
+        )
       : clampTarget(playerWorld.x, playerWorld.z, FP, GOAL);
 
     const st = s.current;

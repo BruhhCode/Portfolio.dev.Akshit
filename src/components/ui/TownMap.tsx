@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { MAP_H, MAP_W, areaAt, type Section } from "@/data/worldData";
 import { drawTownMap } from "@/utils/drawTownMap";
+import { INTERIORS, doorFront } from "@/data/interiors";
 
 const PX = 18;
 
@@ -13,14 +14,18 @@ const PLACES: { id: Section; place: string; what: string }[] = [
   { id: "lab", place: "Dev Lab", what: "Work in progress" },
   { id: "projects", place: "Project Gym", what: "Projects" },
   { id: "skills", place: "Tech Mart", what: "Skills" },
-  { id: "contact", place: "Post box", what: "Contact" },
+  { id: "contact", place: "Post Office", what: "Contact" },
 ];
 
 /** The Town Map window: the whole town, where you are, and one-click travel to every landmark. */
 export function TownMap() {
   const ref = useRef<HTMLCanvasElement>(null);
   const travel = useGameStore((s) => s.travel);
-  const pos = useGameStore((s) => s.pos);
+  const place = useGameStore((s) => s.place);
+  const townPos = useGameStore((s) => s.pos);
+  // Inside a building, you are at its door on the map.
+  const pos = place === "town" ? townPos : doorFront(place).at;
+  const where = place === "town" ? areaAt(pos) : INTERIORS[place].name;
 
   useEffect(() => {
     const g = ref.current?.getContext("2d");
@@ -46,10 +51,10 @@ export function TownMap() {
           style={{ imageRendering: "pixelated" }}
           className="w-full max-w-[432px] rounded-md border-4 border-ink"
           role="img"
-          aria-label={`Map of Dev Town. You are in ${areaAt(pos)}.`}
+          aria-label={`Map of Dev Town. You are in ${where}.`}
         />
         <figcaption className="mt-2 text-sm text-muted">
-          You are in {areaAt(pos)} (the red dot).
+          You are in {where} (the red dot).
         </figcaption>
       </figure>
       <div>

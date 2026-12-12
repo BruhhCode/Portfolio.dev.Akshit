@@ -12,6 +12,7 @@ import { TopNavHUD } from "@/components/ui/TopNavHUD";
 import { AreaBanner } from "@/components/ui/AreaBanner";
 import { MiniMap } from "@/components/ui/MiniMap";
 import { TitleScreen } from "@/components/ui/TitleScreen";
+import { LoadingCard } from "@/components/ui/LoadingCard";
 import { useGameStore } from "@/store/useGameStore";
 
 export function Game() {
@@ -42,6 +43,7 @@ export function Game() {
         <DialogueBox />
         <PortfolioModal />
         <ScreenWipe />
+        <LoadingCard />
         {started && <MobileControls />}
         <AudioController />
       </main>

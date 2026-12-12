@@ -4,12 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useGameStore } from "@/store/useGameStore";
 import { areaAt } from "@/data/worldData";
+import { INTERIORS } from "@/data/interiors";
 
 const SHOW_MS = 2200;
 
 /** Names the part of town the player has just walked into, for a couple of seconds. */
 export function AreaBanner() {
-  const area = useGameStore((s) => (s.started ? areaAt(s.pos) : null));
+  const area = useGameStore((s) =>
+    !s.started
+      ? null
+      : s.place === "town"
+        ? areaAt(s.pos)
+        : INTERIORS[s.place].name,
+  );
   const [shown, setShown] = useState<{ name: string; key: number } | null>(
     null,
   );

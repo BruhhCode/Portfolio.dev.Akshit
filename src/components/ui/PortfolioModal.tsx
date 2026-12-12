@@ -14,13 +14,22 @@ import {
 } from "@/data/portfolio";
 import { makeCharacterFrames } from "@/utils/pixelArtGenerator";
 import { TownMap } from "./TownMap";
+import {
+  EmailCard,
+  POCKET_COLOURS,
+  ProjectCard,
+  SkillList,
+  SocialLinks,
+} from "./cards";
+import { DetailPanel } from "./DetailPanel";
+import { detailTitle } from "@/data/details";
 
 const TITLES: Record<Section | "map", string> = {
   map: "Town Map",
   about: "Dev Card",
   projects: "Project Gym",
   skills: "Tech Mart: the Bag",
-  contact: "Town Post Box",
+  contact: "Post Office",
   lab: "Dev Lab",
 };
 
@@ -43,14 +52,6 @@ function Portrait() {
         className="h-20 w-16 [image-rendering:pixelated]"
       />
     </div>
-  );
-}
-
-function Tag({ children }: { children: ReactNode }) {
-  return (
-    <li className="rounded border-2 border-ink/80 bg-[#fffaf0] px-2 py-0.5 text-sm">
-      {children}
-    </li>
   );
 }
 
@@ -151,40 +152,7 @@ function Projects() {
           <UnderConstruction />
         </div>
       </div>
-      <article
-        aria-live="polite"
-        className="rounded-lg border-2 border-ink/15 bg-white/70 p-5"
-      >
-        <p className="text-sm text-muted">
-          {p.kind} <span className="mx-1">/</span>{" "}
-          <span className="font-semibold text-[#2f7a3e]">{p.status}</span>
-        </p>
-        <h3 className="font-pixel mt-1 text-3xl text-ink">{p.title}</h3>
-        <p className="mt-3 text-lg leading-relaxed">{p.summary}</p>
-        <ul className="mt-4 space-y-2">
-          {p.highlights.map((h) => (
-            <li key={h} className="flex gap-3">
-              <span aria-hidden className="mt-2 size-2 shrink-0 bg-[#3f68b0]" />
-              {h}
-            </li>
-          ))}
-        </ul>
-        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
-          {p.stack.map((s) => (
-            <Tag key={s}>{s}</Tag>
-          ))}
-        </ul>
-        {p.live && (
-          <a
-            href={p.live}
-            target="_blank"
-            rel="noreferrer"
-            className="rpg-button mt-6 inline-flex"
-          >
-            Visit {new URL(p.live).hostname} ↗
-          </a>
-        )}
-      </article>
+      <ProjectCard p={p} live />
       <div className="md:hidden">
         <UnderConstruction />
       </div>
@@ -192,19 +160,8 @@ function Projects() {
   );
 }
 
-// Dark enough for white text at 4.5:1 or better.
-const POCKET_COLOURS = [
-  "#c4392e",
-  "#3a5ea6",
-  "#23774a",
-  "#a85a1c",
-  "#7a4aa8",
-  "#1f6f8a",
-];
-
 function Skills() {
   const [active, setActive] = useState(0);
-  const group = skillGroups[active];
   return (
     <div>
       <div
@@ -233,70 +190,21 @@ function Skills() {
         aria-labelledby={`pocket-${active}`}
         className="mt-5"
       >
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {group.items.map((item) => (
-            <li
-              key={item}
-              className="flex items-center gap-3 rounded-md border-2 border-ink/15 bg-white/70 px-3 py-2.5 text-lg"
-            >
-              <span
-                aria-hidden
-                className="size-4 shrink-0 border-2 border-ink"
-                style={{ background: POCKET_COLOURS[active] }}
-              />
-              {item}
-            </li>
-          ))}
-        </ul>
+        <SkillList index={active} />
       </div>
     </div>
   );
 }
 
 function Contact() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
-    } catch {
-      setCopied(false);
-    }
-  };
   return (
     <div className="space-y-6">
       <p className="text-lg leading-relaxed">
         {profile.availability}. Write about a product, an automation, a game, or
         a team that needs an AI-fluent engineer.
       </p>
-      <div className="rounded-lg border-2 border-ink/15 bg-white/70 p-5">
-        <p className="font-pixel text-sm text-[#b2392e]">Email</p>
-        <p className="mt-1 text-xl break-all">{profile.email}</p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <a href={`mailto:${profile.email}`} className="rpg-button">
-            Write an email
-          </a>
-          <button
-            type="button"
-            onClick={copy}
-            className="rpg-button rpg-button-light"
-          >
-            {copied ? "Copied!" : "Copy email"}
-          </button>
-        </div>
-        <p className="sr-only" aria-live="polite">
-          {copied ? "Email address copied" : ""}
-        </p>
-      </div>
-      <a
-        href={profile.linkedin}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex text-lg underline underline-offset-4"
-      >
-        Find me on LinkedIn ↗
-      </a>
+      <EmailCard />
+      <SocialLinks />
     </div>
   );
 }
@@ -337,13 +245,16 @@ const PANELS: Record<Section | "map", () => ReactNode> = {
 
 export function PortfolioModal() {
   const modal = useGameStore((s) => s.modal);
+  const detail = useGameStore((s) => s.detail);
+  // A room's furniture opens one item; the buttons and town open whole sections.
+  const openId = detail ? `${detail.section}-${detail.index}` : modal;
   const close = useGameStore((s) => s.close);
   const panel = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
 
   // Move focus into the window when it opens, keep Tab inside it, and give focus back on close.
   useEffect(() => {
-    if (!modal) return;
+    if (!openId) return;
     returnTo.current = document.activeElement as HTMLElement | null;
     const el = panel.current;
     el?.focus();
@@ -371,13 +282,14 @@ export function PortfolioModal() {
       document.removeEventListener("keydown", trap);
       returnTo.current?.focus?.();
     };
-  }, [modal]);
+  }, [openId]);
 
-  const Panel = modal ? PANELS[modal] : null;
+  const Panel = !detail && modal ? PANELS[modal] : null;
+  const title = detail ? detailTitle(detail) : modal ? TITLES[modal] : "";
 
   return (
     <AnimatePresence>
-      {modal && Panel && (
+      {openId && (
         <motion.div
           key="modal"
           className="absolute inset-0 z-40 grid place-items-center bg-[#10142a]/55 p-3 md:p-8"
@@ -401,7 +313,7 @@ export function PortfolioModal() {
           >
             <header className="flex items-center justify-between gap-4 border-b-4 border-ink bg-[#c4392e] px-5 py-3 text-white">
               <h2 id="modal-title" className="font-pixel text-2xl">
-                {TITLES[modal]}
+                {title}
               </h2>
               <button
                 type="button"
@@ -412,7 +324,7 @@ export function PortfolioModal() {
               </button>
             </header>
             <div className="overflow-y-auto px-5 py-6 md:px-8">
-              <Panel />
+              {detail ? <DetailPanel detail={detail} /> : Panel && <Panel />}
             </div>
           </motion.div>
         </motion.div>

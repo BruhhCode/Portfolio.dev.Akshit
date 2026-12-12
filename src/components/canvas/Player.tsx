@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useGameStore, isLocked } from "@/store/useGameStore";
 import { held } from "@/utils/input";
-import { Chibi, type ChibiPose } from "./Chibi";
+import { Character, type CharacterPose } from "./Character";
 import { FACING_YAW, stepPhase } from "./limbs";
 import { HOLD_DELAY_MS, STEP_MS, playerWorld } from "./shared";
 
@@ -27,7 +27,7 @@ export function BlobShadow() {
 export function Player({ reducedMotion }: { reducedMotion: boolean }) {
   const group = useRef<THREE.Group>(null);
   const step = useRef({ id: -1, start: 0, done: true });
-  const pose = useRef<ChibiPose>({
+  const pose = useRef<CharacterPose>({
     yaw: 0,
     phase: 0,
     moving: false,
@@ -77,7 +77,7 @@ export function Player({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <group ref={group}>
       <BlobShadow />
-      <Chibi id="player" pose={pose} sway={!reducedMotion} />
+      <Character id="player" pose={pose} sway={!reducedMotion} />
     </group>
   );
 }

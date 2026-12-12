@@ -23,7 +23,7 @@
 > **Current build: Dev Town 3D (2026-12-11).** The live site is a toy-like 3D town you walk around. Its look is set here; the sections below are the earlier design system, kept for reference.
 >
 > - **Art:** a small 3D diorama seen from a tilted perspective camera. Toon shading in three steps, a dark navy outline (#1d2233) on buildings, trees, props and people. Chunky low-poly trees, rounded toy buildings with shingled roofs, glowing windows and pixel name boards (HOME, PROJECT GYM, TECH MART, DEV LAB). Grass, paths and faces keep small pixel textures drawn in code.
-> - **People:** chibi figures with big heads, pixel faces, swinging arms and legs, and a soft shadow underneath.
+> - **People (reshaped 2026-12-12):** small toy figures about three and a half heads tall: a slightly tall head with ears, nose and a pixel face (brows, eyes, mouth, glasses for the player), a neck, a torso that tapers from shoulders to waist, a belt and hips, long legs with soled shoes, sleeves with hands. Hair is shaped per person: the player's fringe and backpack with straps, the professor's grey side tufts and open lab coat, the recruiter's bun and side-swept fringe, the bug hunter's cap. Proportions live in `src/components/canvas/figure.ts`; small parts skip outlines and shadows to keep draw calls down.
 > - **Light:** warm daylight with soft shadows, a sky/grass fill light, and floating sparkles on faster computers.
 > - **Type:** Pixelify Sans for headings, buttons and the dialogue box; Atkinson Hyperlegible for longer reading text in the windows.
 > - **HUD:** frosted-glass pills (white 82 %, blur) with a red hexagon initials badge and a round audio button.

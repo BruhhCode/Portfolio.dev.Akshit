@@ -8,7 +8,7 @@ import { NPCS, BUILDINGS, type Npc } from "@/data/worldData";
 import { useGameStore, isLocked, thingAt } from "@/store/useGameStore";
 import { ahead, type Vec2 } from "@/utils/grid";
 import { makeBubbleTexture } from "@/utils/pixelArtGenerator";
-import { Chibi, type ChibiPose } from "./Chibi";
+import { Character, type CharacterPose } from "./Character";
 import { FACING_YAW, stepPhase } from "./limbs";
 import { BlobShadow } from "./Player";
 
@@ -19,7 +19,7 @@ const NPC_STEP_MS = 420;
 function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
   const group = useRef<THREE.Group>(null);
   const step = useRef({ id: 0, start: 0 });
-  const pose = useRef<ChibiPose>({
+  const pose = useRef<CharacterPose>({
     yaw: FACING_YAW[npc.facing],
     phase: 0,
     moving: false,
@@ -45,7 +45,7 @@ function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
   return (
     <group ref={group} position={[npc.at.x, 0, npc.at.y]}>
       <BlobShadow />
-      <Chibi id={npc.id} pose={pose} sway={!reducedMotion} />
+      <Character id={npc.id} pose={pose} sway={!reducedMotion} />
     </group>
   );
 }

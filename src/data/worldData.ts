@@ -267,12 +267,12 @@ export const NPCS: readonly Npc[] = [
   {
     id: "recruiter",
     name: "Recruiter",
-    at: { x: 13, y: 12 },
+    at: { x: 18, y: 12 },
     facing: "left",
     route: [
-      { x: 13, y: 12 },
-      { x: 14, y: 12 },
-      { x: 15, y: 12 },
+      { x: 18, y: 12 },
+      { x: 19, y: 12 },
+      { x: 20, y: 12 },
     ],
     lines: [
       "Hiring? Here's the short version: Next.js, React and TypeScript up front; Supabase, PostgreSQL and the OpenAI and Claude APIs behind them.",

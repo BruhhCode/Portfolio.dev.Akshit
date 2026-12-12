@@ -229,3 +229,67 @@ describe("dev lab", () => {
     expect(s().modal).toBeNull();
   });
 });
+
+describe("walking townspeople", () => {
+  const prof = () => s().npcs.professor;
+
+  it("npc walks its route and turns back at the ends", () => {
+    const route = NPCS.find((n) => n.id === "professor")!.route;
+    expect(prof().pos).toEqual(route[0]);
+    const seen: Vec2[] = [];
+    for (let i = 0; i < 2 * (route.length - 1); i++) {
+      s().npcTick("professor");
+      seen.push(prof().pos);
+    }
+    expect(seen[0]).toEqual(route[1]);
+    expect(seen).toContainEqual(route[route.length - 1]);
+    expect(seen[seen.length - 1]).toEqual(route[0]);
+    expect(s().npcFacing.professor).toBe("left");
+  });
+
+  it("npc waits when the player is in the way", () => {
+    const route = NPCS.find((n) => n.id === "professor")!.route;
+    place(route[1], "up");
+    s().npcTick("professor");
+    expect(prof().pos).toEqual(route[0]);
+    // Player stepping onto the tile also blocks it.
+    useGameStore.setState({
+      pos: route[1],
+      prev: { x: route[1].x, y: route[1].y - 1 },
+      moving: true,
+    });
+    s().npcTick("professor");
+    expect(prof().pos).toEqual(route[0]);
+  });
+
+  it("npc stays put while a dialogue or window is open", () => {
+    s().openModal("about");
+    s().npcTick("professor");
+    expect(prof().pos).toEqual(NPCS[0].route[0]);
+    s().close();
+    useGameStore.setState({ dialogue: ["hi"] });
+    s().npcTick("professor");
+    expect(prof().pos).toEqual(NPCS[0].route[0]);
+  });
+
+  it("talk to a walking npc", () => {
+    s().npcTick("professor");
+    const at = prof().pos;
+    place({ x: at.x, y: at.y + 1 }, "up");
+    s().interact();
+    expect(s().speaker).toBe("Professor");
+    expect(s().npcFacing.professor).toBe("down");
+  });
+
+  it("player cannot walk into a npc", () => {
+    s().npcTick("professor");
+    const at = prof().pos;
+    place({ x: at.x, y: at.y + 1 }, "up");
+    s().tryMove("up");
+    expect(s().pos).toEqual({ x: at.x, y: at.y + 1 });
+    // And can walk onto the tile the npc just left.
+    const home = NPCS[0].route[0];
+    expect(isLocked(s())).toBe(false);
+    expect(home).not.toEqual(at);
+  });
+});

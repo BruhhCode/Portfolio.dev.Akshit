@@ -224,8 +224,11 @@ export type NpcId = "professor" | "recruiter" | "bughunter";
 export type Npc = {
   id: NpcId;
   name: string;
+  /** Where they start; also `route[0]`. */
   at: Vec2;
   facing: Dir;
+  /** Tiles they pace back and forth along, starting at `at`. */
+  route: readonly Vec2[];
   lines: readonly string[];
 };
 
@@ -235,6 +238,11 @@ export const NPCS: readonly Npc[] = [
     name: "Professor",
     at: { x: 6, y: 8 },
     facing: "down",
+    route: [
+      { x: 6, y: 8 },
+      { x: 7, y: 8 },
+      { x: 8, y: 8 },
+    ],
     lines: [
       "Welcome to Dev Town! I'm the Professor. Everything here is part of Akshit's portfolio.",
       "Walk with the arrow keys or WASD. Press Space or Enter to talk, read signs and open doors.",
@@ -246,6 +254,11 @@ export const NPCS: readonly Npc[] = [
     name: "Recruiter",
     at: { x: 13, y: 12 },
     facing: "left",
+    route: [
+      { x: 13, y: 12 },
+      { x: 14, y: 12 },
+      { x: 15, y: 12 },
+    ],
     lines: [
       "Hiring? Here's the short version: Next.js, React and TypeScript up front; Supabase, PostgreSQL and the OpenAI and Claude APIs behind them.",
       "His best work is in the Project Gym, the big red-roofed building to the north-east.",
@@ -256,6 +269,11 @@ export const NPCS: readonly Npc[] = [
     name: "Bug Hunter",
     at: { x: 5, y: 19 },
     facing: "right",
+    route: [
+      { x: 5, y: 19 },
+      { x: 4, y: 19 },
+      { x: 3, y: 19 },
+    ],
     lines: [
       "I've been hunting bugs all day.",
       "Caught one that only shows up when nobody is watching. I've named it Heisenberg.",
@@ -287,11 +305,11 @@ const SOLID = new Set([
 ]);
 const TRIGGER = new Set(["D", "M"]);
 
-/** 0 = walkable, 1 = solid, 2 = trigger (doors and mats). NPC tiles are solid. */
+/** 0 = walkable, 1 = solid, 2 = trigger (doors and mats). Townspeople walk, so the store checks
+ * where they are now; they are not in this table. */
 export const COLLISION: readonly (readonly number[])[] = TILE_ROWS.map(
   (row, y) =>
     [...row].map((c, x) => {
-      if (NPCS.some((n) => n.at.x === x && n.at.y === y)) return 1;
       if (SOLID.has(c)) return 1;
       if (TRIGGER.has(c)) return 2;
       return 0;

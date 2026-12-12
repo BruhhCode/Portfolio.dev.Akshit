@@ -80,8 +80,17 @@ describe("world data", () => {
     }
   });
 
-  it("makes NPC tiles solid", () => {
-    for (const npc of NPCS) expect(isWalkable(npc.at), npc.id).toBe(false);
+  it("townspeople pace along walkable tiles, one step apart, starting where they stand", () => {
+    for (const npc of NPCS) {
+      expect(npc.route[0], npc.id).toEqual(npc.at);
+      npc.route.forEach((p, i) => {
+        expect(isWalkable(p), `${npc.id} ${p.x},${p.y}`).toBe(true);
+        if (i > 0) {
+          const q = npc.route[i - 1];
+          expect(Math.abs(p.x - q.x) + Math.abs(p.y - q.y)).toBe(1);
+        }
+      });
+    }
   });
 
   it("all interactables reachable on foot from spawn", () => {

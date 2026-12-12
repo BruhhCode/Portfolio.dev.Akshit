@@ -13,6 +13,7 @@ import {
   type Section,
 } from "@/data/worldData";
 import { ahead, sameTile, type Dir, type Vec2 } from "@/utils/grid";
+import { nextNpcStep } from "@/utils/npcRoute";
 
 /** Presses within this window after closing a dialogue are ignored, so one key press can't close and reopen. */
 const REOPEN_GUARD_MS = 150;
@@ -46,7 +47,17 @@ export type GameState = {
   /** All sound off. The engine follows this; see AudioController. */
   isMuted: boolean;
   npcFacing: Record<NpcId, Dir>;
+  /** Where each townsperson is on their route; `stepId` bumps on each step so the scene tweens. */
+  npcs: Record<NpcId, NpcState>;
   lastClosedAt: number;
+};
+
+export type NpcState = {
+  pos: Vec2;
+  prev: Vec2;
+  leg: number;
+  dir: 1 | -1;
+  stepId: number;
 };
 
 export type GameActions = {
@@ -59,7 +70,22 @@ export type GameActions = {
   close: () => void;
   teleport: (m: Section) => void;
   toggleMute: () => void;
+  /** Move one townsperson one tile along their route, unless something is in the way. */
+  npcTick: (id: NpcId) => void;
 };
+
+/** The townsperson standing on (or walking onto) `p`, if any. */
+export function npcAt(s: GameState, p: Vec2): NpcId | undefined {
+  return (Object.keys(s.npcs) as NpcId[]).find((id) =>
+    sameTile(s.npcs[id].pos, p),
+  );
+}
+
+function dirBetween(a: Vec2, b: Vec2): Dir {
+  if (b.x > a.x) return "right";
+  if (b.x < a.x) return "left";
+  return b.y > a.y ? "down" : "up";
+}
 
 export function initialGameState(): GameState {
   return {
@@ -80,6 +106,12 @@ export function initialGameState(): GameState {
       NpcId,
       Dir
     >,
+    npcs: Object.fromEntries(
+      NPCS.map((n) => [
+        n.id,
+        { pos: n.at, prev: n.at, leg: 0, dir: 1, stepId: 0 },
+      ]),
+    ) as Record<NpcId, NpcState>,
     lastClosedAt: -Infinity,
   };
 }
@@ -113,7 +145,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         return;
       }
       const target = ahead(s.pos, d);
-      if (!isWalkable(target)) {
+      if (!isWalkable(target) || npcAt(s, target)) {
         soundEngine.playBump();
         return;
       }
@@ -149,7 +181,8 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       }
       if (s.moving || Date.now() - s.lastClosedAt < REOPEN_GUARD_MS) return;
       const target = ahead(s.pos, s.facing);
-      const npc = NPCS.find((n) => sameTile(n.at, target));
+      const id = npcAt(s, target);
+      const npc = id && NPCS.find((n) => n.id === id);
       if (npc) {
         set({ npcFacing: { ...s.npcFacing, [npc.id]: OPPOSITE[s.facing] } });
         openDialogue(npc.lines, npc.name, null);
@@ -219,6 +252,29 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         pendingModal: null,
       }));
       get().openModal(m);
+    },
+
+    npcTick(id) {
+      const s = get();
+      if (isLocked(s)) return;
+      const me = s.npcs[id];
+      const route = NPCS.find((n) => n.id === id)!.route;
+      const blocked = (p: Vec2) =>
+        sameTile(p, s.pos) ||
+        sameTile(p, s.prev) ||
+        (Object.keys(s.npcs) as NpcId[]).some(
+          (o) => o !== id && sameTile(s.npcs[o].pos, p),
+        );
+      const step = nextNpcStep(route, me.leg, me.dir, blocked);
+      if (!step) return;
+      const to = route[step.leg];
+      set({
+        npcs: {
+          ...s.npcs,
+          [id]: { pos: to, prev: me.pos, ...step, stepId: me.stepId + 1 },
+        },
+        npcFacing: { ...s.npcFacing, [id]: dirBetween(me.pos, to) },
+      });
     },
 
     toggleMute() {

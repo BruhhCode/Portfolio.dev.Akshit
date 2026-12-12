@@ -262,6 +262,16 @@ export class SoundEngine {
     b.frequency.exponentialRampToValueAtTime(pitch * 1.6, t + 0.19);
   }
 
+  /** A crystal ringing: a bell-like note with a soft fifth above, fading slowly. */
+  playChime(pitch: number) {
+    const ctx = this.ready();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    this.tone("sine", pitch, t, 1.1, 0.07);
+    this.tone("sine", pitch * 1.5, t + 0.02, 0.8, 0.025);
+    this.tone("triangle", pitch * 2, t, 0.25, 0.015);
+  }
+
   /** Short UI click: HUD buttons and closing a window. */
   playMenuSelect() {
     const ctx = this.ready();

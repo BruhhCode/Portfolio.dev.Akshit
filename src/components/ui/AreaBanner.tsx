@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useGameStore } from "@/store/useGameStore";
 import { areaAt } from "@/data/worldData";
-import { INTERIORS } from "@/data/interiors";
+import { placeName } from "@/data/interiors";
 
 const SHOW_MS = 2200;
 
@@ -15,7 +15,7 @@ export function AreaBanner() {
       ? null
       : s.place === "town"
         ? areaAt(s.pos)
-        : INTERIORS[s.place].name,
+        : placeName(s.place),
   );
   const [shown, setShown] = useState<{ name: string; key: number } | null>(
     null,

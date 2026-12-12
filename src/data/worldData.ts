@@ -8,6 +8,7 @@ import { inBounds, type Dir, type Vec2 } from "@/utils/grid";
  *   r  rock         b  bush         l  lamp post     n  bench
  *   c  crates       w  well         k  dock (walkable planks over the pond)
  *   g  tall grass (walkable; creatures live in it)
+ *   S  stone steps down to the crystal cave (step on them)
  * Row index is y (north at the top), column index is x.
  */
 export const TILE_ROWS: readonly string[] = [
@@ -39,8 +40,8 @@ export const TILE_ROWS: readonly string[] = [
   "TTTTTTTTTTTTTTTTTTTTTTTTgg......==..b.TT",
   "TTTTTTTTTTTTTTTTTTTTTTTTggg.....==....TT",
   "TTTTTTTTTTTTTTTTTTTTTTTTgggg...====...TT",
-  "TTTTTTTTTTTTTTTTTTTTTTTT.gg...........TT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTT..........TTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT.gg.......s...TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTT.....rS...TTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 ];
@@ -231,6 +232,17 @@ export const INTERACTABLES: readonly Interactable[] = [
     },
   },
   {
+    id: "cave-sign",
+    at: { x: 34, y: 28 },
+    kind: "sign",
+    action: {
+      dialogue: [
+        "CRYSTAL CAVE",
+        "Stone steps lead down into the dark. Something down there glows.",
+      ],
+    },
+  },
+  {
     id: "meadow-sign",
     at: { x: 25, y: 9 },
     kind: "sign",
@@ -319,9 +331,10 @@ export const NPCS: readonly Npc[] = [
 export const SPAWN: Vec2 = { x: 4, y: 7 };
 export const SPAWN_FACING: Dir = "down";
 
-/** Steps onto these tiles open a section. */
-export const MATS: readonly { at: Vec2; enter: Landmark }[] = [
+/** Step onto these tiles to go somewhere: the gym mat, and the stone steps down to the cave. */
+export const MATS: readonly { at: Vec2; enter: Landmark | "cave" }[] = [
   { at: { x: 17, y: 7 }, enter: "gym" },
+  { at: { x: 32, y: 29 }, enter: "cave" },
 ];
 
 /** Where fast travel puts the player: in front of the landmark, facing it. */
@@ -338,7 +351,7 @@ const SOLID = new Set([
   // Decor you walk around.
   ..."rblncw",
 ]);
-const TRIGGER = new Set(["D", "M"]);
+const TRIGGER = new Set(["D", "M", "S"]);
 
 /** 0 = walkable, 1 = solid, 2 = trigger (doors and mats). Townspeople walk, so the store checks
  * where they are now; they are not in this table. */

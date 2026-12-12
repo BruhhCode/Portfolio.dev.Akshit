@@ -486,7 +486,7 @@ export function Props({
       <Signs />
       <Mailbox />
       <PostBox />
-      {MATS.map(({ at }) => (
+      {MATS.filter((m) => m.enter !== "cave").map(({ at }) => (
         <OrbPedestal key={`${at.x},${at.y}`} at={at} animate={!reducedMotion} />
       ))}
     </>

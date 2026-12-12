@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useGameStore } from "@/store/useGameStore";
-import { INTERIORS } from "@/data/interiors";
+import { placeName } from "@/data/interiors";
 
 const SHOW_MS = 650;
 const QUICK_MS = 150;
@@ -24,7 +24,7 @@ export function LoadingCard() {
   const name = transit
     ? transit.to === "town"
       ? "Dev Town"
-      : INTERIORS[transit.to].name
+      : placeName(transit.to)
     : "";
 
   return (

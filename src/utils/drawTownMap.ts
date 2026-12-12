@@ -7,6 +7,7 @@ const TILE: Record<string, string> = {
   T: "#2f7d4a",
   f: "#f4f1e6",
   M: "#f2c14e",
+  S: "#4b4f66",
   w: "#9a968d",
   r: "#9a968d",
   b: "#3a8f45",

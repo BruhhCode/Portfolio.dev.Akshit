@@ -5,10 +5,19 @@ import {
   type Section,
 } from "@/data/worldData";
 import type { Detail } from "@/data/details";
+import {
+  CAVE_EXIT,
+  CAVE_H,
+  CAVE_NAME,
+  CAVE_W,
+  caveWalkable,
+} from "@/data/cave";
 import { inBounds, type Dir, type Vec2 } from "@/utils/grid";
 
 export type InteriorId = Landmark;
-export type PlaceId = "town" | InteriorId;
+/** Anywhere you can go below or inside the town; the loading card covers each move. */
+export type AwayId = InteriorId | "cave";
+export type PlaceId = "town" | AwayId;
 
 export type RoomObject = {
   at: Vec2;
@@ -144,6 +153,7 @@ export const INTERIORS: Record<InteriorId, Interior> = {
 
 export function walkableIn(place: PlaceId, p: Vec2): boolean {
   if (place === "town") return isWalkable(p);
+  if (place === "cave") return caveWalkable(p);
   if (!inBounds(p, ROOM_W, ROOM_H)) return false;
   const c = INTERIORS[place].rows[p.y][p.x];
   return c === "." || c === "X";
@@ -153,4 +163,27 @@ export function walkableIn(place: PlaceId, p: Vec2): boolean {
 export function doorFront(id: InteriorId): { at: Vec2; facing: Dir } {
   const b = BUILDINGS.find((x) => x.id === id)!;
   return { at: { x: b.door.x, y: b.door.y + 1 }, facing: "up" };
+}
+
+/** Where you come out after the cave: beside the stone steps, facing away from them. */
+const CAVE_RETURN = { at: { x: 32, y: 28 }, facing: "up" as Dir };
+
+export function placeName(p: AwayId): string {
+  return p === "cave" ? CAVE_NAME : INTERIORS[p].name;
+}
+
+/** The tile you step on to leave. */
+export function exitOf(p: AwayId): Vec2 {
+  return p === "cave" ? CAVE_EXIT : INTERIORS[p].exit;
+}
+
+/** Where leaving puts you back in town. */
+export function returnTo(p: AwayId): { at: Vec2; facing: Dir } {
+  if (p === "cave") return CAVE_RETURN;
+  return { ...doorFront(p), facing: "down" };
+}
+
+/** Width and height of a place's grid, for the camera. */
+export function placeSize(p: AwayId): { w: number; h: number } {
+  return p === "cave" ? { w: CAVE_W, h: CAVE_H } : { w: ROOM_W, h: ROOM_H };
 }

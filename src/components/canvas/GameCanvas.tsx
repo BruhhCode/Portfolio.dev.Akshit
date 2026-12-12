@@ -20,6 +20,7 @@ import { Decor } from "./Decor";
 import { DoorArrows } from "./DoorArrows";
 import { Props } from "./Props";
 import { Terrain } from "./Terrain";
+import { Cave } from "./Cave";
 
 /** The 3D town. Rendered on the client only; the portfolio itself lives in the DOM UI. */
 export default function GameCanvas() {
@@ -37,10 +38,12 @@ export default function GameCanvas() {
     >
       <color
         attach="background"
-        args={[place === "town" ? "#3d7a3a" : "#1d2233"]}
+        args={[
+          place === "town" ? "#3d7a3a" : place === "cave" ? "#0e1020" : "#1d2233",
+        ]}
       />
       <PerspectiveCamera makeDefault fov={FOV} near={1} far={120} />
-      <Lighting tier={tier} />
+      <Lighting tier={tier} dim={place === "cave"} />
       {place === "town" ? (
         <>
           <Terrain tier={tier} reducedMotion={reducedMotion} />
@@ -52,6 +55,8 @@ export default function GameCanvas() {
           <NPCs reducedMotion={reducedMotion} />
           <Creatures reducedMotion={reducedMotion} />
         </>
+      ) : place === "cave" ? (
+        <Cave reducedMotion={reducedMotion} />
       ) : (
         <Room id={place} />
       )}

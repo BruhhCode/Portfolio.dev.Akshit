@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { MAP_H, MAP_W, areaAt, type Section } from "@/data/worldData";
 import { drawTownMap } from "@/utils/drawTownMap";
-import { INTERIORS, doorFront } from "@/data/interiors";
+import { placeName, returnTo } from "@/data/interiors";
 
 const PX = 18;
 
@@ -23,9 +23,9 @@ export function TownMap() {
   const travel = useGameStore((s) => s.travel);
   const place = useGameStore((s) => s.place);
   const townPos = useGameStore((s) => s.pos);
-  // Inside a building, you are at its door on the map.
-  const pos = place === "town" ? townPos : doorFront(place).at;
-  const where = place === "town" ? areaAt(pos) : INTERIORS[place].name;
+  // Inside a building or the cave, you are where you would come out.
+  const pos = place === "town" ? townPos : returnTo(place).at;
+  const where = place === "town" ? areaAt(pos) : placeName(place);
 
   useEffect(() => {
     const g = ref.current?.getContext("2d");

@@ -19,12 +19,19 @@ import { nextCreatureStep } from "@/utils/creatureMove";
 import { CREATURES, FOLLOW_STEPS, type CreatureId } from "@/data/creatures";
 import {
   INTERIORS,
-  doorFront,
+  exitOf,
+  returnTo,
   walkableIn,
-  type InteriorId,
+  type AwayId,
   type PlaceId,
   type RoomObject,
 } from "@/data/interiors";
+import {
+  CAVE_FINALE,
+  CAVE_SPAWN,
+  CRYSTALS,
+  type CrystalId,
+} from "@/data/cave";
 import type { Detail } from "@/data/details";
 
 /** Presses within this window after closing a dialogue are ignored, so one key press can't close and reopen. */
@@ -72,6 +79,8 @@ export type GameState = {
   detail: Detail | null;
   /** The meadow's creatures: where they are, which way they look, and whether they follow you. */
   creatures: Record<CreatureId, CreatureState>;
+  /** How many times each cave crystal has been rung. */
+  crystals: Record<CrystalId, number>;
   /** The visitor asked for less motion: creatures stay put and don't follow. */
   reducedMotion: boolean;
 };
@@ -114,7 +123,7 @@ export type GameActions = {
   /** Move one townsperson one tile along their route, unless something is in the way. */
   npcTick: (id: NpcId) => void;
   /** Walk into a building: the loading card shows until `arrive`. */
-  enter: (id: InteriorId) => void;
+  enter: (id: AwayId) => void;
   /** Walk out of the current building, back to its door. */
   leave: () => void;
   /** The loading card is done: put the player where `transit` says. */
@@ -145,10 +154,15 @@ export type Thing =
   | { kind: "npc"; id: NpcId }
   | { kind: "creature"; id: CreatureId }
   | { kind: "thing"; thing: Interactable }
-  | { kind: "object"; object: RoomObject };
+  | { kind: "object"; object: RoomObject }
+  | { kind: "crystal"; id: CrystalId };
 
 /** What is on tile `p` in the current place: a townsperson, a sign or door, or room furniture. */
 export function thingAt(s: GameState, p: Vec2): Thing | undefined {
+  if (s.place === "cave") {
+    const c = CRYSTALS.find((c) => sameTile(c.at, p));
+    return c && { kind: "crystal", id: c.id };
+  }
   if (s.place !== "town")
     return ((o) => (o ? { kind: "object", object: o } : undefined))(
       INTERIORS[s.place].objects.find((o) => sameTile(o.at, p)),
@@ -203,6 +217,10 @@ export function initialGameState(): GameState {
         { pos: c.at, prev: c.at, stepId: 0, facing: "down", hop: 0, follow: 0 },
       ]),
     ) as Record<CreatureId, CreatureState>,
+    crystals: Object.fromEntries(CRYSTALS.map((c) => [c.id, 0])) as Record<
+      CrystalId,
+      number
+    >,
     reducedMotion: false,
   };
 }
@@ -321,7 +339,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         get().enter(mat.enter);
         return;
       }
-      if (s.place !== "town" && sameTile(INTERIORS[s.place].exit, s.pos)) {
+      if (s.place !== "town" && sameTile(exitOf(s.place), s.pos)) {
         set({ queued: null });
         get().leave();
         return;
@@ -352,6 +370,17 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       if (!hit) return;
       if (hit.kind === "object") {
         get().openDetail(hit.object.detail);
+        return;
+      }
+      if (hit.kind === "crystal") {
+        const c = CRYSTALS.find((c) => c.id === hit.id)!;
+        const allRung = (r: Record<CrystalId, number>) =>
+          CRYSTALS.every((x) => r[x.id] > 0);
+        const crystals = { ...s.crystals, [c.id]: s.crystals[c.id] + 1 };
+        set({ crystals });
+        soundEngine.playChime(c.pitch);
+        const finale = !allRung(s.crystals) && allRung(crystals);
+        openDialogue(finale ? [c.line, CAVE_FINALE] : [c.line], null, null);
         return;
       }
       if (hit.kind === "creature") {
@@ -521,9 +550,9 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
     },
 
     enter(id) {
-      const room = INTERIORS[id];
+      const at = id === "cave" ? CAVE_SPAWN : INTERIORS[id].spawn;
       set((s) => ({
-        transit: { to: id, at: room.spawn, facing: "up" },
+        transit: { to: id, at, facing: "up" },
         queued: null,
         creatures: stopFollowing(s.creatures),
       }));
@@ -534,7 +563,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       const s = get();
       if (s.place === "town" || s.transit) return;
       set({
-        transit: { to: "town", at: doorFront(s.place).at, facing: "down" },
+        transit: { to: "town", ...returnTo(s.place) },
         queued: null,
       });
       soundEngine.playDoorEnter();

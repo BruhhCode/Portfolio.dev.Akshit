@@ -53,9 +53,10 @@ function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
 /** Heights above the ground where the "!" floats for each kind of thing. */
 function hintHeight(
   { x, y }: Vec2,
-  kind: "npc" | "creature" | "thing" | "object",
+  kind: "npc" | "creature" | "thing" | "object" | "crystal",
 ): number {
   if (kind === "npc") return 1.95;
+  if (kind === "crystal") return 1.7;
   if (kind === "creature") return 1.15;
   // Room furniture carries a name sign; the bubble sits above it.
   if (kind === "object") return 2.15;

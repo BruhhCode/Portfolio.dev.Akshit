@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { soundEngine } from "@/utils/soundEngine";
 import {
+  areaAt,
   FAST_TRAVEL,
   INTERACTABLES,
   MATS,
@@ -14,6 +15,8 @@ import {
 } from "@/data/worldData";
 import { ahead, sameTile, type Dir, type Vec2 } from "@/utils/grid";
 import { nextNpcStep } from "@/utils/npcRoute";
+import { nextCreatureStep } from "@/utils/creatureMove";
+import { CREATURES, FOLLOW_STEPS, type CreatureId } from "@/data/creatures";
 import {
   INTERIORS,
   doorFront,
@@ -67,6 +70,20 @@ export type GameState = {
   transit: { to: PlaceId; at: Vec2; facing: Dir } | null;
   /** One item opened from a room's furniture. */
   detail: Detail | null;
+  /** The meadow's creatures: where they are, which way they look, and whether they follow you. */
+  creatures: Record<CreatureId, CreatureState>;
+};
+
+export type CreatureState = {
+  pos: Vec2;
+  prev: Vec2;
+  /** Bumps on each step so the scene tweens. */
+  stepId: number;
+  facing: Dir;
+  /** Bumps each time you say hello, so the scene plays a hop. */
+  hop: number;
+  /** Steps of yours it will still follow; 0 when it is wandering. */
+  follow: number;
 };
 
 export type NpcState = {
@@ -101,6 +118,8 @@ export type GameActions = {
   /** The loading card is done: put the player where `transit` says. */
   arrive: () => void;
   openDetail: (d: Detail) => void;
+  /** Let a wandering creature take a step (or rest); `roll` in [0, 1) picks which. */
+  creatureTick: (id: CreatureId, roll?: number) => void;
 };
 
 /** The townsperson standing on (or walking onto) `p`, if any. */
@@ -111,8 +130,17 @@ export function npcAt(s: GameState, p: Vec2): NpcId | undefined {
   );
 }
 
+/** The creature standing on `p`, if any. */
+export function creatureAt(s: GameState, p: Vec2): CreatureId | undefined {
+  if (s.place !== "town") return undefined;
+  return (Object.keys(s.creatures) as CreatureId[]).find((id) =>
+    sameTile(s.creatures[id].pos, p),
+  );
+}
+
 export type Thing =
   | { kind: "npc"; id: NpcId }
+  | { kind: "creature"; id: CreatureId }
   | { kind: "thing"; thing: Interactable }
   | { kind: "object"; object: RoomObject };
 
@@ -124,6 +152,8 @@ export function thingAt(s: GameState, p: Vec2): Thing | undefined {
     );
   const id = npcAt(s, p);
   if (id) return { kind: "npc", id };
+  const critter = creatureAt(s, p);
+  if (critter) return { kind: "creature", id: critter };
   const thing = INTERACTABLES.find((i) => sameTile(i.at, p));
   return thing && { kind: "thing", thing };
 }
@@ -164,7 +194,20 @@ export function initialGameState(): GameState {
     place: "town",
     transit: null,
     detail: null,
+    creatures: Object.fromEntries(
+      CREATURES.map((c) => [
+        c.id,
+        { pos: c.at, prev: c.at, stepId: 0, facing: "down", hop: 0, follow: 0 },
+      ]),
+    ) as Record<CreatureId, CreatureState>,
   };
+}
+
+/** Every creature, with following stopped. */
+function stopFollowing(c: Record<CreatureId, CreatureState>) {
+  return Object.fromEntries(
+    Object.entries(c).map(([id, st]) => [id, { ...st, follow: 0 }]),
+  ) as Record<CreatureId, CreatureState>;
 }
 
 export function isLocked(s: GameState): boolean {
@@ -205,12 +248,39 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         return;
       }
       const target = ahead(s.pos, d);
-      if (!walkableIn(s.place, target) || npcAt(s, target)) {
+      if (
+        !walkableIn(s.place, target) ||
+        npcAt(s, target) ||
+        creatureAt(s, target)
+      ) {
         soundEngine.playBump();
         return;
       }
       set({ prev: s.pos, pos: target, moving: true, stepId: s.stepId + 1 });
       soundEngine.playStep();
+      // A friendly creature steps into the tile you just left, as long as it stays in the meadow.
+      const fid = (Object.keys(s.creatures) as CreatureId[]).find(
+        (id) => s.creatures[id].follow > 0,
+      );
+      if (fid && s.place === "town") {
+        const me = s.creatures[fid];
+        const ok = areaAt(s.pos) === "Wild Meadow";
+        set({
+          creatures: {
+            ...s.creatures,
+            [fid]: ok
+              ? {
+                  ...me,
+                  pos: s.pos,
+                  prev: me.pos,
+                  stepId: me.stepId + 1,
+                  facing: dirBetween(me.pos, s.pos),
+                  follow: me.follow - 1,
+                }
+              : { ...me, follow: 0 },
+          },
+        });
+      }
     },
 
     finishStep() {
@@ -254,6 +324,26 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       if (!hit) return;
       if (hit.kind === "object") {
         get().openDetail(hit.object.detail);
+        return;
+      }
+      if (hit.kind === "creature") {
+        const c = CREATURES.find((c) => c.id === hit.id)!;
+        // Only one friend follows at a time.
+        const all = stopFollowing(s.creatures);
+        const me = all[c.id];
+        set({
+          creatures: {
+            ...all,
+            [c.id]: {
+              ...me,
+              facing: OPPOSITE[s.facing],
+              hop: me.hop + 1,
+              follow: c.follows ? FOLLOW_STEPS : 0,
+            },
+          },
+        });
+        soundEngine.playChirp(c.pitch);
+        openDialogue(c.lines, c.name, null);
         return;
       }
       if (hit.kind === "npc") {
@@ -337,6 +427,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         place: "town",
         transit: null,
         detail: null,
+        creatures: stopFollowing(s.creatures),
       }));
       if (open) get().openModal(m);
       else set({ modal: null, lastClosedAt: Date.now() });
@@ -365,9 +456,42 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       });
     },
 
+    creatureTick(id, roll = Math.random()) {
+      const s = get();
+      if (isLocked(s) || s.place !== "town") return;
+      const me = s.creatures[id];
+      if (me.follow > 0) return;
+      const zone = CREATURES.find((c) => c.id === id)!.zone;
+      const blocked = (p: Vec2) =>
+        sameTile(p, s.pos) ||
+        sameTile(p, s.prev) ||
+        npcAt(s, p) !== undefined ||
+        (Object.keys(s.creatures) as CreatureId[]).some(
+          (o) => o !== id && sameTile(s.creatures[o].pos, p),
+        );
+      const to = nextCreatureStep(me.pos, zone, roll, blocked);
+      if (!to) return;
+      set({
+        creatures: {
+          ...s.creatures,
+          [id]: {
+            ...me,
+            pos: to,
+            prev: me.pos,
+            stepId: me.stepId + 1,
+            facing: dirBetween(me.pos, to),
+          },
+        },
+      });
+    },
+
     enter(id) {
       const room = INTERIORS[id];
-      set({ transit: { to: id, at: room.spawn, facing: "up" }, queued: null });
+      set((s) => ({
+        transit: { to: id, at: room.spawn, facing: "up" },
+        queued: null,
+        creatures: stopFollowing(s.creatures),
+      }));
       soundEngine.playDoorEnter();
     },
 

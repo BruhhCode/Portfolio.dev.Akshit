@@ -15,6 +15,7 @@ import { Room } from "./Room";
 import { useGameStore } from "@/store/useGameStore";
 import { Player } from "./Player";
 import { Critters } from "./Critters";
+import { Creatures } from "./Creatures";
 import { Decor } from "./Decor";
 import { DoorArrows } from "./DoorArrows";
 import { Props } from "./Props";
@@ -49,6 +50,7 @@ export default function GameCanvas() {
           <Buildings />
           <DoorArrows reducedMotion={reducedMotion} />
           <NPCs reducedMotion={reducedMotion} />
+          <Creatures reducedMotion={reducedMotion} />
         </>
       ) : (
         <Room id={place} />

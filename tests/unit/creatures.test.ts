@@ -1,0 +1,174 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CREATURES, inZone, type CreatureId } from "@/data/creatures";
+import { NPCS, areaAt, isWalkable, tileAt } from "@/data/worldData";
+import { initialGameState, useGameStore } from "@/store/useGameStore";
+import { nextCreatureStep } from "@/utils/creatureMove";
+import { sameTile, type Dir, type Vec2 } from "@/utils/grid";
+import { soundEngine } from "@/utils/soundEngine";
+
+const s = () => useGameStore.getState();
+const place = (pos: Vec2, facing: Dir) => useGameStore.setState({ pos, prev: pos, facing });
+const walk = (d: Dir) => {
+  s().tryMove(d);
+  s().finishStep();
+};
+const ids = CREATURES.map((c) => c.id);
+const at = (id: CreatureId) => s().creatures[id].pos;
+/** Put a creature somewhere, standing still. */
+const put = (id: CreatureId, pos: Vec2) =>
+  useGameStore.setState((st) => ({
+    creatures: { ...st.creatures, [id]: { ...st.creatures[id], pos, prev: pos } },
+  }));
+/** Face creature `id` from the tile below it. */
+const faceFromBelow = (id: CreatureId) => {
+  const p = at(id);
+  place({ x: p.x, y: p.y + 1 }, "up");
+};
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+  vi.useFakeTimers();
+  vi.setSystemTime(10_000);
+  useGameStore.setState({ ...initialGameState(), started: true });
+});
+
+describe("creature data", () => {
+  it("six original creatures with unique names", () => {
+    expect(CREATURES).toHaveLength(6);
+    expect(new Set(CREATURES.map((c) => c.name)).size).toBe(6);
+    expect(CREATURES.filter((c) => c.follows)).toHaveLength(3);
+  });
+
+  it("creature starts are walkable grass inside their zone in the meadow", () => {
+    for (const c of CREATURES) {
+      expect(isWalkable(c.at), c.id).toBe(true);
+      expect(inZone(c.at, c.zone), c.id).toBe(true);
+      expect("g.,".includes(tileAt(c.at)), c.id).toBe(true);
+      for (const p of [
+        { x: c.zone.x0, y: c.zone.y0 },
+        { x: c.zone.x1, y: c.zone.y1 },
+      ])
+        expect(areaAt(p), c.id).toBe("Wild Meadow");
+    }
+  });
+});
+
+describe("nextCreatureStep", () => {
+  const zone = { x0: 25, y0: 3, x1: 29, y1: 7 };
+  it("sometimes stays put", () => {
+    expect(nextCreatureStep({ x: 26, y: 4 }, zone, 0.1, () => false)).toBeNull();
+  });
+  it("never leaves its zone or walks into a blocked tile", () => {
+    for (let r = 0.35; r < 1; r += 0.01) {
+      const to = nextCreatureStep({ x: 25, y: 3 }, zone, r, (p) => p.x === 26);
+      if (to) {
+        expect(inZone(to, zone)).toBe(true);
+        expect(to.x).not.toBe(26);
+        expect(isWalkable(to)).toBe(true);
+      }
+    }
+  });
+  it("heads home when outside its zone", () => {
+    for (let r = 0.35; r < 1; r += 0.01) {
+      const to = nextCreatureStep({ x: 31, y: 5 }, zone, r, () => false);
+      if (to) expect(to.x).toBeLessThan(31);
+    }
+  });
+});
+
+describe("creatures in the store", () => {
+  it("creatures stay in their zone and never collide", () => {
+    place({ x: 32, y: 10 }, "down");
+    for (let i = 0; i < 400; i++)
+      for (const id of ids) {
+        s().creatureTick(id, (i * 7919 + id.length * 104729) % 1000 / 1000);
+        const p = at(id);
+        const c = CREATURES.find((c) => c.id === id)!;
+        expect(inZone(p, c.zone), id).toBe(true);
+        expect(isWalkable(p)).toBe(true);
+        expect(sameTile(p, s().pos)).toBe(false);
+        for (const n of NPCS) expect(sameTile(p, s().npcs[n.id].pos)).toBe(false);
+        for (const o of ids) if (o !== id) expect(sameTile(p, at(o)), `${id} ${o}`).toBe(false);
+      }
+  });
+
+  it("creatures are still while locked", () => {
+    const before = ids.map(at);
+    useGameStore.setState({ dialogue: ["hi"] });
+    for (let i = 0; i < 50; i++) for (const id of ids) s().creatureTick(id, 0.9);
+    expect(ids.map(at)).toEqual(before);
+    useGameStore.setState({ dialogue: [], modal: "about" });
+    for (let i = 0; i < 50; i++) for (const id of ids) s().creatureTick(id, 0.9);
+    expect(ids.map(at)).toEqual(before);
+  });
+
+  it("the player can't walk into a creature", () => {
+    faceFromBelow("mossmop");
+    const pos = s().pos;
+    s().tryMove("up");
+    expect(s().pos).toEqual(pos);
+  });
+
+  it("talking makes it hop and chirp", () => {
+    const chirp = vi.spyOn(soundEngine, "playChirp").mockImplementation(() => {});
+    faceFromBelow("thistlehog");
+    const hop = s().creatures.thistlehog.hop;
+    s().interact();
+    expect(chirp).toHaveBeenCalledOnce();
+    expect(s().creatures.thistlehog.hop).toBe(hop + 1);
+    expect(s().creatures.thistlehog.facing).toBe("down");
+    expect(s().speaker).toBe("Thistlehog");
+    expect(s().dialogue.length).toBeGreaterThan(0);
+  });
+
+  it("followers trail one tile behind", () => {
+    const follower = CREATURES.find((c) => c.follows)!.id;
+    put(follower, { x: 33, y: 14 });
+    place({ x: 33, y: 15 }, "up");
+    s().interact();
+    s().close();
+    vi.advanceTimersByTime(500);
+    walk("down"); // turn
+    walk("down");
+    expect(s().pos).toEqual({ x: 33, y: 16 });
+    expect(at(follower)).toEqual({ x: 33, y: 15 });
+    walk("down");
+    expect(at(follower)).toEqual({ x: 33, y: 16 });
+  });
+
+  it("following ends after its steps, and on fast travel or entering a building", () => {
+    const follower = CREATURES.find((c) => c.follows)!.id;
+    put(follower, { x: 33, y: 14 });
+    place({ x: 33, y: 15 }, "up");
+    s().interact();
+    s().close();
+    vi.advanceTimersByTime(500);
+    walk("down");
+    for (let i = 0; i < 12; i++) walk("down");
+    const stop = at(follower);
+    walk("down");
+    walk("down");
+    expect(at(follower)).toEqual(stop);
+    expect(s().creatures[follower].follow).toBe(0);
+
+    put(follower, { x: 33, y: 14 });
+    place({ x: 33, y: 15 }, "up");
+    s().interact();
+    s().close();
+    s().teleport("about");
+    expect(s().creatures[follower].follow).toBe(0);
+  });
+
+  it("followers never leave the meadow", () => {
+    const follower = CREATURES.find((c) => c.follows)!.id;
+    put(follower, { x: 25, y: 11 });
+    place({ x: 24, y: 11 }, "right");
+    s().interact();
+    s().close();
+    vi.advanceTimersByTime(500);
+    walk("left");
+    walk("left");
+    walk("left");
+    expect(areaAt(at(follower))).toBe("Wild Meadow");
+  });
+});

@@ -251,6 +251,17 @@ export class SoundEngine {
     this.tone("square", noteFreq("B5"), t + 0.08, 0.16, 0.045);
   }
 
+  /** A creature's chirp: two quick rising sine notes around `pitch` Hz. */
+  playChirp(pitch: number) {
+    const ctx = this.ready();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const a = this.tone("sine", pitch, t, 0.07, 0.06);
+    a.frequency.exponentialRampToValueAtTime(pitch * 1.25, t + 0.07);
+    const b = this.tone("sine", pitch * 1.2, t + 0.09, 0.1, 0.05);
+    b.frequency.exponentialRampToValueAtTime(pitch * 1.6, t + 0.19);
+  }
+
   /** Short UI click: HUD buttons and closing a window. */
   playMenuSelect() {
     const ctx = this.ready();

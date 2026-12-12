@@ -307,13 +307,12 @@ const TRIGGER = new Set(["D", "M"]);
 
 /** 0 = walkable, 1 = solid, 2 = trigger (doors and mats). Townspeople walk, so the store checks
  * where they are now; they are not in this table. */
-export const COLLISION: readonly (readonly number[])[] = TILE_ROWS.map(
-  (row, y) =>
-    [...row].map((c, x) => {
-      if (SOLID.has(c)) return 1;
-      if (TRIGGER.has(c)) return 2;
-      return 0;
-    }),
+export const COLLISION: readonly (readonly number[])[] = TILE_ROWS.map((row) =>
+  [...row].map((c) => {
+    if (SOLID.has(c)) return 1;
+    if (TRIGGER.has(c)) return 2;
+    return 0;
+  }),
 );
 
 /** Doors are triggers you face, not tiles you walk onto; mats are triggers you step on. */

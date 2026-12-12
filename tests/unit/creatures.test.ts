@@ -42,14 +42,15 @@ beforeEach(() => {
 });
 
 describe("creature data", () => {
-  it("six original creatures with unique names", () => {
-    expect(CREATURES).toHaveLength(6);
-    expect(new Set(CREATURES.map((c) => c.name)).size).toBe(6);
+  it("six original meadow creatures and three cave creatures, all with unique names", () => {
+    expect(CREATURES.filter((c) => c.place === "town")).toHaveLength(6);
+    expect(CREATURES.filter((c) => c.place === "cave")).toHaveLength(3);
+    expect(new Set(CREATURES.map((c) => c.name)).size).toBe(9);
     expect(CREATURES.filter((c) => c.follows)).toHaveLength(3);
   });
 
   it("creature starts are walkable grass inside their zone in the meadow", () => {
-    for (const c of CREATURES) {
+    for (const c of CREATURES.filter((c) => c.place === "town")) {
       expect(isWalkable(c.at), c.id).toBe(true);
       expect(inZone(c.at, c.zone), c.id).toBe(true);
       expect("g.,".includes(tileAt(c.at)), c.id).toBe(true);

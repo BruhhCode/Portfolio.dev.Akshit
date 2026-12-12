@@ -13,13 +13,14 @@ import {
   type NpcId,
   type Section,
 } from "@/data/worldData";
-import { ahead, sameTile, type Dir, type Vec2 } from "@/utils/grid";
+import { ahead, DIRS, sameTile, type Dir, type Vec2 } from "@/utils/grid";
 import { nextNpcStep } from "@/utils/npcRoute";
 import { nextCreatureStep, roamable } from "@/utils/creatureMove";
 import {
   CREATURES,
   CREATURE_STEP_MS,
   FOLLOW_STEPS,
+  PARTNERS,
   type CreatureId,
 } from "@/data/creatures";
 import {
@@ -33,6 +34,10 @@ import {
 } from "@/data/interiors";
 import { CAVE_FINALE, CAVE_SPAWN, CRYSTALS, type CrystalId } from "@/data/cave";
 import type { Detail } from "@/data/details";
+
+/** The Professor's last line while you have no partner yet. */
+const PARTNER_OFFER =
+  "One more thing: the friendly meadow creatures love company. Would you like one to walk with you?";
 
 /** Presses within this window after closing a dialogue are ignored, so one key press can't close and reopen. */
 const REOPEN_GUARD_MS = 150;
@@ -58,8 +63,8 @@ export type GameState = {
   dialogue: readonly string[];
   dialogueIndex: number;
   speaker: string | null;
-  /** Section to open once the current dialogue ends. */
-  pendingModal: Section | null;
+  /** Window to open once the current dialogue ends. */
+  pendingModal: Section | "partner" | null;
   modal: ModalId;
   /** Bumps whenever a section opens from the world, to play the screen wipe. */
   wipe: number;
@@ -83,6 +88,23 @@ export type GameState = {
   crystals: Record<CrystalId, number>;
   /** The visitor asked for less motion: creatures stay put and don't follow. */
   reducedMotion: boolean;
+  /** Creatures you have said hello to, in the order you met them: the field journal. */
+  met: CreatureId[];
+  /** The last new journal entry; `n` bumps each time so the notice shows again. */
+  newEntry: { id: CreatureId; n: number } | null;
+  /** The creature that walks with you everywhere, once the Professor has offered one. */
+  partner: CreatureId | null;
+  /** Where your partner is in the current place. */
+  buddy: BuddyState;
+};
+
+export type BuddyState = {
+  pos: Vec2;
+  prev: Vec2;
+  stepId: number;
+  facing: Dir;
+  /** Bumps each time you say hello, so the scene plays a hop. */
+  hop: number;
 };
 
 export type CreatureState = {
@@ -113,7 +135,7 @@ export type GameActions = {
   interact: () => void;
   advance: () => void;
   /** `via` picks the sound: a door chime from the world, or the menu chime from the HUD. */
-  openModal: (m: Section | "map", via?: "door" | "menu") => void;
+  openModal: (m: Exclude<ModalId, null>, via?: "door" | "menu") => void;
   close: () => void;
   /** Jump to a section's spot in town; `open` (default) also opens its window. */
   teleport: (m: Section, open?: boolean) => void;
@@ -134,6 +156,12 @@ export type GameActions = {
   /** Let a wandering creature take a step (or rest); `roll` in [0, 1) picks which. */
   creatureTick: (id: CreatureId, roll?: number) => void;
   setReducedMotion: (on: boolean) => void;
+  /** Take one of the friendly creatures as your partner (from the Professor's offer). */
+  choosePartner: (id: CreatureId) => void;
+  /** Restore the journal and partner from a saved string; anything unexpected is ignored. */
+  loadSaved: (raw: string | null) => void;
+  /** Open the field journal, unless something else is on screen. */
+  openJournal: () => void;
 };
 
 /** The townsperson standing on (or walking onto) `p`, if any. */
@@ -144,15 +172,79 @@ export function npcAt(s: GameState, p: Vec2): NpcId | undefined {
   );
 }
 
-/** The creature standing on `p`, if any. */
+/** Every cave crystal has rung at least once. */
+export function allRung(r: Record<CrystalId, number>): boolean {
+  return CRYSTALS.every((x) => r[x.id] > 0);
+}
+
+/** The wild creatures you can see where you are: not your partner, and not one still hiding. */
+export function wildHere(s: GameState): CreatureId[] {
+  return CREATURES.filter(
+    (c) =>
+      c.place === s.place &&
+      c.id !== s.partner &&
+      !(c.hiddenUntilFinale && !allRung(s.crystals)),
+  ).map((c) => c.id);
+}
+
+/** The wild creature standing on `p`, if any. */
 export function creatureAt(s: GameState, p: Vec2): CreatureId | undefined {
-  if (s.place !== "town") return undefined;
-  return (Object.keys(s.creatures) as CreatureId[]).find((id) =>
-    sameTile(s.creatures[id].pos, p),
-  );
+  return wildHere(s).find((id) => sameTile(s.creatures[id].pos, p));
+}
+
+/** True when your partner stands on `p`. */
+export function buddyAt(s: GameState, p: Vec2): boolean {
+  return s.partner !== null && sameTile(s.buddy.pos, p);
+}
+
+/** The nearest free tile to `at` in the current place, for your partner to stand on. */
+function buddySpot(s: GameState, at: Vec2): Vec2 {
+  const free = (p: Vec2) =>
+    !sameTile(p, at) &&
+    (s.place === "town" ? roamable(p) : !sameTile(p, exitOf(s.place))) &&
+    npcAt(s, p) === undefined &&
+    creatureAt(s, p) === undefined;
+  const seen = new Set([`${at.x},${at.y}`]);
+  const queue = [at];
+  for (let i = 0; i < queue.length; i++) {
+    for (const d of ["down", "left", "right", "up"] as Dir[]) {
+      const n = { x: queue[i].x + DIRS[d].x, y: queue[i].y + DIRS[d].y };
+      const key = `${n.x},${n.y}`;
+      if (seen.has(key) || !walkableIn(s.place, n)) continue;
+      if (free(n)) return n;
+      seen.add(key);
+      queue.push(n);
+    }
+  }
+  return at;
+}
+
+/** Your partner, placed beside you in the current place. */
+function placeBuddy(s: GameState): Partial<GameState> {
+  if (!s.partner) return {};
+  const at = buddySpot(s, s.pos);
+  return {
+    buddy: {
+      ...s.buddy,
+      pos: at,
+      prev: at,
+      stepId: s.buddy.stepId + 1,
+      facing: s.facing,
+    },
+  };
+}
+
+/** The journal after meeting `id`: unchanged if you have met it before. */
+function meet(s: GameState, id: CreatureId): Partial<GameState> {
+  if (s.met.includes(id)) return {};
+  return {
+    met: [...s.met, id],
+    newEntry: { id, n: (s.newEntry?.n ?? 0) + 1 },
+  };
 }
 
 export type Thing =
+  | { kind: "buddy" }
   | { kind: "npc"; id: NpcId }
   | { kind: "creature"; id: CreatureId }
   | { kind: "thing"; thing: Interactable }
@@ -161,9 +253,12 @@ export type Thing =
 
 /** What is on tile `p` in the current place: a townsperson, a sign or door, or room furniture. */
 export function thingAt(s: GameState, p: Vec2): Thing | undefined {
+  if (buddyAt(s, p)) return { kind: "buddy" };
   if (s.place === "cave") {
     const c = CRYSTALS.find((c) => sameTile(c.at, p));
-    return c && { kind: "crystal", id: c.id };
+    if (c) return { kind: "crystal", id: c.id };
+    const critter = creatureAt(s, p);
+    return critter && { kind: "creature", id: critter };
   }
   if (s.place !== "town")
     return ((o) => (o ? { kind: "object", object: o } : undefined))(
@@ -232,13 +327,16 @@ export function initialGameState(): GameState {
       number
     >,
     reducedMotion: false,
+    met: [],
+    newEntry: null,
+    partner: null,
+    buddy: { pos: SPAWN, prev: SPAWN, stepId: 0, facing: SPAWN_FACING, hop: 0 },
   };
 }
 
 /** True while a wandering creature is still walking off tile `p`: you wait for it to clear. */
 function leaving(s: GameState, p: Vec2): boolean {
-  if (s.place !== "town") return false;
-  return (Object.keys(s.creatures) as CreatureId[]).some((id) => {
+  return wildHere(s).some((id) => {
     const c = s.creatures[id];
     return (
       sameTile(c.prev, p) &&
@@ -268,7 +366,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
   const openDialogue = (
     lines: readonly string[],
     speaker: string | null,
-    then: Section | null,
+    then: Section | "partner" | null,
   ) => {
     set({ dialogue: lines, dialogueIndex: 0, speaker, pendingModal: then });
     soundEngine.playDialogueBlip();
@@ -293,6 +391,24 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         return;
       }
       const target = ahead(s.pos, d);
+      // Your partner trades places with you, the same way.
+      if (buddyAt(s, target)) {
+        set({
+          prev: s.pos,
+          pos: target,
+          moving: true,
+          stepId: s.stepId + 1,
+          buddy: {
+            ...s.buddy,
+            pos: s.pos,
+            prev: target,
+            stepId: s.buddy.stepId + 1,
+            facing: dirBetween(target, s.pos),
+          },
+        });
+        soundEngine.playStep();
+        return;
+      }
       // Walking back into the creature that follows you swaps places, so it can never box you in.
       const blocker = creatureAt(s, target);
       if (blocker && s.creatures[blocker].follow > 0) {
@@ -328,6 +444,17 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       }
       set({ prev: s.pos, pos: target, moving: true, stepId: s.stepId + 1 });
       soundEngine.playStep();
+      // Your partner steps into the tile you just left, wherever you are.
+      if (s.partner)
+        set({
+          buddy: {
+            ...s.buddy,
+            pos: s.pos,
+            prev: s.buddy.pos,
+            stepId: s.buddy.stepId + 1,
+            facing: dirBetween(s.buddy.pos, s.pos),
+          },
+        });
       // A friendly creature steps into the tile you just left, as long as it stays in the meadow.
       const fid = (Object.keys(s.creatures) as CreatureId[]).find(
         (id) => s.creatures[id].follow > 0,
@@ -396,10 +523,21 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         get().openDetail(hit.object.detail);
         return;
       }
+      if (hit.kind === "buddy") {
+        const c = CREATURES.find((c) => c.id === s.partner)!;
+        set({
+          buddy: {
+            ...s.buddy,
+            facing: OPPOSITE[s.facing],
+            hop: s.buddy.hop + 1,
+          },
+        });
+        soundEngine.playChirp(c.pitch);
+        openDialogue([c.partnerLine ?? c.lines[0]], c.name, null);
+        return;
+      }
       if (hit.kind === "crystal") {
         const c = CRYSTALS.find((c) => c.id === hit.id)!;
-        const allRung = (r: Record<CrystalId, number>) =>
-          CRYSTALS.every((x) => r[x.id] > 0);
         const crystals = { ...s.crystals, [c.id]: s.crystals[c.id] + 1 };
         set({ crystals });
         soundEngine.playChime(c.pitch);
@@ -412,14 +550,17 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         // Only one friend follows at a time.
         const all = stopFollowing(s.creatures);
         const me = all[c.id];
+        // With a partner at your side, wild creatures stay in the meadow.
+        const follows = c.follows && !s.reducedMotion && !s.partner;
         set({
+          ...meet(s, c.id),
           creatures: {
             ...all,
             [c.id]: {
               ...me,
               facing: OPPOSITE[s.facing],
               hop: me.hop + 1,
-              follow: c.follows && !s.reducedMotion ? FOLLOW_STEPS : 0,
+              follow: follows ? FOLLOW_STEPS : 0,
             },
           },
         });
@@ -430,7 +571,13 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       if (hit.kind === "npc") {
         const npc = NPCS.find((n) => n.id === hit.id)!;
         set({ npcFacing: { ...s.npcFacing, [npc.id]: OPPOSITE[s.facing] } });
-        openDialogue(npc.lines, npc.name, null);
+        // Until you have a partner, the Professor offers you one.
+        const offer = npc.id === "professor" && !s.partner;
+        openDialogue(
+          offer ? [...npc.lines, PARTNER_OFFER] : npc.lines,
+          npc.name,
+          offer ? "partner" : null,
+        );
         return;
       }
       const { dialogue, modal, enter } = hit.thing.action;
@@ -510,6 +657,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         detail: null,
         creatures: stopFollowing(s.creatures),
       }));
+      set(placeBuddy(get()));
       if (open) get().openModal(m);
       else set({ modal: null, lastClosedAt: Date.now() });
     },
@@ -522,6 +670,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       const blocked = (p: Vec2) =>
         sameTile(p, s.pos) ||
         sameTile(p, s.prev) ||
+        buddyAt(s, p) ||
         (Object.keys(s.npcs) as NpcId[]).some(
           (o) => o !== id && sameTile(s.npcs[o].pos, p),
         );
@@ -546,20 +695,21 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
 
     creatureTick(id, roll = Math.random()) {
       const s = get();
-      if (isLocked(s) || s.place !== "town") return;
+      if (isLocked(s) || !wildHere(s).includes(id)) return;
       const me = s.creatures[id];
       if (me.follow > 0) return;
-      const zone = CREATURES.find((c) => c.id === id)!.zone;
+      const { zone, place } = CREATURES.find((c) => c.id === id)!;
       const blocked = (p: Vec2) =>
         sameTile(p, s.pos) ||
         sameTile(p, s.prev) ||
         npcAt(s, p) !== undefined ||
         // Never right beside you, so a creature can't wall you into a dead end.
         Math.abs(p.x - s.pos.x) + Math.abs(p.y - s.pos.y) === 1 ||
-        (Object.keys(s.creatures) as CreatureId[]).some(
-          (o) => o !== id && sameTile(s.creatures[o].pos, p),
-        );
-      const to = nextCreatureStep(me.pos, zone, roll, blocked);
+        // Nor on your partner, or the tile it is still walking off.
+        (s.partner !== null &&
+          (sameTile(p, s.buddy.pos) || sameTile(p, s.buddy.prev))) ||
+        wildHere(s).some((o) => o !== id && sameTile(s.creatures[o].pos, p));
+      const to = nextCreatureStep(me.pos, zone, roll, blocked, place);
       if (!to) return;
       set({
         creatures: {
@@ -603,17 +753,14 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       // stairs) steps aside first, so you never land on top of it.
       if (t.to === "town") {
         const s = get();
-        const id = (Object.keys(s.creatures) as CreatureId[]).find((c) =>
-          sameTile(s.creatures[c].pos, t.at),
-        );
+        const town = wildHere({ ...s, place: "town" });
+        const id = town.find((c) => sameTile(s.creatures[c].pos, t.at));
         if (id) {
           const me = s.creatures[id];
           const taken = (p: Vec2) =>
             sameTile(p, t.at) ||
             npcAt({ ...s, place: "town" }, p) !== undefined ||
-            (Object.keys(s.creatures) as CreatureId[]).some((o) =>
-              sameTile(s.creatures[o].pos, p),
-            );
+            town.some((o) => sameTile(s.creatures[o].pos, p));
           const spot = (["left", "right", "up", "down"] as Dir[])
             .map((d) => ahead(t.at, d))
             .find((p) => roamable(p) && !taken(p));
@@ -642,6 +789,47 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         stepId: s.stepId + 1,
         transit: null,
       }));
+      set(placeBuddy(get()));
+    },
+
+    choosePartner(id) {
+      const s = get();
+      if (!PARTNERS.includes(id)) return;
+      const c = CREATURES.find((c) => c.id === id)!;
+      set({
+        ...meet(s, id),
+        partner: id,
+        creatures: stopFollowing(s.creatures),
+        modal: null,
+        lastClosedAt: Date.now(),
+      });
+      set(placeBuddy(get()));
+      soundEngine.playChirp(c.pitch);
+    },
+
+    loadSaved(raw) {
+      if (raw === null) return;
+      let data: unknown;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        return;
+      }
+      if (typeof data !== "object" || data === null) return;
+      const { met, partner } = data as { met?: unknown; partner?: unknown };
+      const known = new Set<string>(CREATURES.map((c) => c.id));
+      const list = Array.isArray(met)
+        ? [...new Set(met.filter((m): m is CreatureId => known.has(m)))]
+        : [];
+      const mate = PARTNERS.find((p) => p === partner) ?? null;
+      if (mate && !list.includes(mate)) list.push(mate);
+      set({ met: list, partner: mate });
+      set(placeBuddy(get()));
+    },
+
+    openJournal() {
+      if (isLocked(get())) return;
+      get().openModal("journal");
     },
 
     openDetail(d) {

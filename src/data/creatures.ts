@@ -1,13 +1,16 @@
 import type { Vec2 } from "@/utils/grid";
 
-/** The small original creatures of the Wild Meadow. */
+/** The small original creatures of the Wild Meadow and the Crystal Cave. */
 export type CreatureId =
   | "mossmop"
   | "thistlehog"
   | "cogwhistle"
   | "kettlesnail"
   | "glimmoth"
-  | "dandefluff";
+  | "dandefluff"
+  | "glimcap"
+  | "shardpill"
+  | "tidelume";
 
 /** Tiles a creature wanders in, inclusive. */
 export type Zone = { x0: number; y0: number; x1: number; y1: number };
@@ -15,6 +18,16 @@ export type Zone = { x0: number; y0: number; x1: number; y1: number };
 export type Creature = {
   id: CreatureId;
   name: string;
+  /** Where it lives: the town (the meadow) or the cave. */
+  place: "town" | "cave";
+  /** Where to find it, as the field journal says. */
+  habitat: string;
+  /** The field journal's note on it. */
+  note: string;
+  /** Only shows up once every cave crystal has rung. */
+  hiddenUntilFinale?: boolean;
+  /** What it does when it is your partner and you say hello. Only friendly creatures have one. */
+  partnerLine?: string;
   /** Where it starts; inside `zone`. */
   at: Vec2;
   zone: Zone;
@@ -25,10 +38,10 @@ export type Creature = {
   lines: readonly string[];
 };
 
-/** How many of your steps a friendly creature follows for. */
 /** How long a wandering creature takes to cross one tile, in ms. */
 export const CREATURE_STEP_MS = 380;
 
+/** How many of your steps a friendly creature follows for. */
 export const FOLLOW_STEPS = 6;
 
 export function inZone(p: Vec2, z: Zone): boolean {
@@ -39,6 +52,10 @@ export const CREATURES: readonly Creature[] = [
   {
     id: "mossmop",
     name: "Mossmop",
+    place: "town",
+    habitat: "Wild Meadow, north",
+    note: "Grows a fresh sprout after a good nap in the sun.",
+    partnerLine: "Mossmop bounces at your feet. Its sprout wiggles hello.",
     at: { x: 26, y: 4 },
     zone: { x0: 24, y0: 2, x1: 30, y1: 8 },
     follows: true,
@@ -51,6 +68,10 @@ export const CREATURES: readonly Creature[] = [
   {
     id: "dandefluff",
     name: "Dandefluff",
+    place: "town",
+    habitat: "Wild Meadow, north-east",
+    note: "The seeds in its fleece can drift for miles on a breeze.",
+    partnerLine: "Dandefluff puffs up and sneezes a seed at you.",
     at: { x: 35, y: 6 },
     zone: { x0: 34, y0: 3, x1: 37, y1: 9 },
     follows: true,
@@ -63,6 +84,10 @@ export const CREATURES: readonly Creature[] = [
   {
     id: "cogwhistle",
     name: "Cogwhistle",
+    place: "town",
+    habitat: "Wild Meadow, east",
+    note: "Winds its own key. Nobody knows who wound it first.",
+    partnerLine: "Cogwhistle whistles a little tune. Tick, tick!",
     at: { x: 36, y: 14 },
     zone: { x0: 34, y0: 12, x1: 37, y1: 17 },
     follows: true,
@@ -75,6 +100,9 @@ export const CREATURES: readonly Creature[] = [
   {
     id: "thistlehog",
     name: "Thistlehog",
+    place: "town",
+    habitat: "Wild Meadow, south",
+    note: "Its spines go soft once it trusts you.",
     at: { x: 26, y: 16 },
     zone: { x0: 24, y0: 13, x1: 30, y1: 19 },
     follows: false,
@@ -86,6 +114,9 @@ export const CREATURES: readonly Creature[] = [
   {
     id: "kettlesnail",
     name: "Kettlesnail",
+    place: "town",
+    habitat: "Wild Meadow, south-east",
+    note: "Whistles when its shell gets warm.",
     at: { x: 35, y: 21 },
     zone: { x0: 34, y0: 18, x1: 37, y1: 25 },
     follows: false,
@@ -98,10 +129,65 @@ export const CREATURES: readonly Creature[] = [
   {
     id: "glimmoth",
     name: "Glimmoth",
+    place: "town",
+    habitat: "Wild Meadow, by the trees",
+    note: "Its wings glow brighter on cloudy nights.",
     at: { x: 26, y: 23 },
     zone: { x0: 24, y0: 20, x1: 30, y1: 28 },
     follows: false,
     pitch: 1180,
     lines: ["Glimmoth flutters close. Its wings glow like two tiny lanterns."],
   },
+  {
+    id: "glimcap",
+    name: "Glimcap",
+    place: "cave",
+    habitat: "Crystal Cave, west side",
+    note: "A walking mushroom. Its cap glows teal so it never gets lost.",
+    at: { x: 3, y: 6 },
+    zone: { x0: 1, y0: 3, x1: 4, y1: 9 },
+    follows: false,
+    pitch: 640,
+    lines: [
+      "Glimcap's cap pulses with soft teal light. It wobbles a little closer.",
+    ],
+  },
+  {
+    id: "shardpill",
+    name: "Shardpill",
+    place: "cave",
+    habitat: "Crystal Cave, east side",
+    note: "Rolls into a glittering ball when startled, then chimes as it uncurls.",
+    at: { x: 12, y: 9 },
+    zone: { x0: 10, y0: 6, x1: 14, y1: 10 },
+    follows: false,
+    pitch: 1320,
+    lines: [
+      "Shardpill rolls into a ball. Its crystal plates chime softly as it uncurls.",
+    ],
+  },
+  {
+    id: "tidelume",
+    name: "Tidelume",
+    place: "cave",
+    habitat: "Crystal Cave, by the pool",
+    note: "Only rises from the pool once every crystal has sung.",
+    hiddenUntilFinale: true,
+    at: { x: 7, y: 8 },
+    zone: { x0: 7, y0: 8, x1: 7, y1: 8 },
+    follows: false,
+    pitch: 440,
+    lines: [
+      "A shape of light rises from the pool: Tidelume!",
+      "It hums the crystals' tune back to you, then settles by the water.",
+    ],
+  },
 ];
+
+/** The field journal's order: the meadow six, then the cave three, rarest last. */
+export const JOURNAL_ORDER: readonly CreatureId[] = CREATURES.map((c) => c.id);
+
+/** The creatures the Professor offers as a partner. */
+export const PARTNERS: readonly CreatureId[] = CREATURES.filter(
+  (c) => c.follows,
+).map((c) => c.id);

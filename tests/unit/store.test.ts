@@ -95,7 +95,10 @@ describe("interaction", () => {
     const prof = NPCS.find((n) => n.id === "professor")!;
     place({ x: prof.at.x, y: prof.at.y - 1 }, "down");
     s().interact();
-    expect(s().dialogue).toEqual(prof.lines);
+    // Until you have a partner, the Professor adds an offer as the last line.
+    expect(s().dialogue.slice(0, prof.lines.length)).toEqual(prof.lines);
+    expect(s().dialogue).toHaveLength(prof.lines.length + 1);
+    expect(s().pendingModal).toBe("partner");
     expect(s().speaker).toBe("Professor");
     expect(s().npcFacing.professor).toBe("up");
   });

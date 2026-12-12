@@ -13,14 +13,14 @@ import { OUTLINE, faceted, toon } from "./materials";
 import { swayMatrix, swayTilt } from "./sway";
 
 /** One copy: where it goes, its colour, and for tree crowns the trunk foot it leans about. */
-type Part = {
+export type Part = {
   matrix: THREE.Matrix4;
   color?: string;
   pivot?: { x: number; z: number; phase: number };
 };
 
 const tmp = new THREE.Object3D();
-function place(
+export function place(
   x: number,
   y: number,
   z: number,
@@ -40,7 +40,7 @@ const TILT = { x: 0, z: 0 };
 const SWAYED = new THREE.Matrix4();
 
 /** Many copies of one shape in one draw call, optionally coloured per copy and outlined. */
-function Instanced({
+export function Instanced({
   geometry,
   color = "#ffffff",
   parts,
@@ -99,7 +99,7 @@ function Instanced({
 }
 
 // Shared shapes, unit-sized and scaled per copy.
-const GEO = {
+export const GEO = {
   blob: faceted(new THREE.IcosahedronGeometry(1, 1)),
   cone: faceted(new THREE.ConeGeometry(1, 1, 7)),
   trunk: new THREE.CylinderGeometry(0.1, 0.14, 1, 7),

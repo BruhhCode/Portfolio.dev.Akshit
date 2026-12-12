@@ -12,6 +12,7 @@ import {
 } from "@/utils/pixelArtGenerator";
 import { ROOFS } from "@/utils/palette";
 import { facade } from "./buildingLayout";
+import { glowMaterial } from "./glow";
 import { OUTLINE, toon } from "./materials";
 
 const OVERHANG = 0.22;
@@ -185,6 +186,13 @@ function House({ b }: { b: Building }) {
           </mesh>
           <mesh material={toon("#fbfbf4")} position={[0, 0, 0.035]}>
             <boxGeometry args={[w.w, 0.04, 0.02]} />
+          </mesh>
+          {/* Soft light spilling from the window. */}
+          <mesh
+            material={glowMaterial("#ffcf70", 0.35)}
+            position={[0, 0, 0.07]}
+          >
+            <planeGeometry args={[w.w * 2.2, w.h * 2.2]} />
           </mesh>
         </group>
       ))}

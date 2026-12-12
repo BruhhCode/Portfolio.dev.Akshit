@@ -26,6 +26,9 @@ export type Creature = {
 };
 
 /** How many of your steps a friendly creature follows for. */
+/** How long a wandering creature takes to cross one tile, in ms. */
+export const CREATURE_STEP_MS = 380;
+
 export const FOLLOW_STEPS = 6;
 
 export function inZone(p: Vec2, z: Zone): boolean {
@@ -99,8 +102,6 @@ export const CREATURES: readonly Creature[] = [
     zone: { x0: 24, y0: 20, x1: 30, y1: 28 },
     follows: false,
     pitch: 1180,
-    lines: [
-      "Glimmoth flutters close. Its wings glow like two tiny lanterns.",
-    ],
+    lines: ["Glimmoth flutters close. Its wings glow like two tiny lanterns."],
   },
 ];

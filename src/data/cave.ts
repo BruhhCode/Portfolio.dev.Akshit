@@ -8,8 +8,8 @@ import type { Vec2 } from "@/utils/grid";
  */
 export const CAVE_ROWS: readonly string[] = [
   "################",
-  "###c....##..c###",
-  "##......##.....#",
+  "####....##..####",
+  "##.c....##..c..#",
   "#..............#",
   "#c....www......#",
   "#....wwwww....c#",
@@ -42,14 +42,14 @@ export type Crystal = {
 export const CRYSTALS: readonly Crystal[] = [
   {
     id: "rose",
-    at: { x: 3, y: 1 },
+    at: { x: 3, y: 2 },
     color: "#ff7eb6",
     pitch: 523.25,
     line: "The rose crystal rings softly. The note hangs in the air for a while.",
   },
   {
     id: "sky",
-    at: { x: 12, y: 1 },
+    at: { x: 12, y: 2 },
     color: "#6ec8ff",
     pitch: 587.33,
     line: "The blue crystal hums back, a little higher.",

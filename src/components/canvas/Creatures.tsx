@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
-import { CREATURES, type Creature, type CreatureId } from "@/data/creatures";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import {
+  CREATURES,
+  CREATURE_STEP_MS,
+  type Creature,
+  type CreatureId,
+} from "@/data/creatures";
 import { useGameStore } from "@/store/useGameStore";
 import { glowMaterial, haloTexture } from "./glow";
 import { FACING_YAW, turnToward } from "./limbs";
@@ -12,7 +18,6 @@ import { OUTLINE, toon } from "./materials";
 import { STEP_MS } from "./shared";
 
 /** A wandering step is a slow amble; a follower keeps pace with you. */
-const WANDER_MS = 380;
 const HOP_MS = 460;
 const HOP_H = 0.32;
 /** Creatures are modelled small; this sets their size next to people and the tall grass. */
@@ -255,28 +260,34 @@ function Cogwhistle({
   );
 }
 
-/** A round hedgehog with soft purple thistle spines. */
-function Thistlehog() {
-  const spines: ReactNode[] = [];
-  for (let row = 0; row < 3; row++)
+/** Thistlehog's spines, rows merged into one shape per colour so they draw in two calls. */
+function spineGeometry(rows: readonly number[]): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  for (const row of rows)
     for (let k = 0; k < 5; k++) {
       const a = -0.9 + k * 0.45;
       const tilt = 0.5 + row * 0.45;
-      spines.push(
-        <mesh
-          key={`${row}-${k}`}
-          geometry={G.cone}
-          material={toon(row === 1 ? "#9a5ab8" : "#7a4498")}
-          position={[
-            Math.sin(a) * 0.16,
-            0.22 + Math.cos(tilt) * 0.12,
-            -0.04 - Math.sin(tilt) * 0.12,
-          ]}
-          rotation={[-tilt, 0, -a * 0.8]}
-          scale={[0.045, 0.14, 0.045]}
-        />,
+      q.setFromEuler(new THREE.Euler(-tilt, 0, -a * 0.8));
+      m.compose(
+        new THREE.Vector3(
+          Math.sin(a) * 0.16,
+          0.22 + Math.cos(tilt) * 0.12,
+          -0.04 - Math.sin(tilt) * 0.12,
+        ),
+        q,
+        new THREE.Vector3(0.045, 0.14, 0.045),
       );
+      parts.push(G.cone.clone().applyMatrix4(m));
     }
+  return mergeGeometries(parts)!;
+}
+const SPINES_DARK = spineGeometry([0, 2]);
+const SPINES_LIGHT = spineGeometry([1]);
+
+/** A round hedgehog with soft purple thistle spines. */
+function Thistlehog() {
   return (
     <>
       <mesh
@@ -288,7 +299,8 @@ function Thistlehog() {
       >
         <Line />
       </mesh>
-      {spines}
+      <mesh geometry={SPINES_DARK} material={toon("#7a4498")} />
+      <mesh geometry={SPINES_LIGHT} material={toon("#9a5ab8")} />
       <mesh
         geometry={G.ball}
         material={toon("#e8c49a")}
@@ -491,7 +503,13 @@ function Critter({
   const body = useRef<THREE.Group>(null);
   const extra = useRef<THREE.Group | null>(null);
   const steam = useRef<THREE.Mesh | null>(null);
-  const seen = useRef({ step: 0, stepAt: 0, hop: 0, hopAt: -Infinity });
+  const seen = useRef({
+    step: 0,
+    stepAt: 0,
+    dur: CREATURE_STEP_MS,
+    hop: 0,
+    hopAt: -Infinity,
+  });
 
   useFrame(({ clock }, dt) => {
     const s = useGameStore.getState();
@@ -501,13 +519,14 @@ function Critter({
     if (me.stepId !== v.step) {
       v.step = me.stepId;
       v.stepAt = now;
+      // Fix the step's length when it starts, so following stopping mid-step can't jerk it back.
+      v.dur = reducedMotion ? 70 : me.follow > 0 ? STEP_MS : CREATURE_STEP_MS;
     }
     if (me.hop !== v.hop) {
       v.hop = me.hop;
       v.hopAt = now;
     }
-    const dur = reducedMotion ? 70 : me.follow > 0 ? STEP_MS : WANDER_MS;
-    const t = Math.min(1, (now - v.stepAt) / dur);
+    const t = Math.min(1, (now - v.stepAt) / v.dur);
     const r = root.current;
     const b = body.current;
     if (!r || !b) return;
@@ -534,9 +553,9 @@ function Critter({
       extra.current.rotation.z = time * 2.5;
     if (c.id === "glimmoth" && extra.current) {
       const flap = Math.sin(time * 14) * 0.5;
-      extra.current.children.forEach(
-        (w, i) => (w.rotation.z = (i ? -1 : 1) * flap),
-      );
+      const wings = extra.current.children;
+      for (let i = 0; i < wings.length; i++)
+        wings[i].rotation.z = (i ? -1 : 1) * flap;
       b.position.y += Math.sin(time * 2.4) * 0.06;
     }
     if (c.id === "kettlesnail" && steam.current) {

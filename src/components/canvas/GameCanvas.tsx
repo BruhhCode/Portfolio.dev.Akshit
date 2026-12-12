@@ -20,7 +20,7 @@ import { Decor } from "./Decor";
 import { DoorArrows } from "./DoorArrows";
 import { Props } from "./Props";
 import { Terrain } from "./Terrain";
-import { Cave, CaveSteps } from "./Cave";
+import { Cave, CavePreload, CaveSteps } from "./Cave";
 import { MATS } from "@/data/worldData";
 
 const STAIRS = MATS.find((m) => m.enter === "cave")!.at;
@@ -30,6 +30,10 @@ export default function GameCanvas() {
   const reducedMotion = useReducedMotion() ?? false;
   const tier = useMemo(() => detectTier(reducedMotion), [reducedMotion]);
   const place = useGameStore((s) => s.place);
+  const goingDown = useGameStore(
+    (s) => s.transit?.to === "cave" && s.place !== "cave",
+  );
+  const caveLights = tier.level === "high";
 
   return (
     <Canvas
@@ -62,9 +66,10 @@ export default function GameCanvas() {
           <NPCs reducedMotion={reducedMotion} />
           <Creatures reducedMotion={reducedMotion} />
           <CaveSteps at={STAIRS} />
+          {goingDown && <CavePreload lights={caveLights} />}
         </>
       ) : place === "cave" ? (
-        <Cave reducedMotion={reducedMotion} />
+        <Cave reducedMotion={reducedMotion} lights={caveLights} />
       ) : (
         <Room id={place} />
       )}

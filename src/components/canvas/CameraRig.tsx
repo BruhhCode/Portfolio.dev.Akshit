@@ -60,7 +60,7 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
       // is bigger, so it sits between a room and the town.
       v.distance = cameraDistance(
         aspect,
-        place === "cave" ? 11 : inside ? 9 : undefined,
+        place === "cave" ? 13.5 : inside ? 9 : undefined,
       );
       groundFootprint(v.distance, aspect, FP);
     }

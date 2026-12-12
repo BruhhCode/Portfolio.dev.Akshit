@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
 import {
@@ -25,8 +25,12 @@ const FLASH_MS = 1400;
 const CRYSTAL_SIZE = 1.6;
 
 /** True once every crystal has rung at least once. */
-const allRung = (r: Record<string, number>) =>
-  CRYSTALS.every((c) => r[c.id] > 0);
+function allRung(r: Record<string, number>): boolean {
+  // A plain loop: this runs every frame for every crystal.
+  for (let i = 0; i < CRYSTALS.length; i++)
+    if (!(r[CRYSTALS[i].id] > 0)) return false;
+  return true;
+}
 
 /** Stone floor with darker cracks and a deep-blue pool, 16 px per tile. */
 function makeFloorTexture(): THREE.CanvasTexture {
@@ -126,9 +130,12 @@ function rockParts(): { rocks: Part[]; shards: Part[] } {
 function CrystalCluster({
   c,
   reducedMotion,
+  lights,
 }: {
   c: Crystal;
   reducedMotion: boolean;
+  /** False on the light tier: no point light, the crystal glows on its own instead. */
+  lights: boolean;
 }) {
   const mat = useMemo(
     () =>
@@ -158,12 +165,14 @@ function CrystalCluster({
       v.at = now;
     }
     const f = Math.max(0, 1 - (now - v.at) / FLASH_MS);
-    const base = allRung(s.crystals) ? 0.7 : 0.35;
+    const base = (allRung(s.crystals) ? 0.7 : 0.35) + (lights ? 0 : 0.3);
     // Every shard shares one material; reach it through a mesh so the render stays pure.
     const m = main.current?.material as THREE.MeshToonMaterial | undefined;
     if (m) m.emissiveIntensity = base + f * 1.1;
     if (light.current) light.current.intensity = 2.2 + base * 2 + f * 6;
-    if (halo.current) halo.current.scale.setScalar(1.5 + f * 0.9);
+    // Under reduced motion the glow only brightens; it doesn't grow.
+    if (halo.current)
+      halo.current.scale.setScalar(1.5 + (reducedMotion ? 0 : f * 0.9));
     if (group.current) {
       const wobble = reducedMotion ? 0 : f * 0.12 * Math.sin((now - v.at) / 45);
       group.current.scale.setScalar(CRYSTAL_SIZE * (1 + wobble));
@@ -204,20 +213,22 @@ function CrystalCluster({
       >
         <planeGeometry args={[1, 1]} />
       </mesh>
-      <pointLight
-        ref={light}
-        color={c.color}
-        intensity={3}
-        distance={4.5}
-        decay={1.6}
-        position={[0, 0.9, 0.35]}
-      />
+      {lights && (
+        <pointLight
+          ref={light}
+          color={c.color}
+          intensity={3}
+          distance={4.5}
+          decay={1.6}
+          position={[0, 0.9, 0.35]}
+        />
+      )}
     </group>
   );
 }
 
 /** The pool in the middle of the cave: dark until every crystal has rung, then it glows. */
-function PoolGlow() {
+function PoolGlow({ lights }: { lights: boolean }) {
   const cells = useMemo(() => {
     const out: { x: number; y: number }[] = [];
     CAVE_ROWS.forEach((row, y) =>
@@ -254,14 +265,16 @@ function PoolGlow() {
       >
         <planeGeometry args={[5.5, 4.5]} />
       </mesh>
-      <pointLight
-        ref={light}
-        color="#8feaff"
-        intensity={0}
-        distance={7}
-        decay={1.4}
-        position={[0, 0.6, 0]}
-      />
+      {lights && (
+        <pointLight
+          ref={light}
+          color="#8feaff"
+          intensity={0}
+          distance={7}
+          decay={1.4}
+          position={[0, 0.6, 0]}
+        />
+      )}
     </group>
   );
 }
@@ -292,8 +305,17 @@ function StairsUp() {
   );
 }
 
-/** The crystal cave under the Wild Meadow: rock walls, a stone floor, five singing crystals. */
-export function Cave({ reducedMotion }: { reducedMotion: boolean }) {
+/**
+ * The crystal cave under the Wild Meadow: rock walls, a stone floor, five singing crystals.
+ * `lights` adds a point light per crystal and one in the pool; the light tier leaves them out.
+ */
+export function Cave({
+  reducedMotion,
+  lights,
+}: {
+  reducedMotion: boolean;
+  lights: boolean;
+}) {
   const floor = useMemo(() => makeFloorTexture(), []);
   useEffect(() => () => floor.dispose(), [floor]);
   const { rocks, shards } = useMemo(() => rockParts(), []);
@@ -307,7 +329,7 @@ export function Cave({ reducedMotion }: { reducedMotion: boolean }) {
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[cx, 0, cz]} receiveShadow>
         <planeGeometry args={[CAVE_W, CAVE_H]} />
-        <meshToonMaterial map={floor} />
+        <meshToonMaterial map={floor} gradientMap={toonGradient()} />
       </mesh>
       <Instanced geometry={GEO.blob} parts={rocks} />
       <Instanced
@@ -317,10 +339,32 @@ export function Cave({ reducedMotion }: { reducedMotion: boolean }) {
         castShadow={false}
       />
       {CRYSTALS.map((c) => (
-        <CrystalCluster key={c.id} c={c} reducedMotion={reducedMotion} />
+        <CrystalCluster
+          key={c.id}
+          c={c}
+          reducedMotion={reducedMotion}
+          lights={lights}
+        />
       ))}
-      <PoolGlow />
+      <PoolGlow lights={lights} />
       <StairsUp />
+    </group>
+  );
+}
+
+/**
+ * Builds the cave's shaders while the loading card covers the screen, so the first trip down
+ * doesn't stall on arrival. The copy sits far off-screen and goes away once you arrive.
+ */
+export function CavePreload({ lights }: { lights: boolean }) {
+  const ref = useRef<THREE.Group>(null);
+  const { gl, camera, scene } = useThree();
+  useEffect(() => {
+    if (ref.current) gl.compile(ref.current, camera, scene);
+  }, [gl, camera, scene]);
+  return (
+    <group ref={ref} position={[1000, 0, 1000]}>
+      <Cave reducedMotion lights={lights} />
     </group>
   );
 }

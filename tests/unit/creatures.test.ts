@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CREATURES, inZone, type CreatureId } from "@/data/creatures";
+import {
+  CREATURES,
+  CREATURE_STEP_MS,
+  inZone,
+  type CreatureId,
+} from "@/data/creatures";
 import { NPCS, areaAt, isWalkable, tileAt } from "@/data/worldData";
 import { initialGameState, useGameStore } from "@/store/useGameStore";
 import { nextCreatureStep } from "@/utils/creatureMove";
@@ -7,7 +12,8 @@ import { sameTile, type Dir, type Vec2 } from "@/utils/grid";
 import { soundEngine } from "@/utils/soundEngine";
 
 const s = () => useGameStore.getState();
-const place = (pos: Vec2, facing: Dir) => useGameStore.setState({ pos, prev: pos, facing });
+const place = (pos: Vec2, facing: Dir) =>
+  useGameStore.setState({ pos, prev: pos, facing });
 const walk = (d: Dir) => {
   s().tryMove(d);
   s().finishStep();
@@ -17,7 +23,10 @@ const at = (id: CreatureId) => s().creatures[id].pos;
 /** Put a creature somewhere, standing still. */
 const put = (id: CreatureId, pos: Vec2) =>
   useGameStore.setState((st) => ({
-    creatures: { ...st.creatures, [id]: { ...st.creatures[id], pos, prev: pos } },
+    creatures: {
+      ...st.creatures,
+      [id]: { ...st.creatures[id], pos, prev: pos },
+    },
   }));
 /** Face creature `id` from the tile below it. */
 const faceFromBelow = (id: CreatureId) => {
@@ -56,7 +65,9 @@ describe("creature data", () => {
 describe("nextCreatureStep", () => {
   const zone = { x0: 25, y0: 3, x1: 29, y1: 7 };
   it("sometimes stays put", () => {
-    expect(nextCreatureStep({ x: 26, y: 4 }, zone, 0.1, () => false)).toBeNull();
+    expect(
+      nextCreatureStep({ x: 26, y: 4 }, zone, 0.1, () => false),
+    ).toBeNull();
   });
   it("never leaves its zone or walks into a blocked tile", () => {
     for (let r = 0.35; r < 1; r += 0.01) {
@@ -81,24 +92,28 @@ describe("creatures in the store", () => {
     place({ x: 32, y: 10 }, "down");
     for (let i = 0; i < 400; i++)
       for (const id of ids) {
-        s().creatureTick(id, (i * 7919 + id.length * 104729) % 1000 / 1000);
+        s().creatureTick(id, ((i * 7919 + id.length * 104729) % 1000) / 1000);
         const p = at(id);
         const c = CREATURES.find((c) => c.id === id)!;
         expect(inZone(p, c.zone), id).toBe(true);
         expect(isWalkable(p)).toBe(true);
         expect(sameTile(p, s().pos)).toBe(false);
-        for (const n of NPCS) expect(sameTile(p, s().npcs[n.id].pos)).toBe(false);
-        for (const o of ids) if (o !== id) expect(sameTile(p, at(o)), `${id} ${o}`).toBe(false);
+        for (const n of NPCS)
+          expect(sameTile(p, s().npcs[n.id].pos)).toBe(false);
+        for (const o of ids)
+          if (o !== id) expect(sameTile(p, at(o)), `${id} ${o}`).toBe(false);
       }
   });
 
   it("creatures are still while locked", () => {
     const before = ids.map(at);
     useGameStore.setState({ dialogue: ["hi"] });
-    for (let i = 0; i < 50; i++) for (const id of ids) s().creatureTick(id, 0.9);
+    for (let i = 0; i < 50; i++)
+      for (const id of ids) s().creatureTick(id, 0.9);
     expect(ids.map(at)).toEqual(before);
     useGameStore.setState({ dialogue: [], modal: "about" });
-    for (let i = 0; i < 50; i++) for (const id of ids) s().creatureTick(id, 0.9);
+    for (let i = 0; i < 50; i++)
+      for (const id of ids) s().creatureTick(id, 0.9);
     expect(ids.map(at)).toEqual(before);
   });
 
@@ -110,7 +125,9 @@ describe("creatures in the store", () => {
   });
 
   it("talking makes it hop and chirp", () => {
-    const chirp = vi.spyOn(soundEngine, "playChirp").mockImplementation(() => {});
+    const chirp = vi
+      .spyOn(soundEngine, "playChirp")
+      .mockImplementation(() => {});
     faceFromBelow("thistlehog");
     const hop = s().creatures.thistlehog.hop;
     s().interact();
@@ -204,5 +221,64 @@ describe("creatures in the store", () => {
     faceFromBelow(follower);
     s().interact();
     expect(s().creatures[follower].follow).toBe(0);
+  });
+
+  it("a wandering creature never steps right next to you", () => {
+    place({ x: 27, y: 5 }, "down");
+    put("mossmop", { x: 25, y: 3 });
+    const near = (p: Vec2) => Math.abs(p.x - 27) + Math.abs(p.y - 5) === 1;
+    for (let i = 0; i < 300; i++) {
+      s().creatureTick("mossmop", 0.36 + ((i * 0.37) % 0.63));
+      expect(near(at("mossmop")), `tick ${i}`).toBe(false);
+    }
+  });
+
+  it("you can't step into a tile a creature is still leaving", () => {
+    useGameStore.setState((st) => ({
+      creatures: {
+        ...st.creatures,
+        mossmop: {
+          ...st.creatures.mossmop,
+          pos: { x: 26, y: 3 },
+          prev: { x: 26, y: 4 },
+          stepAt: Date.now(),
+        },
+      },
+    }));
+    place({ x: 26, y: 5 }, "up");
+    s().tryMove("up");
+    expect(s().pos).toEqual({ x: 26, y: 5 });
+    vi.advanceTimersByTime(CREATURE_STEP_MS + 10);
+    s().tryMove("up");
+    expect(s().pos).toEqual({ x: 26, y: 4 });
+  });
+
+  it("following ends when you walk into a building", () => {
+    const follower = CREATURES.find((c) => c.follows)!.id;
+    useGameStore.setState((st) => ({
+      creatures: {
+        ...st.creatures,
+        [follower]: { ...st.creatures[follower], follow: 4 },
+      },
+    }));
+    s().enter("mart");
+    expect(s().creatures[follower].follow).toBe(0);
+  });
+
+  it("creatures are still while the loading card or a detail window is open", () => {
+    const before = ids.map(at);
+    useGameStore.setState({
+      transit: { to: "mart", at: { x: 4, y: 5 }, facing: "up" },
+    });
+    for (let i = 0; i < 50; i++)
+      for (const id of ids) s().creatureTick(id, 0.9);
+    expect(ids.map(at)).toEqual(before);
+    useGameStore.setState({
+      transit: null,
+      detail: { section: "skills", index: 0 },
+    });
+    for (let i = 0; i < 50; i++)
+      for (const id of ids) s().creatureTick(id, 0.9);
+    expect(ids.map(at)).toEqual(before);
   });
 });

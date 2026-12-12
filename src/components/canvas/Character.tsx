@@ -71,22 +71,78 @@ const GEO = {
   ear: new THREE.SphereGeometry(0.045, 10, 8),
   nose: new THREE.SphereGeometry(0.026, 8, 6),
   // Top of the hair, down to the brow.
-  hairTop: new THREE.SphereGeometry(R + F.hair, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.34),
+  hairTop: new THREE.SphereGeometry(
+    R + F.hair,
+    24,
+    12,
+    0,
+    Math.PI * 2,
+    0,
+    Math.PI * 0.34,
+  ),
   // Back of the hair, down to the nape.
-  hairBack: new THREE.SphereGeometry(R + F.hair * 0.8, 24, 12, Math.PI, Math.PI, 0, Math.PI * 0.72),
-  face: new THREE.SphereGeometry(R + 0.004, 16, 8, Math.PI / 2 - 0.72, 1.44, Math.PI * 0.27, Math.PI * 0.38),
+  hairBack: new THREE.SphereGeometry(
+    R + F.hair * 0.8,
+    24,
+    12,
+    Math.PI,
+    Math.PI,
+    0,
+    Math.PI * 0.72,
+  ),
+  face: new THREE.SphereGeometry(
+    R + 0.004,
+    16,
+    8,
+    Math.PI / 2 - 0.72,
+    1.44,
+    Math.PI * 0.27,
+    Math.PI * 0.38,
+  ),
   tuft: new RoundedBoxGeometry(0.11, 0.05, 0.09, 2, 0.02),
   puff: new THREE.SphereGeometry(0.075, 12, 8),
   bun: new THREE.SphereGeometry(0.085, 12, 10),
   brim: new RoundedBoxGeometry(0.3, 0.035, 0.16, 2, 0.015),
-  neck: new THREE.CylinderGeometry(0.05, 0.055, F.neckTop - F.shoulderY + 0.04, 10),
+  neck: new THREE.CylinderGeometry(
+    0.05,
+    0.055,
+    F.neckTop - F.shoulderY + 0.04,
+    10,
+  ),
   collar: new THREE.CylinderGeometry(0.075, 0.085, 0.04, 12),
-  torso: new THREE.CylinderGeometry(F.shoulderW / 2, F.waistW / 2, F.shoulderY + 0.04 - F.waistY, 14),
-  coat: new THREE.CylinderGeometry(F.shoulderW / 2 - 0.01, F.shoulderW / 2 + 0.04, F.shoulderY + 0.04 - 0.34, 14),
+  torso: new THREE.CylinderGeometry(
+    F.shoulderW / 2,
+    F.waistW / 2,
+    F.shoulderY + 0.04 - F.waistY,
+    14,
+  ),
+  coat: new THREE.CylinderGeometry(
+    F.shoulderW / 2 - 0.01,
+    F.shoulderW / 2 + 0.04,
+    F.shoulderY + 0.04 - 0.34,
+    14,
+  ),
   shoulder: new THREE.SphereGeometry(0.068, 12, 8),
-  hem: new THREE.CylinderGeometry(F.waistW / 2 + 0.008, F.waistW / 2 + 0.008, 0.035, 14),
-  pelvis: new RoundedBoxGeometry(F.waistW + 0.01, 0.11, F.waistW * F.torsoDepth + 0.02, 2, 0.04),
-  belt: new RoundedBoxGeometry(F.waistW + 0.02, 0.03, F.waistW * F.torsoDepth + 0.03, 2, 0.012),
+  hem: new THREE.CylinderGeometry(
+    F.waistW / 2 + 0.008,
+    F.waistW / 2 + 0.008,
+    0.035,
+    14,
+  ),
+  pelvis: new RoundedBoxGeometry(
+    F.waistW + 0.01,
+    0.11,
+    F.waistW * F.torsoDepth + 0.02,
+    2,
+    0.04,
+  ),
+  belt: new RoundedBoxGeometry(
+    F.waistW + 0.02,
+    0.03,
+    F.waistW * F.torsoDepth + 0.03,
+    2,
+    0.012,
+  ),
   leg: new THREE.CapsuleGeometry(F.legR, F.legLength - F.legR * 2, 4, 10),
   sleeve: new THREE.CapsuleGeometry(0.052, SLEEVE - 0.1, 4, 8),
   forearm: new THREE.CapsuleGeometry(0.044, F.armLength - SLEEVE - 0.12, 4, 8),
@@ -122,7 +178,12 @@ function Hair({ look }: { look: Look }) {
         <mesh geometry={GEO.hairTop} material={accent} scale={1.04}>
           <Line />
         </mesh>
-        <mesh geometry={GEO.brim} material={accent} position={[0, R * 0.72, R * 0.85]} rotation-x={0.12}>
+        <mesh
+          geometry={GEO.brim}
+          material={accent}
+          position={[0, R * 0.72, R * 0.85]}
+          rotation-x={0.12}
+        >
           <Line />
         </mesh>
       </>
@@ -134,7 +195,12 @@ function Hair({ look }: { look: Look }) {
       <>
         {back}
         {[-1, 1].map((s) => (
-          <mesh key={s} geometry={GEO.puff} material={hair} position={[s * R * 0.92, R * 0.25, -0.02]}>
+          <mesh
+            key={s}
+            geometry={GEO.puff}
+            material={hair}
+            position={[s * R * 0.92, R * 0.25, -0.02]}
+          >
             <Line />
           </mesh>
         ))}
@@ -149,11 +215,21 @@ function Hair({ look }: { look: Look }) {
       </mesh>
       {look.extra === "bun" ? (
         <>
-          <mesh geometry={GEO.bun} material={hair} position={[0, R * 0.95, -R * 0.55]}>
+          <mesh
+            geometry={GEO.bun}
+            material={hair}
+            position={[0, R * 0.95, -R * 0.55]}
+          >
             <Line />
           </mesh>
           {/* A side-swept fringe */}
-          <mesh geometry={GEO.tuft} material={hair} position={[-0.06, R * 0.74, R * 0.6]} rotation={[0.5, 0, 0.35]} scale={[1.4, 1, 1]} />
+          <mesh
+            geometry={GEO.tuft}
+            material={hair}
+            position={[-0.06, R * 0.74, R * 0.6]}
+            rotation={[0.5, 0, 0.35]}
+            scale={[1.4, 1, 1]}
+          />
         </>
       ) : (
         // A messy fringe of short tufts.
@@ -164,7 +240,7 @@ function Hair({ look }: { look: Look }) {
             material={hair}
             position={[x, R * 0.78 + (i === 1 ? 0.02 : 0), R * 0.55]}
             rotation={[0.6, 0, -x * 3]}
-           />
+          />
         ))
       )}
     </>
@@ -184,7 +260,12 @@ export function Character({
   const look: Look = LOOKS[id];
   const face = useMemo(() => makeFaceTexture(id), [id]);
   const faceMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ map: face, transparent: true, alphaTest: 0.5 }),
+    () =>
+      new THREE.MeshBasicMaterial({
+        map: face,
+        transparent: true,
+        alphaTest: 0.5,
+      }),
     [face],
   );
   useEffect(
@@ -205,13 +286,20 @@ export function Character({
   useFrame(({ clock }, dt) => {
     const p = pose.current;
     if (!p || !root.current || !figure.current) return;
-    root.current.rotation.y = turnToward(root.current.rotation.y, p.yaw, TURN_SPEED * Math.min(dt, 0.1));
+    root.current.rotation.y = turnToward(
+      root.current.rotation.y,
+      p.yaw,
+      TURN_SPEED * Math.min(dt, 0.1),
+    );
     const s = limbSwing(p.phase, p.moving);
     armL.current?.rotation.set(s.armL, 0, 0.1);
     armR.current?.rotation.set(s.armR, 0, -0.1);
     legL.current?.rotation.set(s.legL, 0, 0);
     legR.current?.rotation.set(s.legR, 0, 0);
-    const breathe = !p.moving && sway ? (Math.sin(clock.elapsedTime * 2.4 + p.idleBob) + 1) * 0.01 : 0;
+    const breathe =
+      !p.moving && sway
+        ? (Math.sin(clock.elapsedTime * 2.4 + p.idleBob) + 1) * 0.01
+        : 0;
     figure.current.position.y = s.bob + breathe;
   });
 
@@ -233,58 +321,129 @@ export function Character({
           [legL, -F.hipX],
           [legR, F.hipX],
         ].map(([ref, x]) => (
-          <group key={x as number} ref={ref as RefObject<THREE.Group>} position={[x as number, F.hipY, 0]}>
+          <group
+            key={x as number}
+            ref={ref as RefObject<THREE.Group>}
+            position={[x as number, F.hipY, 0]}
+          >
             <mesh geometry={GEO.leg} material={pants} castShadow>
               <Line />
             </mesh>
-            <mesh geometry={GEO.shoe} material={toon(look.shoes)} position={[0, -F.legLength, 0.035]} />
-            <mesh geometry={GEO.sole} material={toon(BELT)} position={[0, -F.legLength - F.shoeH / 2 + 0.012, 0.035]} />
+            <mesh
+              geometry={GEO.shoe}
+              material={toon(look.shoes)}
+              position={[0, -F.legLength, 0.035]}
+            />
+            <mesh
+              geometry={GEO.sole}
+              material={toon(BELT)}
+              position={[0, -F.legLength - F.shoeH / 2 + 0.012, 0.035]}
+            />
           </group>
         ))}
         {/* Hips and belt */}
-        <mesh geometry={GEO.pelvis} material={pants} position={[0, F.hipY + 0.03, 0]} />
-        <mesh geometry={GEO.belt} material={toon(BELT)} position={[0, F.waistY - 0.005, 0]} />
+        <mesh
+          geometry={GEO.pelvis}
+          material={pants}
+          position={[0, F.hipY + 0.03, 0]}
+        />
+        <mesh
+          geometry={GEO.belt}
+          material={toon(BELT)}
+          position={[0, F.waistY - 0.005, 0]}
+        />
         {/* Torso, tapering from the shoulders to the waist */}
-        <mesh geometry={GEO.torso} material={shirt} position={[0, torsoY, 0]} castShadow>
+        <mesh
+          geometry={GEO.torso}
+          material={shirt}
+          position={[0, torsoY, 0]}
+          castShadow
+        >
           <Line />
         </mesh>
-        <mesh geometry={GEO.hem} material={shade} position={[0, F.waistY + 0.03, 0]} />
+        <mesh
+          geometry={GEO.hem}
+          material={shade}
+          position={[0, F.waistY + 0.03, 0]}
+        />
         {coat && (
           <>
-            <mesh geometry={GEO.coat} material={top} position={[0, (F.shoulderY + 0.04 + 0.34) / 2, 0]} castShadow>
+            <mesh
+              geometry={GEO.coat}
+              material={top}
+              position={[0, (F.shoulderY + 0.04 + 0.34) / 2, 0]}
+              castShadow
+            >
               <Line />
             </mesh>
             {/* The open front shows the shirt */}
-            <mesh material={shirt} position={[0, 0.62, F.shoulderW / 2 * (F.torsoDepth + 0.08) + 0.004]}>
+            <mesh
+              material={shirt}
+              position={[
+                0,
+                0.62,
+                (F.shoulderW / 2) * (F.torsoDepth + 0.08) + 0.004,
+              ]}
+            >
               <boxGeometry args={[0.09, 0.32, 0.01]} />
             </mesh>
           </>
         )}
-        <mesh geometry={GEO.collar} material={coat ? top : shade} position={[0, F.shoulderY + 0.035, 0]} />
+        <mesh
+          geometry={GEO.collar}
+          material={coat ? top : shade}
+          position={[0, F.shoulderY + 0.035, 0]}
+        />
         {/* Neck */}
-        <mesh geometry={GEO.neck} material={skin} position={[0, (F.neckTop + F.shoulderY) / 2, 0]} />
+        <mesh
+          geometry={GEO.neck}
+          material={skin}
+          position={[0, (F.neckTop + F.shoulderY) / 2, 0]}
+        />
         {/* Arms swing from the shoulders: sleeve, forearm, hand */}
         {[
           [armL, -armX],
           [armR, armX],
         ].map(([ref, x]) => (
-          <group key={x as number} ref={ref as RefObject<THREE.Group>} position={[x as number, F.shoulderY, 0]}>
+          <group
+            key={x as number}
+            ref={ref as RefObject<THREE.Group>}
+            position={[x as number, F.shoulderY, 0]}
+          >
             <mesh geometry={GEO.shoulder} material={top} />
             <mesh geometry={GEO.sleeve} material={top}>
               <Line />
             </mesh>
             <mesh geometry={GEO.forearm} material={longSleeves ? top : skin} />
-            <mesh geometry={GEO.hand} material={skin} position={[0, -F.armLength + 0.045, 0]} />
+            <mesh
+              geometry={GEO.hand}
+              material={skin}
+              position={[0, -F.armLength + 0.045, 0]}
+            />
           </group>
         ))}
         {id === "player" && (
           <>
-            <mesh geometry={GEO.pack} material={toon("#d9503f")} position={[0, 0.64, -0.155]} castShadow>
+            <mesh
+              geometry={GEO.pack}
+              material={toon("#d9503f")}
+              position={[0, 0.64, -0.155]}
+              castShadow
+            >
               <Line />
             </mesh>
-            <mesh geometry={GEO.packFlap} material={toon("#b23a2c")} position={[0, 0.76, -0.16]} />
+            <mesh
+              geometry={GEO.packFlap}
+              material={toon("#b23a2c")}
+              position={[0, 0.76, -0.16]}
+            />
             {[-0.085, 0.085].map((x) => (
-              <mesh key={x} geometry={GEO.strap} material={toon(BELT)} position={[x, 0.71, (F.shoulderW / 2) * F.torsoDepth + 0.004]} />
+              <mesh
+                key={x}
+                geometry={GEO.strap}
+                material={toon(BELT)}
+                position={[x, 0.71, (F.shoulderW / 2) * F.torsoDepth + 0.004]}
+              />
             ))}
           </>
         )}
@@ -298,9 +457,18 @@ export function Character({
             <Hair look={look} />
           </group>
           {[-1, 1].map((s) => (
-            <mesh key={s} geometry={GEO.ear} material={skin} position={[s * R * 0.95, -0.01, 0]} />
+            <mesh
+              key={s}
+              geometry={GEO.ear}
+              material={skin}
+              position={[s * R * 0.95, -0.01, 0]}
+            />
           ))}
-          <mesh geometry={GEO.nose} material={skin} position={[0, -0.035, R * 0.98]} />
+          <mesh
+            geometry={GEO.nose}
+            material={skin}
+            position={[0, -0.035, R * 0.98]}
+          />
         </group>
       </group>
     </group>

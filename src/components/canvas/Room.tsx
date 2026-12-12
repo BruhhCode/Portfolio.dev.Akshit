@@ -255,7 +255,12 @@ function Sign({ o, color }: { o: RoomObject; color: string }) {
   const text = signText(detailTitle(o.detail));
   const tex = useMemo(() => makeLabelTexture(text, color), [text, color]);
   const mat = useMemo(
-    () => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false }),
+    () =>
+      new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthTest: false,
+      }),
     [tex],
   );
   useEffect(

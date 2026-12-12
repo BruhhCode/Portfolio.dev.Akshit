@@ -16,7 +16,12 @@ import {
 import { ahead, sameTile, type Dir, type Vec2 } from "@/utils/grid";
 import { nextNpcStep } from "@/utils/npcRoute";
 import { nextCreatureStep, roamable } from "@/utils/creatureMove";
-import { CREATURES, FOLLOW_STEPS, type CreatureId } from "@/data/creatures";
+import {
+  CREATURES,
+  CREATURE_STEP_MS,
+  FOLLOW_STEPS,
+  type CreatureId,
+} from "@/data/creatures";
 import {
   INTERIORS,
   exitOf,
@@ -90,6 +95,8 @@ export type CreatureState = {
   hop: number;
   /** Steps of yours it will still follow; 0 when it is wandering. */
   follow: number;
+  /** When it last set off on a wandering step (Date.now()); its old tile stays taken meanwhile. */
+  stepAt: number;
 };
 
 export type NpcState = {
@@ -209,7 +216,15 @@ export function initialGameState(): GameState {
     creatures: Object.fromEntries(
       CREATURES.map((c) => [
         c.id,
-        { pos: c.at, prev: c.at, stepId: 0, facing: "down", hop: 0, follow: 0 },
+        {
+          pos: c.at,
+          prev: c.at,
+          stepId: 0,
+          facing: "down",
+          hop: 0,
+          follow: 0,
+          stepAt: -Infinity,
+        },
       ]),
     ) as Record<CreatureId, CreatureState>,
     crystals: Object.fromEntries(CRYSTALS.map((c) => [c.id, 0])) as Record<
@@ -218,6 +233,19 @@ export function initialGameState(): GameState {
     >,
     reducedMotion: false,
   };
+}
+
+/** True while a wandering creature is still walking off tile `p`: you wait for it to clear. */
+function leaving(s: GameState, p: Vec2): boolean {
+  if (s.place !== "town") return false;
+  return (Object.keys(s.creatures) as CreatureId[]).some((id) => {
+    const c = s.creatures[id];
+    return (
+      sameTile(c.prev, p) &&
+      !sameTile(c.pos, p) &&
+      Date.now() - c.stepAt < CREATURE_STEP_MS
+    );
+  });
 }
 
 /** Every creature, with following stopped. */
@@ -289,7 +317,12 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         soundEngine.playStep();
         return;
       }
-      if (!walkableIn(s.place, target) || npcAt(s, target) || blocker) {
+      if (
+        !walkableIn(s.place, target) ||
+        npcAt(s, target) ||
+        blocker ||
+        leaving(s, target)
+      ) {
         soundEngine.playBump();
         return;
       }
@@ -521,6 +554,8 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         sameTile(p, s.pos) ||
         sameTile(p, s.prev) ||
         npcAt(s, p) !== undefined ||
+        // Never right beside you, so a creature can't wall you into a dead end.
+        Math.abs(p.x - s.pos.x) + Math.abs(p.y - s.pos.y) === 1 ||
         (Object.keys(s.creatures) as CreatureId[]).some(
           (o) => o !== id && sameTile(s.creatures[o].pos, p),
         );
@@ -535,6 +570,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
             prev: me.pos,
             stepId: me.stepId + 1,
             facing: dirBetween(me.pos, to),
+            stepAt: Date.now(),
           },
         },
       });

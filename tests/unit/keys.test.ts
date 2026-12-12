@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { keyAction } from "@/utils/keyRouting";
+import { startsGame } from "@/utils/keyRouting";
 
 describe("keyAction", () => {
   it("walks with arrows and WASD even when a HUD button has focus", () => {
@@ -32,5 +33,25 @@ describe("map key", () => {
     expect(keyAction("KeyM", "control")).toEqual({ kind: "map" });
     expect(keyAction("KeyM", "text")).toBe(null);
     expect(keyAction("KeyM", "dialog")).toBe(null);
+  });
+});
+
+describe("title screen keys", () => {
+  it("browser and navigation keys keep their normal job", () => {
+    for (const code of [
+      "F5",
+      "F11",
+      "F12",
+      "Tab",
+      "PageDown",
+      "PageUp",
+      "Home",
+      "End",
+    ])
+      expect(startsGame(code)).toBe(false);
+  });
+  it("letters, arrows, Space and Enter start the game", () => {
+    for (const code of ["KeyX", "ArrowUp", "Space", "Enter", "Escape", "KeyM"])
+      expect(startsGame(code)).toBe(true);
   });
 });

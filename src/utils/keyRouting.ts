@@ -36,3 +36,12 @@ export function keyAction(code: string, target: KeyTarget): KeyAction | null {
 export function dirForKey(code: string): Dir | undefined {
   return KEY_DIRS[code];
 }
+
+/** Keys the browser owns (reload, full screen, dev tools, scrolling, focus moves). */
+const BROWSER_KEY =
+  /^(F\d{1,2}|Tab|Page(Up|Down)|Home|End|Insert|PrintScreen|ContextMenu)$/;
+
+/** On the title screen, whether this key should start the game rather than do its usual job. */
+export function startsGame(code: string): boolean {
+  return !BROWSER_KEY.test(code);
+}

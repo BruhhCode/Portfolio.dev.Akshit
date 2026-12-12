@@ -8,7 +8,12 @@ import {
   releaseAll,
   releaseDir,
 } from "@/utils/input";
-import { dirForKey, keyAction, type KeyTarget } from "@/utils/keyRouting";
+import {
+  dirForKey,
+  keyAction,
+  startsGame,
+  type KeyTarget,
+} from "@/utils/keyRouting";
 import { isLocked, useGameStore } from "@/store/useGameStore";
 
 function targetKind(target: EventTarget | null): KeyTarget {
@@ -26,8 +31,8 @@ export function useKeyboard() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const kind = targetKind(e.target);
       const game = useGameStore.getState();
-      // On the title screen any key starts, except Tab (and keys aimed at a button or field).
-      if (!game.started && kind === "none" && e.code !== "Tab") {
+      // On the title screen any key starts, except browser keys (and keys aimed at a button or field).
+      if (!game.started && kind === "none" && startsGame(e.code)) {
         e.preventDefault();
         if (!e.repeat) game.start();
         return;

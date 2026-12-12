@@ -13,6 +13,7 @@ import { AreaBanner } from "@/components/ui/AreaBanner";
 import { MiniMap } from "@/components/ui/MiniMap";
 import { TitleScreen } from "@/components/ui/TitleScreen";
 import { LoadingCard } from "@/components/ui/LoadingCard";
+import { JournalSync, JournalToast } from "@/components/ui/Journal";
 import { useGameStore } from "@/store/useGameStore";
 
 export function Game() {
@@ -37,9 +38,12 @@ export function Game() {
             <span className="kbd">Arrows / WASD</span> move
             <span className="kbd ml-2">Space</span> talk
             <span className="kbd ml-2">M</span> map
+            <span className="kbd ml-2">J</span> journal
             <span className="kbd ml-2">Esc</span> close
           </p>
         )}
+        <JournalToast />
+        <JournalSync />
         <DialogueBox />
         <PortfolioModal />
         <ScreenWipe />

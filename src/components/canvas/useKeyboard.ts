@@ -48,7 +48,8 @@ export function useKeyboard() {
       if (action.kind === "dir") pressDir(action.dir);
       else if (action.kind === "map") {
         if (!isLocked(game)) game.openModal("map");
-      } else pressA();
+      } else if (action.kind === "journal") game.openJournal();
+      else pressA();
     };
     const up = (e: KeyboardEvent) => {
       const dir = dirForKey(e.code);

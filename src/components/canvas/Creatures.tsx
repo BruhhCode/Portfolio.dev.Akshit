@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Outlines } from "@react-three/drei";
+import { Billboard, Outlines } from "@react-three/drei";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
@@ -11,7 +11,14 @@ import {
   type Creature,
   type CreatureId,
 } from "@/data/creatures";
-import { useGameStore } from "@/store/useGameStore";
+import { CRYSTALS } from "@/data/cave";
+import {
+  useGameStore,
+  wildHere,
+  type BuddyState,
+  type GameState,
+} from "@/store/useGameStore";
+import { makeBubbleTexture } from "@/utils/pixelArtGenerator";
 import { glowMaterial, haloTexture } from "./glow";
 import { FACING_YAW, turnToward } from "./limbs";
 import { OUTLINE, toon } from "./materials";
@@ -476,6 +483,182 @@ function Glimmoth({
   );
 }
 
+/** A small walking mushroom whose cap glows teal. */
+function Glimcap() {
+  return (
+    <>
+      <mesh
+        geometry={G.stick}
+        material={toon("#efe2c4")}
+        position={[0, 0.14, 0]}
+        scale={[0.085, 0.26, 0.085]}
+        castShadow
+      >
+        <Line />
+      </mesh>
+      <mesh
+        geometry={G.ball}
+        material={toon("#33b3a2")}
+        position={[0, 0.3, 0]}
+        scale={[0.25, 0.13, 0.25]}
+        castShadow
+      >
+        <Line />
+      </mesh>
+      {[
+        [-0.12, 0.36, 0.08],
+        [0.1, 0.38, -0.06],
+        [0.03, 0.4, 0.12],
+        [-0.04, 0.41, -0.12],
+      ].map(([x, y, z], i) => (
+        <mesh
+          key={i}
+          geometry={G.ball}
+          material={toon("#c9fff4")}
+          position={[x, y, z]}
+          scale={0.035}
+        />
+      ))}
+      <mesh
+        geometry={G.halo}
+        material={glowMaterial("#5ff0d8", 0.55)}
+        position={[0, 0.33, 0]}
+        rotation-x={-Math.PI / 2}
+        scale={0.75}
+      />
+      <Eyes y={0.16} z={0.085} spread={0.035} />
+      {[-1, 1].map((s) => (
+        <mesh
+          key={s}
+          geometry={G.ball}
+          material={toon("#d6c6a2")}
+          position={[s * 0.06, 0.02, 0.03]}
+          scale={[0.045, 0.025, 0.06]}
+        />
+      ))}
+    </>
+  );
+}
+
+/** A pill-bug in slate plates, with little crystals growing along its back. */
+function Shardpill() {
+  return (
+    <>
+      {[-0.13, 0, 0.13].map((z, i) => (
+        <mesh
+          key={z}
+          geometry={G.ball}
+          material={toon(i === 1 ? "#6a6f9c" : "#5b5f86")}
+          position={[0, 0.13, z]}
+          scale={[0.17, 0.12 + (i === 1 ? 0.02 : 0), 0.1]}
+          castShadow
+        >
+          <Line />
+        </mesh>
+      ))}
+      <mesh
+        geometry={G.ball}
+        material={toon("#474b6e")}
+        position={[0, 0.1, 0.23]}
+        scale={[0.1, 0.08, 0.07]}
+      >
+        <Line />
+      </mesh>
+      <Eyes y={0.12} z={0.28} spread={0.04} />
+      {[
+        [-0.06, 0.26, -0.12, "#b18cff", -0.3],
+        [0.05, 0.29, 0, "#6ec8ff", 0.25],
+        [-0.03, 0.26, 0.12, "#ff7eb6", -0.15],
+      ].map(([x, y, z, c, tilt], i) => (
+        <mesh
+          key={i}
+          geometry={G.cone}
+          material={toon(c as string)}
+          position={[x as number, y as number, z as number]}
+          rotation-z={tilt as number}
+          scale={[0.045, 0.13, 0.045]}
+        >
+          <Line />
+        </mesh>
+      ))}
+      {[-1, 1].map((s) =>
+        [-0.1, 0, 0.1].map((z) => (
+          <mesh
+            key={`${s}${z}`}
+            geometry={G.stick}
+            material={toon("#3a3d5a")}
+            position={[s * 0.15, 0.03, z]}
+            rotation-z={s * 0.9}
+            scale={[0.012, 0.06, 0.012]}
+          />
+        )),
+      )}
+    </>
+  );
+}
+
+/** A spirit of light from the cave pool: a floating drop with a wisp for a tail. */
+function Tidelume({
+  wispRef,
+}: {
+  wispRef: React.RefObject<THREE.Group | null>;
+}) {
+  return (
+    <group position={[0, 0.42, 0]}>
+      <mesh
+        geometry={G.ball}
+        material={toon("#86d6ff")}
+        scale={[0.22, 0.24, 0.2]}
+        castShadow
+      >
+        <Line />
+      </mesh>
+      <mesh
+        geometry={G.ball}
+        material={toon("#d8f4ff")}
+        position={[0, -0.05, 0.12]}
+        scale={[0.12, 0.11, 0.08]}
+      />
+      <group ref={wispRef} position={[0, 0.2, -0.04]}>
+        <mesh
+          geometry={G.cone}
+          material={toon("#b9ecff")}
+          rotation-x={-0.5}
+          scale={[0.11, 0.26, 0.11]}
+        >
+          <Line />
+        </mesh>
+      </group>
+      <Eyes y={0.04} z={0.19} spread={0.07} />
+      {[-1, 1].map((s) => (
+        <mesh
+          key={s}
+          geometry={G.ball}
+          material={toon("#86d6ff")}
+          position={[s * 0.22, -0.04, 0.02]}
+          rotation-z={s * 0.7}
+          scale={[0.09, 0.04, 0.05]}
+        >
+          <Line />
+        </mesh>
+      ))}
+      <mesh
+        geometry={G.halo}
+        material={glowMaterial("#7fd8ff", 0.7)}
+        rotation-x={-Math.PI / 2}
+        scale={1.1}
+      />
+      <mesh
+        geometry={G.halo}
+        material={glowMaterial("#7fd8ff", 0.5)}
+        position={[0, -0.38, 0]}
+        rotation-x={-Math.PI / 2}
+        scale={1.3}
+      />
+    </group>
+  );
+}
+
 let haloMat: THREE.MeshBasicMaterial | null = null;
 /** A soft warm light on the grass under the glimmoth. Shared. */
 function halo(): THREE.MeshBasicMaterial {
@@ -491,45 +674,108 @@ function halo(): THREE.MeshBasicMaterial {
   return haloMat;
 }
 
-/** One creature: tweens between tiles, turns to face where it goes, hops when you say hello. */
-function Critter({
+/** The model for one creature. `extra` drives a moving part; `steam` the kettle's puff. */
+function Model({
+  id,
+  extra,
+  steam,
+}: {
+  id: CreatureId;
+  extra: React.RefObject<THREE.Group | null>;
+  steam: React.RefObject<THREE.Mesh | null>;
+}) {
+  switch (id) {
+    case "mossmop":
+      return <Mossmop />;
+    case "dandefluff":
+      return <Dandefluff />;
+    case "cogwhistle":
+      return <Cogwhistle keyRef={extra} />;
+    case "thistlehog":
+      return <Thistlehog />;
+    case "kettlesnail":
+      return <Kettlesnail steamRef={steam} />;
+    case "glimmoth":
+      return <Glimmoth wingsRef={extra} />;
+    case "glimcap":
+      return <Glimcap />;
+    case "shardpill":
+      return <Shardpill />;
+    case "tidelume":
+      return <Tidelume wispRef={extra} />;
+  }
+}
+
+/** What a walker reads from the store each frame. */
+type Pose = Pick<BuddyState, "pos" | "prev" | "stepId" | "facing" | "hop">;
+
+/**
+ * One creature on the ground: tweens between tiles, turns to face where it goes, and hops when
+ * you say hello. `read` says where it is; `shown` whether it is there at all; `fast` that it
+ * keeps pace with you rather than ambling.
+ */
+function Walker({
   c,
+  read,
+  shown,
+  fast,
   reducedMotion,
+  children,
 }: {
   c: Creature;
+  read: (s: GameState) => Pose;
+  shown: (s: GameState) => boolean;
+  fast: (s: GameState) => boolean;
   reducedMotion: boolean;
+  children?: React.ReactNode;
 }) {
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const extra = useRef<THREE.Group | null>(null);
   const steam = useRef<THREE.Mesh | null>(null);
   const seen = useRef({
-    step: 0,
+    step: -1,
     stepAt: 0,
     dur: CREATURE_STEP_MS,
     hop: 0,
     hopAt: -Infinity,
+    shown: false,
+    shownAt: -Infinity,
   });
 
   useFrame(({ clock }, dt) => {
     const s = useGameStore.getState();
-    const me = s.creatures[c.id];
+    const me = read(s);
     const now = performance.now();
     const v = seen.current;
+    const r = root.current;
+    const b = body.current;
+    if (!r || !b) return;
+    const on = shown(s);
+    r.visible = on;
+    if (on !== v.shown) {
+      v.shown = on;
+      v.shownAt = now;
+    }
+    if (!on) return;
     if (me.stepId !== v.step) {
+      // The first frame it is seen it is already standing there: no tween from elsewhere.
+      v.dur =
+        v.step < 0
+          ? 0
+          : reducedMotion
+            ? 70
+            : fast(s)
+              ? STEP_MS
+              : CREATURE_STEP_MS;
       v.step = me.stepId;
       v.stepAt = now;
-      // Fix the step's length when it starts, so following stopping mid-step can't jerk it back.
-      v.dur = reducedMotion ? 70 : me.follow > 0 ? STEP_MS : CREATURE_STEP_MS;
     }
     if (me.hop !== v.hop) {
       v.hop = me.hop;
       v.hopAt = now;
     }
-    const t = Math.min(1, (now - v.stepAt) / v.dur);
-    const r = root.current;
-    const b = body.current;
-    if (!r || !b) return;
+    const t = v.dur ? Math.min(1, (now - v.stepAt) / v.dur) : 1;
     r.position.set(
       me.prev.x + (me.pos.x - me.prev.x) * t,
       0,
@@ -546,7 +792,12 @@ function Critter({
     const walking = t < 1 && !reducedMotion;
     const bounce = walking ? Math.abs(Math.sin(t * Math.PI * 2)) * 0.06 : 0;
     const breathe = reducedMotion ? 0 : Math.sin(time * 2.2 + c.at.x) * 0.015;
-    b.position.y = hop + bounce;
+    // Tidelume rises out of the pool when it first appears.
+    const rise =
+      c.hiddenUntilFinale && !reducedMotion
+        ? (Math.min(1, (now - v.shownAt) / RISE_MS) - 1) * 0.7
+        : 0;
+    b.position.y = hop + bounce + rise;
     b.scale.set(1 - breathe, 1 + breathe, 1 - breathe);
     if (reducedMotion) return;
     if (c.id === "cogwhistle" && extra.current)
@@ -558,6 +809,10 @@ function Critter({
         wings[i].rotation.z = (i ? -1 : 1) * flap;
       b.position.y += Math.sin(time * 2.4) * 0.06;
     }
+    if (c.id === "tidelume") {
+      b.position.y += Math.sin(time * 1.8) * 0.07;
+      if (extra.current) extra.current.rotation.z = Math.sin(time * 3) * 0.25;
+    }
     if (c.id === "kettlesnail" && steam.current) {
       const p = (time * 0.6 + 0.3) % 2;
       const on = p < 1;
@@ -567,7 +822,7 @@ function Critter({
   });
 
   return (
-    <group ref={root} position={[c.at.x, 0, c.at.y]}>
+    <group ref={root} position={[c.at.x, 0, c.at.y]} visible={false}>
       <group scale={SIZE}>
         <mesh
           rotation-x={-Math.PI / 2}
@@ -583,36 +838,126 @@ function Critter({
           />
         </mesh>
         <group ref={body}>
-          {c.id === "mossmop" && <Mossmop />}
-          {c.id === "dandefluff" && <Dandefluff />}
-          {c.id === "cogwhistle" && <Cogwhistle keyRef={extra} />}
-          {c.id === "thistlehog" && <Thistlehog />}
-          {c.id === "kettlesnail" && <Kettlesnail steamRef={steam} />}
-          {c.id === "glimmoth" && <Glimmoth wingsRef={extra} />}
+          <Model id={c.id} extra={extra} steam={steam} />
         </group>
       </group>
+      {children}
     </group>
   );
 }
 
-/** The meadow's creatures. Each wanders on its own timer; reduced motion keeps them still. */
-export function Creatures({ reducedMotion }: { reducedMotion: boolean }) {
+/** How long Tidelume takes to rise out of the pool. */
+const RISE_MS = 1400;
+
+const wild = (id: CreatureId) => (s: GameState) => s.creatures[id];
+const isWild = (id: CreatureId) => (s: GameState) => wildHere(s).includes(id);
+const following = (id: CreatureId) => (s: GameState) =>
+  s.creatures[id].follow > 0;
+
+/**
+ * The wild creatures of one place: the meadow or the cave. Each wanders on its own timer;
+ * reduced motion keeps them still. Your partner is drawn by `Buddy` instead.
+ */
+export function Creatures({
+  reducedMotion,
+  place,
+}: {
+  reducedMotion: boolean;
+  place: "town" | "cave";
+}) {
+  const here = useMemo(
+    () => CREATURES.filter((c) => c.place === place),
+    [place],
+  );
   useEffect(() => {
     useGameStore.getState().setReducedMotion(reducedMotion);
     if (reducedMotion) return;
-    const timers = CREATURES.map((c, i) =>
+    const timers = here.map((c, i) =>
       setInterval(
-        () => useGameStore.getState().creatureTick(c.id as CreatureId),
+        () => useGameStore.getState().creatureTick(c.id),
         1300 + i * 290,
       ),
     );
     return () => timers.forEach(clearInterval);
-  }, [reducedMotion]);
+  }, [reducedMotion, here]);
   return (
     <>
-      {CREATURES.map((c) => (
-        <Critter key={c.id} c={c} reducedMotion={reducedMotion} />
+      {here.map((c) => (
+        <Walker
+          key={c.id}
+          c={c}
+          read={wild(c.id)}
+          shown={isWild(c.id)}
+          fast={following(c.id)}
+          reducedMotion={reducedMotion}
+        />
       ))}
     </>
+  );
+}
+
+const buddy = (s: GameState) => s.buddy;
+const always = () => true;
+
+/** Tiles away a crystal can be for your partner to notice it. */
+const NOTICE = 3;
+
+/** Your partner's "!" when an unrung crystal is near: it can sense them. */
+function Notice({ reducedMotion }: { reducedMotion: boolean }) {
+  const texture = useMemo(() => makeBubbleTexture(), []);
+  const material = useMemo(
+    () => new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5 }),
+    [texture],
+  );
+  useEffect(
+    () => () => {
+      texture.dispose();
+      material.dispose();
+    },
+    [texture, material],
+  );
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const g = group.current;
+    if (!g) return;
+    const s = useGameStore.getState();
+    const b = s.buddy.pos;
+    g.visible =
+      s.place === "cave" &&
+      CRYSTALS.some(
+        (c) =>
+          s.crystals[c.id] === 0 &&
+          Math.abs(c.at.x - b.x) + Math.abs(c.at.y - b.y) <= NOTICE,
+      );
+    const bob = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 6) * 0.05;
+    g.position.y = 1.65 + bob;
+  });
+  return (
+    <group ref={group} visible={false}>
+      <Billboard>
+        <mesh material={material} scale={0.75}>
+          <planeGeometry args={[0.42, 0.49]} />
+        </mesh>
+      </Billboard>
+    </group>
+  );
+}
+
+/** Your partner: walks one tile behind you in every place. */
+export function Buddy({ reducedMotion }: { reducedMotion: boolean }) {
+  const partner = useGameStore((s) => s.partner);
+  if (!partner) return null;
+  const c = CREATURES.find((c) => c.id === partner)!;
+  return (
+    <Walker
+      key={partner}
+      c={c}
+      read={buddy}
+      shown={always}
+      fast={always}
+      reducedMotion={reducedMotion}
+    >
+      <Notice reducedMotion={reducedMotion} />
+    </Walker>
   );
 }

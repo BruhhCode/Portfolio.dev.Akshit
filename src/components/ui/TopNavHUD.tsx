@@ -50,6 +50,7 @@ export function TopNavHUD() {
   const isMuted = useGameStore((s) => s.isMuted);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const openModal = useGameStore((s) => s.openModal);
+  const openJournal = useGameStore((s) => s.openJournal);
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2 sm:gap-3 sm:p-3 md:p-4">
@@ -93,6 +94,16 @@ export function TopNavHUD() {
           className="font-pixel rounded-full px-2.5 py-1.5 text-sm text-ink transition-colors sm:px-3 sm:text-base hover:bg-[#c4392e] hover:text-white focus-visible:bg-[#c4392e] focus-visible:text-white md:px-3.5"
         >
           Map
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            releaseFocus(e);
+            openJournal();
+          }}
+          className="font-pixel rounded-full px-2.5 py-1.5 text-sm text-ink transition-colors sm:px-3 sm:text-base hover:bg-[#c4392e] hover:text-white focus-visible:bg-[#c4392e] focus-visible:text-white md:px-3.5"
+        >
+          Journal
         </button>
         <button
           type="button"

@@ -36,6 +36,15 @@ describe("map key", () => {
   });
 });
 
+describe("journal key", () => {
+  it("J opens the field journal unless typing or a window is open", () => {
+    expect(keyAction("KeyJ", "none")).toEqual({ kind: "journal" });
+    expect(keyAction("KeyJ", "control")).toEqual({ kind: "journal" });
+    expect(keyAction("KeyJ", "text")).toBe(null);
+    expect(keyAction("KeyJ", "dialog")).toBe(null);
+  });
+});
+
 describe("title screen keys", () => {
   it("browser and navigation keys keep their normal job", () => {
     for (const code of [

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useGameStore } from "@/store/useGameStore";
-import type { Section } from "@/data/worldData";
+import type { ModalId } from "@/data/worldData";
 import {
   experience,
   inProgress,
@@ -14,6 +14,7 @@ import {
 } from "@/data/portfolio";
 import { makeCharacterFrames } from "@/utils/pixelArtGenerator";
 import { TownMap } from "./TownMap";
+import { Journal, PartnerPicker } from "./Journal";
 import {
   EmailCard,
   POCKET_COLOURS,
@@ -24,8 +25,12 @@ import {
 import { DetailPanel } from "./DetailPanel";
 import { detailTitle } from "@/data/details";
 
-const TITLES: Record<Section | "map", string> = {
+type Window = Exclude<ModalId, null>;
+
+const TITLES: Record<Window, string> = {
   map: "Town Map",
+  journal: "Field Journal",
+  partner: "Choose a partner",
   about: "Dev Card",
   projects: "Project Gym",
   skills: "Tech Mart: the Bag",
@@ -234,8 +239,10 @@ function Lab() {
   );
 }
 
-const PANELS: Record<Section | "map", () => ReactNode> = {
+const PANELS: Record<Window, () => ReactNode> = {
   map: TownMap,
+  journal: Journal,
+  partner: PartnerPicker,
   about: About,
   projects: Projects,
   skills: Skills,

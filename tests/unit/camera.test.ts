@@ -51,3 +51,25 @@ describe("camera math", () => {
     expect(max).toBeLessThanOrEqual(10.001);
   });
 });
+
+describe("camera jumps", () => {
+  it("snaps when the goal jumps more than 2 tiles (fast travel), springs for normal steps", async () => {
+    const { shouldSnap } = await import("@/components/canvas/cameraMath");
+    expect(shouldSnap(4, 7, 5, 7)).toBe(false);
+    expect(shouldSnap(4, 7, 4.9, 7.9)).toBe(false);
+    expect(shouldSnap(4, 7, 15, 7)).toBe(true);
+    expect(shouldSnap(4, 7, 4, 10)).toBe(true);
+  });
+
+  it("math helpers can write into a reused object instead of allocating", async () => {
+    const m = await import("@/components/canvas/cameraMath");
+    const fp = { near: 0, far: 0, nearHalfW: 0, farHalfW: 0 };
+    expect(m.groundFootprint(20, 1.6, fp)).toBe(fp);
+    const xz: [number, number] = [0, 0];
+    expect(m.clampTarget(3, 3, fp, xz)).toBe(xz);
+    const sv: [number, number] = [0, 0];
+    expect(m.springStep(0, 0, 1, 0.016, 60, sv)).toBe(sv);
+    const box = { x: 0, z: 0, half: 0 };
+    expect(m.shadowBox(3, 3, fp, box)).toBe(box);
+  });
+});

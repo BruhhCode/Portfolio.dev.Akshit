@@ -32,7 +32,7 @@ export default function GameCanvas() {
       <PerspectiveCamera makeDefault fov={FOV} near={1} far={120} />
       <Lighting tier={tier} />
       <Terrain tier={tier} reducedMotion={reducedMotion} />
-      <Props reducedMotion={reducedMotion} />
+      <Props reducedMotion={reducedMotion} sway={tier.sway} />
       <Buildings />
       <NPCs reducedMotion={reducedMotion} />
       <Player reducedMotion={reducedMotion} />

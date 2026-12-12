@@ -1,16 +1,23 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Outlines } from "@react-three/drei";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { MATS } from "@/data/worldData";
+import type { Vec2 } from "@/utils/grid";
 import { rand } from "@/utils/pixelArtGenerator";
 import { propLayout, tilesWhere, type TreeSpot } from "./layout";
 import { OUTLINE, faceted, toon } from "./materials";
+import { swayMatrix, swayTilt } from "./sway";
 
-type Part = { matrix: THREE.Matrix4; color?: string };
+/** One copy: where it goes, its colour, and for tree crowns the trunk foot it leans about. */
+type Part = {
+  matrix: THREE.Matrix4;
+  color?: string;
+  pivot?: { x: number; z: number; phase: number };
+};
 
 const tmp = new THREE.Object3D();
 function place(
@@ -29,6 +36,9 @@ function place(
   return tmp.matrix.clone();
 }
 
+const TILT = { x: 0, z: 0 };
+const SWAYED = new THREE.Matrix4();
+
 /** Many copies of one shape in one draw call, optionally coloured per copy and outlined. */
 function Instanced({
   geometry,
@@ -36,14 +46,31 @@ function Instanced({
   parts,
   outline = true,
   castShadow = true,
+  sway = false,
 }: {
   geometry: THREE.BufferGeometry;
   color?: string;
   parts: Part[];
   outline?: boolean;
   castShadow?: boolean;
+  /** Lean parts that have a pivot in a gentle breeze. */
+  sway?: boolean;
 }) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  useFrame(({ clock }) => {
+    const mesh = ref.current;
+    if (!sway || !mesh) return;
+    const t = clock.elapsedTime;
+    parts.forEach((p, i) => {
+      if (!p.pivot) return;
+      swayTilt(t, p.pivot.phase, TILT);
+      mesh.setMatrixAt(
+        i,
+        swayMatrix(p.matrix, p.pivot.x, p.pivot.z, TILT, SWAYED),
+      );
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  });
   useLayoutEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
@@ -55,7 +82,8 @@ function Instanced({
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
-  }, [parts]);
+    // Re-run when sway turns off so leaning crowns stand straight again.
+  }, [parts, sway]);
   return (
     <instancedMesh
       ref={ref}
@@ -92,6 +120,7 @@ function treeParts(spots: TreeSpot[]) {
     const s = t.scale;
     const pick = (list: string[], seed: number) =>
       list[Math.floor(rand(x, y, seed) * list.length)];
+    const pivot = { x, z: y, phase: rand(x, y, 21) * Math.PI * 2 };
     trunk.push({
       matrix: place(x, 0.25 * s, y, s, 0.5 * s, s),
       color: "#8a5a34",
@@ -100,6 +129,7 @@ function treeParts(spots: TreeSpot[]) {
       blobs.push({
         matrix: place(x, 0.82 * s, y, 0.56 * s, 0.5 * s, 0.56 * s, t.turn),
         color: pick(LEAF, 1),
+        pivot,
       });
       blobs.push({
         matrix: place(
@@ -112,6 +142,7 @@ function treeParts(spots: TreeSpot[]) {
           t.turn,
         ),
         color: pick(LEAF_LIGHT, 2),
+        pivot,
       });
       blobs.push({
         matrix: place(
@@ -124,27 +155,31 @@ function treeParts(spots: TreeSpot[]) {
           t.turn,
         ),
         color: pick(LEAF_LIGHT, 3),
+        pivot,
       });
     } else {
       const c = pick(PINE, 4);
       cones.push({
         matrix: place(x, 0.7 * s, y, 0.62 * s, 0.75 * s, 0.62 * s, t.turn),
         color: c,
+        pivot,
       });
       cones.push({
         matrix: place(x, 1.12 * s, y, 0.48 * s, 0.65 * s, 0.48 * s, t.turn),
         color: c,
+        pivot,
       });
       cones.push({
         matrix: place(x, 1.5 * s, y, 0.32 * s, 0.55 * s, 0.32 * s, t.turn),
         color: c,
+        pivot,
       });
     }
   }
   return { trunk, blobs, cones };
 }
 
-function Trees() {
+function Trees({ sway }: { sway: boolean }) {
   const parts = useMemo(() => {
     const l = propLayout();
     return { town: treeParts(l.trees), border: treeParts(l.border) };
@@ -152,8 +187,8 @@ function Trees() {
   return (
     <>
       <Instanced geometry={GEO.trunk} parts={parts.town.trunk} />
-      <Instanced geometry={GEO.blob} parts={parts.town.blobs} />
-      <Instanced geometry={GEO.cone} parts={parts.town.cones} />
+      <Instanced geometry={GEO.blob} parts={parts.town.blobs} sway={sway} />
+      <Instanced geometry={GEO.cone} parts={parts.town.cones} sway={sway} />
       {/* The forest beyond the town: no outlines, no shadows, to save work. */}
       <Instanced
         geometry={GEO.trunk}
@@ -280,6 +315,14 @@ function Signs() {
     () => new RoundedBoxGeometry(0.72, 0.42, 0.08, 2, 0.03),
     [],
   );
+  useEffect(
+    () => () => {
+      board.map?.dispose();
+      board.dispose();
+      boardGeo.dispose();
+    },
+    [board, boardGeo],
+  );
   return (
     <>
       {signs.map(({ x, y }) => (
@@ -313,6 +356,7 @@ function Mailbox() {
     () => new RoundedBoxGeometry(0.34, 0.3, 0.5, 3, 0.1),
     [],
   );
+  useEffect(() => () => body.dispose(), [body]);
   if (!at) return null;
   return (
     <group position={[at.x, 0, at.y]}>
@@ -369,7 +413,7 @@ function PostBox() {
 }
 
 /** The glowing orb pedestal on the gym mat: step on it to see the projects. */
-function OrbPedestal({ animate }: { animate: boolean }) {
+function OrbPedestal({ at, animate }: { at: Vec2; animate: boolean }) {
   const orb = useRef<THREE.Group>(null);
   const halo = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
@@ -383,64 +427,68 @@ function OrbPedestal({ animate }: { animate: boolean }) {
     if (m) m.opacity = 0.45 + Math.sin(t * 2.6) * 0.15;
   });
   return (
-    <>
-      {MATS.map(({ at }) => (
-        <group key={`${at.x},${at.y}`} position={[at.x, 0, at.y]}>
-          <mesh
-            material={toon("#c9c3b5")}
-            position={[0, 0.07, 0]}
-            receiveShadow
-            castShadow
-          >
-            <cylinderGeometry args={[0.44, 0.48, 0.14, 6]} />
-            <Outlines thickness={OUTLINE.thickness} color={OUTLINE.color} />
-          </mesh>
-          <mesh material={toon("#f2c14e")} position={[0, 0.145, 0]}>
-            <cylinderGeometry args={[0.32, 0.32, 0.02, 6]} />
-          </mesh>
-          <mesh ref={halo} rotation-x={-Math.PI / 2} position={[0, 0.16, 0]}>
-            <ringGeometry args={[0.36, 0.6, 32]} />
-            <meshBasicMaterial
-              color="#ffe38a"
-              transparent
-              opacity={0.5}
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
-          <group ref={orb} position={[0, 1.3, 0]}>
-            <mesh>
-              <icosahedronGeometry args={[0.15, 2]} />
-              <meshBasicMaterial color="#fff2b8" />
-            </mesh>
-            <mesh>
-              <icosahedronGeometry args={[0.26, 2]} />
-              <meshBasicMaterial
-                color="#ffd45e"
-                transparent
-                opacity={0.35}
-                blending={THREE.AdditiveBlending}
-                depthWrite={false}
-              />
-            </mesh>
-          </group>
-        </group>
-      ))}
-    </>
+    <group position={[at.x, 0, at.y]}>
+      <mesh
+        material={toon("#c9c3b5")}
+        position={[0, 0.07, 0]}
+        receiveShadow
+        castShadow
+      >
+        <cylinderGeometry args={[0.44, 0.48, 0.14, 6]} />
+        <Outlines thickness={OUTLINE.thickness} color={OUTLINE.color} />
+      </mesh>
+      <mesh material={toon("#f2c14e")} position={[0, 0.145, 0]}>
+        <cylinderGeometry args={[0.32, 0.32, 0.02, 6]} />
+      </mesh>
+      <mesh ref={halo} rotation-x={-Math.PI / 2} position={[0, 0.16, 0]}>
+        <ringGeometry args={[0.36, 0.6, 32]} />
+        <meshBasicMaterial
+          color="#ffe38a"
+          transparent
+          opacity={0.5}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      <group ref={orb} position={[0, 1.3, 0]}>
+        <mesh>
+          <icosahedronGeometry args={[0.15, 2]} />
+          <meshBasicMaterial color="#fff2b8" />
+        </mesh>
+        <mesh>
+          <icosahedronGeometry args={[0.26, 2]} />
+          <meshBasicMaterial
+            color="#ffd45e"
+            transparent
+            opacity={0.35}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      </group>
+    </group>
   );
 }
 
 /** Everything that stands on the grass, except buildings and people. */
-export function Props({ reducedMotion }: { reducedMotion: boolean }) {
+export function Props({
+  reducedMotion,
+  sway,
+}: {
+  reducedMotion: boolean;
+  sway: boolean;
+}) {
   return (
     <>
-      <Trees />
+      <Trees sway={sway} />
       <Fences />
       <Flowers />
       <Signs />
       <Mailbox />
       <PostBox />
-      <OrbPedestal animate={!reducedMotion} />
+      {MATS.map(({ at }) => (
+        <OrbPedestal key={`${at.x},${at.y}`} at={at} animate={!reducedMotion} />
+      ))}
     </>
   );
 }

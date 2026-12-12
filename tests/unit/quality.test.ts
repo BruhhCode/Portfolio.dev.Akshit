@@ -32,6 +32,9 @@ describe("pickTier", () => {
       reducedMotion: true,
       cores: 8,
     });
+    expect(calm.level).toBe("low");
+    expect(calm.shadowMapSize).toBe(1024);
+    expect(calm.maxDpr).toBe(1.5);
     expect(calm.sparkles).toBe(false);
     expect(calm.sway).toBe(false);
   });

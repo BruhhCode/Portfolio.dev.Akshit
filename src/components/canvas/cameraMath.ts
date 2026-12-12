@@ -30,20 +30,19 @@ export type Footprint = {
 const SIN = Math.sin(ELEVATION);
 const COS = Math.cos(ELEVATION);
 
-export function groundFootprint(distance: number, aspect: number): Footprint {
-  // Ray through the top (b = 1) or bottom (b = -1) screen edge, hitting y = 0.
-  const hit = (b: number) => {
-    const t = (distance * SIN) / (SIN - b * TAN * COS);
-    return { z: distance * COS - t * (COS + b * TAN * SIN), halfW: t * TAN * aspect };
-  };
-  const top = hit(1);
-  const bottom = hit(-1);
-  return {
-    near: bottom.z,
-    far: -top.z,
-    nearHalfW: bottom.halfW,
-    farHalfW: top.halfW,
-  };
+export function groundFootprint(
+  distance: number,
+  aspect: number,
+  out: Footprint = { near: 0, far: 0, nearHalfW: 0, farHalfW: 0 },
+): Footprint {
+  // Rays through the top (b = 1) and bottom (b = -1) screen edges, hitting y = 0.
+  const tTop = (distance * SIN) / (SIN - TAN * COS);
+  const tBottom = (distance * SIN) / (SIN + TAN * COS);
+  out.near = distance * COS - tBottom * (COS - TAN * SIN);
+  out.far = -(distance * COS - tTop * (COS + TAN * SIN));
+  out.nearHalfW = tBottom * TAN * aspect;
+  out.farHalfW = tTop * TAN * aspect;
+  return out;
 }
 
 /** Widest ground span the forest can hide: the map plus BORDER - 1 rings each side. */
@@ -64,7 +63,12 @@ export function cameraDistance(aspect: number, tilesTall = 14): number {
 }
 
 /** Target range on one axis so [v - before, v + after] stays inside the map; centred if it can't. */
-function clampAxis(v: number, before: number, after: number, size: number): number {
+function clampAxis(
+  v: number,
+  before: number,
+  after: number,
+  size: number,
+): number {
   const lo = before - 0.5;
   const hi = size - 0.5 - after;
   if (lo > hi) return (lo + hi) / 2;
@@ -72,9 +76,26 @@ function clampAxis(v: number, before: number, after: number, size: number): numb
 }
 
 /** Keep the camera target where the real view stays inside the map; centre it when the map is smaller. */
-export function clampTarget(x: number, z: number, fp: Footprint): [number, number] {
+export function clampTarget(
+  x: number,
+  z: number,
+  fp: Footprint,
+  out: [number, number] = [0, 0],
+): [number, number] {
   const halfW = Math.max(fp.farHalfW, fp.nearHalfW);
-  return [clampAxis(x, halfW, halfW, MAP_W), clampAxis(z, fp.far, fp.near, MAP_H)];
+  out[0] = clampAxis(x, halfW, halfW, MAP_W);
+  out[1] = clampAxis(z, fp.far, fp.near, MAP_H);
+  return out;
+}
+
+/** True when the camera's goal jumped further than a walk can move it (fast travel): cut, don't pan. */
+export function shouldSnap(
+  fromX: number,
+  fromZ: number,
+  toX: number,
+  toZ: number,
+): boolean {
+  return Math.abs(toX - fromX) > 2 || Math.abs(toZ - fromZ) > 2;
 }
 
 /** Ground square the sun's shadow map must cover: centred on the view, reaching every corner. */
@@ -82,11 +103,14 @@ export function shadowBox(
   tx: number,
   tz: number,
   fp: Footprint,
+  out: { x: number; z: number; half: number } = { x: 0, z: 0, half: 0 },
 ): { x: number; z: number; half: number } {
-  const z = tz + (fp.near - fp.far) / 2;
   const halfD = (fp.near + fp.far) / 2;
   const radius = Math.hypot(Math.max(fp.farHalfW, fp.nearHalfW), halfD);
-  return { x: Math.round(tx), z: Math.round(z), half: Math.ceil(radius) + 2 };
+  out.x = Math.round(tx);
+  out.z = Math.round(tz + (fp.near - fp.far) / 2);
+  out.half = Math.ceil(radius) + 2;
+  return out;
 }
 
 /** One step of a critically damped spring (exact solution): smooth, and never overshoots from rest. */
@@ -96,10 +120,13 @@ export function springStep(
   goal: number,
   dt: number,
   stiffness = 60,
+  out: [number, number] = [0, 0],
 ): [number, number] {
   const w = Math.sqrt(stiffness);
   const x = pos - goal;
   const e = Math.exp(-w * dt);
   const k = (vel + w * x) * dt;
-  return [goal + (x + k) * e, (vel - w * k) * e];
+  out[0] = goal + (x + k) * e;
+  out[1] = (vel - w * k) * e;
+  return out;
 }

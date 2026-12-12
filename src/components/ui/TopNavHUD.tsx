@@ -91,7 +91,7 @@ export function TopNavHUD() {
           }}
           aria-pressed={!isMuted}
           aria-label="Audio"
-          className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink/25 text-ink ring-2 ring-white transition-colors sm:ml-1 sm:size-10 hover:bg-ink hover:text-white aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+          className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-ink/25 text-ink ring-2 ring-white transition-colors sm:ml-1 hover:bg-ink hover:text-white aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
         >
           <SpeakerIcon on={!isMuted} />
         </button>

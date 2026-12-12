@@ -9,6 +9,14 @@ import { rand } from "@/utils/pixelArtGenerator";
 import { propLayout } from "./layout";
 import { toon } from "./materials";
 import type { Tier } from "./quality";
+import {
+  LEVELS,
+  POND_MASK_GLSL,
+  makePondMask,
+  pondBox,
+  pondRect,
+  type PondBox,
+} from "./pondMask";
 
 const PX = 16;
 const PATH_H = 0.05;
@@ -78,16 +86,60 @@ function makeDirtTexture(): THREE.CanvasTexture {
   return t;
 }
 
-function Ground() {
-  const grass = useMemo(() => makeGrassTexture(), []);
-  const material = useMemo(
-    () =>
-      new THREE.MeshToonMaterial({
-        map: grass,
-        gradientMap: toon("#fff").gradientMap,
-      }),
-    [grass],
+/** A flat square ring: 20 tiles of forest floor around the town, open over the town itself. */
+function forestRing(): THREE.ShapeGeometry {
+  const ow = MAP_W / 2 + 20;
+  const oh = MAP_H / 2 + 20;
+  const shape = new THREE.Shape()
+    .moveTo(-ow, -oh)
+    .lineTo(ow, -oh)
+    .lineTo(ow, oh)
+    .lineTo(-ow, oh)
+    .closePath();
+  const iw = MAP_W / 2;
+  const ih = MAP_H / 2;
+  shape.holes.push(
+    new THREE.Path()
+      .moveTo(-iw, -ih)
+      .lineTo(-iw, ih)
+      .lineTo(iw, ih)
+      .lineTo(iw, -ih)
+      .closePath(),
   );
+  return new THREE.ShapeGeometry(shape);
+}
+
+type PondMask = { mask: THREE.Texture; rect: THREE.Vector4; box: PondBox };
+
+/** Grass with the pond's shape cut out of it, so the water can sit lower. */
+function Ground({ pond }: { pond: PondMask }) {
+  const grass = useMemo(() => makeGrassTexture(), []);
+  const ring = useMemo(() => forestRing(), []);
+  useEffect(() => () => ring.dispose(), [ring]);
+  const material = useMemo(() => {
+    const m = new THREE.MeshToonMaterial({
+      map: grass,
+      gradientMap: toon("#fff").gradientMap,
+    });
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uPondMask = { value: pond.mask };
+      shader.uniforms.uPondRect = { value: pond.rect };
+      shader.vertexShader = shader.vertexShader
+        .replace("void main() {", "varying vec3 vGroundWorld;\nvoid main() {")
+        .replace(
+          "#include <project_vertex>",
+          "#include <project_vertex>\nvGroundWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;",
+        );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "void main() {",
+        `varying vec3 vGroundWorld;
+${POND_MASK_GLSL}
+void main() {
+  if (pondMaskAt(vGroundWorld) >= ${LEVELS.waterCut.toFixed(2)}) discard;`,
+      );
+    };
+    return m;
+  }, [grass, pond]);
   useEffect(
     () => () => {
       grass.dispose();
@@ -105,15 +157,15 @@ function Ground() {
       >
         <planeGeometry args={[MAP_W, MAP_H]} />
       </mesh>
-      {/* Forest floor beyond the town, under the border trees. */}
+      {/* Forest floor beyond the town, under the border trees. A ring, so it never covers the
+          sunken pond. */}
       <mesh
+        geometry={ring}
         material={toon("#3d7a3a")}
         rotation-x={-Math.PI / 2}
         position={[MAP_W / 2 - 0.5, -0.02, MAP_H / 2 - 0.5]}
         receiveShadow
-      >
-        <planeGeometry args={[MAP_W + 40, MAP_H + 40]} />
-      </mesh>
+      />
     </>
   );
 }
@@ -168,13 +220,27 @@ const WATER_VERT = /* glsl */ `
   }
 `;
 
+const BANK_FRAG = /* glsl */ `
+  uniform sampler2D uMask;
+  varying vec2 vUv;
+  void main() {
+    float m = texture2D(uMask, vUv).r;
+    if (m < ${LEVELS.bankCut.toFixed(2)}) discard;
+    // Lighter at the shore wall, darker under the water.
+    // Packed earth, darker deeper in, like a shaded bank.
+    vec3 col = mix(vec3(0.55, 0.40, 0.25), vec3(0.36, 0.25, 0.15), smoothstep(${LEVELS.bankCut.toFixed(2)}, ${LEVELS.waterCut.toFixed(2)}, m));
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
 const WATER_FRAG = /* glsl */ `
   uniform sampler2D uMask;
   uniform float uTime;
   varying vec2 vUv;
   void main() {
     float m = texture2D(uMask, vUv).r;
-    if (m < 0.42) discard;
+    if (m < ${LEVELS.waterCut.toFixed(2)}) discard;
     float inner = smoothstep(0.42, 0.8, m);
     vec3 deep = vec3(0.20, 0.50, 0.86);
     vec3 shallow = vec3(0.40, 0.74, 0.96);
@@ -189,62 +255,57 @@ const WATER_FRAG = /* glsl */ `
   }
 `;
 
-/** The pond: a soft-edged shader surface with rings of foam moving toward the shore. */
-function Pond({ animate }: { animate: boolean }) {
-  const water = useMemo(() => propLayout().water, []);
-  const box = useMemo(() => {
-    const xs = water.map((w) => w.x);
-    const ys = water.map((w) => w.y);
-    return {
-      x0: Math.min(...xs) - 1,
-      x1: Math.max(...xs) + 1,
-      y0: Math.min(...ys) - 1,
-      y1: Math.max(...ys) + 1,
-    };
-  }, [water]);
-  const material = useMemo(() => {
-    const S = 8;
-    const w = box.x1 - box.x0 + 1;
-    const h = box.y1 - box.y0 + 1;
-    const c = canvas(w * S, h * S);
-    const g = c.getContext("2d")!;
-    g.filter = "blur(3px)";
-    g.fillStyle = "#fff";
-    for (const t of water)
-      g.fillRect((t.x - box.x0) * S, (t.y - box.y0) * S, S, S);
-    const mask = new THREE.CanvasTexture(c);
-    mask.minFilter = THREE.LinearFilter;
-    return new THREE.ShaderMaterial({
-      uniforms: { uMask: { value: mask }, uTime: { value: 0 } },
-      vertexShader: WATER_VERT,
-      fragmentShader: WATER_FRAG,
-    });
-  }, [box, water]);
-  const mesh = useRef<THREE.Mesh>(null);
-
+/** The pond, sunk below the grass: an earth bank, then a soft-edged water surface with rings of
+ * foam moving toward the shore. */
+function Pond({ pond, animate }: { pond: PondMask; animate: boolean }) {
+  const { water, bank } = useMemo(
+    () => ({
+      water: new THREE.ShaderMaterial({
+        uniforms: { uMask: { value: pond.mask }, uTime: { value: 0 } },
+        vertexShader: WATER_VERT,
+        fragmentShader: WATER_FRAG,
+      }),
+      bank: new THREE.ShaderMaterial({
+        uniforms: { uMask: { value: pond.mask } },
+        vertexShader: WATER_VERT,
+        fragmentShader: BANK_FRAG,
+      }),
+    }),
+    [pond],
+  );
   useEffect(
     () => () => {
-      (material.uniforms.uMask.value as THREE.Texture).dispose();
-      material.dispose();
+      water.dispose();
+      bank.dispose();
     },
-    [material],
+    [water, bank],
   );
+  const surface = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
-    const m = mesh.current?.material as THREE.ShaderMaterial | undefined;
+    const m = surface.current?.material as THREE.ShaderMaterial | undefined;
     if (m && animate) m.uniforms.uTime.value = clock.elapsedTime;
   });
 
-  const w = box.x1 - box.x0 + 1;
-  const h = box.y1 - box.y0 + 1;
+  const { x, y: z, z: w, w: h } = pond.rect;
+  const centre = [x + w / 2, 0, z + h / 2] as const;
   return (
-    <mesh
-      ref={mesh}
-      material={material}
-      rotation-x={-Math.PI / 2}
-      position={[box.x0 + w / 2 - 0.5, 0.02, box.y0 + h / 2 - 0.5]}
-    >
-      <planeGeometry args={[w, h]} />
-    </mesh>
+    <>
+      <mesh
+        material={bank}
+        rotation-x={-Math.PI / 2}
+        position={[centre[0], LEVELS.bank, centre[2]]}
+      >
+        <planeGeometry args={[w, h]} />
+      </mesh>
+      <mesh
+        ref={surface}
+        material={water}
+        rotation-x={-Math.PI / 2}
+        position={[centre[0], LEVELS.water, centre[2]]}
+      >
+        <planeGeometry args={[w, h]} />
+      </mesh>
+    </>
   );
 }
 
@@ -256,11 +317,17 @@ export function Terrain({
   tier: Tier;
   reducedMotion: boolean;
 }) {
+  const pond = useMemo<PondMask>(() => {
+    const water = propLayout().water;
+    const box = pondBox(water);
+    return { mask: makePondMask(water, box), rect: pondRect(box), box };
+  }, []);
+  useEffect(() => () => pond.mask.dispose(), [pond]);
   return (
     <>
-      <Ground />
+      <Ground pond={pond} />
       <Paths />
-      <Pond animate={!reducedMotion} />
+      <Pond pond={pond} animate={!reducedMotion} />
       {tier.sparkles && (
         <Sparkles
           count={70}

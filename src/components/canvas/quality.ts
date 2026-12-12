@@ -1,4 +1,4 @@
-/** How much the scene draws. Phones and small CPUs get the light tier. */
+/** How much the scene draws. Phones, small CPUs and reduced motion get the light tier. */
 export type Tier = {
   level: "high" | "low";
   shadowMapSize: 2048 | 1024;
@@ -12,7 +12,7 @@ export function pickTier(env: {
   reducedMotion: boolean;
   cores: number;
 }): Tier {
-  const low = env.coarsePointer || env.cores <= 4;
+  const low = env.coarsePointer || env.reducedMotion || env.cores <= 4;
   return {
     level: low ? "low" : "high",
     shadowMapSize: low ? 1024 : 2048,

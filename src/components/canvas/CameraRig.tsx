@@ -16,6 +16,7 @@ import {
 import { playerWorld, viewFocus } from "./shared";
 import { useGameStore } from "@/store/useGameStore";
 import { MAP_H, MAP_W } from "@/data/worldData";
+import { ROOM_H, ROOM_W } from "@/data/interiors";
 
 const DIR = new THREE.Vector3(0, Math.sin(ELEVATION), Math.cos(ELEVATION));
 
@@ -40,7 +41,7 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 /** Follows the player on a soft spring, cuts straight to fast-travel spots, and keeps the view in the town. */
 export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   const s = useRef({ x: 0, z: 0, vx: 0, vz: 0, gx: 0, gz: 0, ready: false });
-  const view = useRef({ aspect: 0, distance: 0 });
+  const view = useRef({ aspect: 0, distance: 0, place: "" });
   const look = useRef(new THREE.Vector3());
   // 0 = title orbit, 1 = following the player; it climbs over SWOOP_S once the game starts.
   const intro = useRef({ angle: 0.6, blend: 0, seen: false, startAt: -1 });
@@ -49,15 +50,27 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
     const dt = Math.min(rawDt, 0.1);
     const v = view.current;
     const aspect = size.width / size.height;
-    if (aspect !== v.aspect) {
+    const place = useGameStore.getState().place;
+    const inside = place !== "town";
+    const moved = place !== v.place;
+    if (aspect !== v.aspect || moved) {
       v.aspect = aspect;
-      v.distance = cameraDistance(aspect);
+      v.place = place;
+      // Rooms are small: come in closer and keep the whole room in view where it fits.
+      v.distance = cameraDistance(aspect, inside ? 9 : undefined);
       groundFootprint(v.distance, aspect, FP);
     }
-    const [gx, gz] = clampTarget(playerWorld.x, playerWorld.z, FP, GOAL);
+    const [gx, gz] = inside
+      ? clampTarget(playerWorld.x, playerWorld.z, FP, GOAL, ROOM_W, ROOM_H)
+      : clampTarget(playerWorld.x, playerWorld.z, FP, GOAL);
 
     const st = s.current;
-    if (!st.ready || reducedMotion || shouldSnap(st.gx, st.gz, gx, gz)) {
+    if (
+      !st.ready ||
+      moved ||
+      reducedMotion ||
+      shouldSnap(st.gx, st.gz, gx, gz)
+    ) {
       st.x = gx;
       st.z = gz;
       st.vx = st.vz = 0;

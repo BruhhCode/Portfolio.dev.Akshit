@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
-import { INTERACTABLES, NPCS, BUILDINGS, type Npc } from "@/data/worldData";
-import { useGameStore, isLocked, npcAt } from "@/store/useGameStore";
-import { ahead, sameTile } from "@/utils/grid";
+import { NPCS, BUILDINGS, type Npc } from "@/data/worldData";
+import { useGameStore, isLocked, thingAt } from "@/store/useGameStore";
+import { ahead, type Vec2 } from "@/utils/grid";
 import { makeBubbleTexture } from "@/utils/pixelArtGenerator";
 import { Chibi, type ChibiPose } from "./Chibi";
 import { FACING_YAW, stepPhase } from "./limbs";
@@ -51,15 +51,17 @@ function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
 }
 
 /** Heights above the ground where the "!" floats for each kind of thing. */
-function hintHeight(x: number, y: number, npc: boolean): number {
-  if (npc) return 1.95;
+function hintHeight({ x, y }: Vec2, kind: "npc" | "thing" | "object"): number {
+  if (kind === "npc") return 1.95;
+  // Room furniture carries a name sign; the bubble sits above it.
+  if (kind === "object") return 2.15;
   const b = BUILDINGS.find((b) => b.door.x === x && b.door.y === y);
   if (b) return 1.55;
   return 1.25;
 }
 
 /** A "!" bubble over whatever the player is facing and can use. Always faces the camera. */
-function InteractHint({ reducedMotion }: { reducedMotion: boolean }) {
+export function InteractHint({ reducedMotion }: { reducedMotion: boolean }) {
   const texture = useMemo(() => makeBubbleTexture(), []);
   const material = useMemo(
     () => new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5 }),
@@ -80,19 +82,11 @@ function InteractHint({ reducedMotion }: { reducedMotion: boolean }) {
     if (!g) return;
     const s = useGameStore.getState();
     const target = ahead(s.pos, s.facing);
-    const npc = npcAt(s, target) !== undefined;
-    const usable =
-      !s.moving &&
-      !isLocked(s) &&
-      (npc || INTERACTABLES.some((i) => sameTile(i.at, target)));
-    g.visible = usable;
-    if (!usable) return;
+    const hit = s.moving || isLocked(s) ? undefined : thingAt(s, target);
+    g.visible = hit !== undefined;
+    if (!hit) return;
     const bob = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 5) * 0.05;
-    g.position.set(
-      target.x,
-      hintHeight(target.x, target.y, npc) + bob,
-      target.y,
-    );
+    g.position.set(target.x, hintHeight(target, hit.kind) + bob, target.y);
   });
 
   return (
@@ -120,7 +114,6 @@ export function NPCs({ reducedMotion }: { reducedMotion: boolean }) {
       {NPCS.map((n) => (
         <Person key={n.id} npc={n} reducedMotion={reducedMotion} />
       ))}
-      <InteractHint reducedMotion={reducedMotion} />
     </>
   );
 }

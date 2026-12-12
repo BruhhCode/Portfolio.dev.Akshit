@@ -72,4 +72,11 @@ describe("camera jumps", () => {
     const box = { x: 0, z: 0, half: 0 };
     expect(m.shadowBox(3, 3, fp, box)).toBe(box);
   });
+  it("clampTarget centres a small room", () => {
+    const fp = groundFootprint(cameraDistance(16 / 9, 9), 16 / 9);
+    // The visible ground (target - far .. target + near) is centred on the room.
+    const [cx, cz] = clampTarget(1, 5, fp, [0, 0], 10, 7);
+    expect(cx).toBe(4.5);
+    expect((cz - fp.far + cz + fp.near) / 2).toBeCloseTo(3);
+  });
 });

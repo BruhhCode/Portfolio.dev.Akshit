@@ -10,7 +10,9 @@ import { Lighting } from "./Lighting";
 import { detectTier } from "./quality";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
-import { NPCs } from "./NPC";
+import { InteractHint, NPCs } from "./NPC";
+import { Room } from "./Room";
+import { useGameStore } from "@/store/useGameStore";
 import { Player } from "./Player";
 import { Critters } from "./Critters";
 import { Decor } from "./Decor";
@@ -22,6 +24,7 @@ import { Terrain } from "./Terrain";
 export default function GameCanvas() {
   const reducedMotion = useReducedMotion() ?? false;
   const tier = useMemo(() => detectTier(reducedMotion), [reducedMotion]);
+  const place = useGameStore((s) => s.place);
 
   return (
     <Canvas
@@ -31,16 +34,26 @@ export default function GameCanvas() {
       aria-hidden
       className="touch-none"
     >
-      <color attach="background" args={["#3d7a3a"]} />
+      <color
+        attach="background"
+        args={[place === "town" ? "#3d7a3a" : "#1d2233"]}
+      />
       <PerspectiveCamera makeDefault fov={FOV} near={1} far={120} />
       <Lighting tier={tier} />
-      <Terrain tier={tier} reducedMotion={reducedMotion} />
-      <Props reducedMotion={reducedMotion} sway={tier.sway} />
-      <Decor tier={tier} />
-      <Critters tier={tier} reducedMotion={reducedMotion} />
-      <Buildings />
-      <DoorArrows reducedMotion={reducedMotion} />
-      <NPCs reducedMotion={reducedMotion} />
+      {place === "town" ? (
+        <>
+          <Terrain tier={tier} reducedMotion={reducedMotion} />
+          <Props reducedMotion={reducedMotion} sway={tier.sway} />
+          <Decor tier={tier} />
+          <Critters tier={tier} reducedMotion={reducedMotion} />
+          <Buildings />
+          <DoorArrows reducedMotion={reducedMotion} />
+          <NPCs reducedMotion={reducedMotion} />
+        </>
+      ) : (
+        <Room id={place} />
+      )}
+      <InteractHint reducedMotion={reducedMotion} />
       <Player reducedMotion={reducedMotion} />
       <CameraRig reducedMotion={reducedMotion} />
     </Canvas>

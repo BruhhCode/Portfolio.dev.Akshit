@@ -81,10 +81,12 @@ export function clampTarget(
   z: number,
   fp: Footprint,
   out: [number, number] = [0, 0],
+  w = MAP_W,
+  h = MAP_H,
 ): [number, number] {
   const halfW = Math.max(fp.farHalfW, fp.nearHalfW);
-  out[0] = clampAxis(x, halfW, halfW, MAP_W);
-  out[1] = clampAxis(z, fp.far, fp.near, MAP_H);
+  out[0] = clampAxis(x, halfW, halfW, w);
+  out[1] = clampAxis(z, fp.far, fp.near, h);
   return out;
 }
 

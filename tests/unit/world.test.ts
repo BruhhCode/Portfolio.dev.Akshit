@@ -13,6 +13,7 @@ import {
   tileAt,
 } from "@/data/worldData";
 import { DIRS, ahead, sameTile, type Vec2 } from "@/utils/grid";
+import { INTERIORS } from "@/data/interiors";
 
 const key = (p: Vec2) => `${p.x},${p.y}`;
 
@@ -76,7 +77,7 @@ describe("world data", () => {
       const target = ahead(spot.at, spot.facing);
       const hit = INTERACTABLES.find((i) => sameTile(i.at, target));
       expect(hit, modal).toBeDefined();
-      expect(hit!.action.modal, modal).toBe(modal);
+      expect(INTERIORS[hit!.action.enter!].section, modal).toBe(modal);
     }
   });
 
@@ -162,5 +163,24 @@ describe("decor and areas", () => {
     expect(areaAt({ x: 12, y: 10 })).toBe("Main Street");
     expect(areaAt({ x: 5, y: 17 })).toBe("Tech Mart");
     expect(areaAt({ x: 18, y: 17 })).toBe("Pond Side");
+  });
+});
+
+describe("post office and doors", () => {
+  it("post office door is reachable and fast travel faces it", () => {
+    expect(FAST_TRAVEL.contact).toEqual({ at: { x: 14, y: 15 }, facing: "up" });
+    expect(reachable(SPAWN).has(key(FAST_TRAVEL.contact.at))).toBe(true);
+    expect(
+      BUILDINGS.some(
+        (b) => b.id === "post" && sameTile(b.door, { x: 14, y: 14 }),
+      ),
+    ).toBe(true);
+  });
+
+  it("doors enter their building", () => {
+    for (const b of BUILDINGS) {
+      const door = INTERACTABLES.find((i) => sameTile(i.at, b.door));
+      expect(door?.action.enter, b.id).toBe(b.id);
+    }
   });
 });

@@ -16,6 +16,7 @@ const ROOF: Record<RoofColor, string> = {
   blue: "#2f62b3",
   green: "#3c9a4f",
   orange: "#e07a2f",
+  teal: "#2fa39a",
 };
 
 /** Paint the town as a flat map, `px` canvas pixels per tile. Buildings show their roof colour. */

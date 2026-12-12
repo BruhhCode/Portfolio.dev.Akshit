@@ -52,6 +52,7 @@ export const ROOFS = {
   blue: { base: "#4a7ad8", light: "#7ea6f2", dark: "#2f56a8" },
   green: { base: "#4ea45e", light: "#80c888", dark: "#357a44" },
   orange: { base: "#e6863a", light: "#f8b070", dark: "#b0602a" },
+  teal: { base: "#2fa39a", light: "#62cbc0", dark: "#1f7a73" },
 } as const;
 
 export type Look = {

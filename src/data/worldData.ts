@@ -23,8 +23,8 @@ export const TILE_ROWS: readonly string[] = [
   "T.====================TT",
   "T.====================rT",
   "TT.......s.==....n.,,..T",
-  "TT......T..==.........TT",
-  "T..BBBBBc..==..,,fffffTT",
+  "TT......T..==BBBB.....TT",
+  "T..BBBBBc..==BDBBfffffTT",
   "Tr.BBBBBc..==......~~..T",
   "T..BBDBB..l==.....~~~~.T",
   "T...s========...p.kk~~.T",
@@ -43,8 +43,8 @@ export const MAP_H = 24;
 export type Section = "about" | "projects" | "skills" | "contact" | "lab";
 /** Any window: a section, or the Town Map. */
 export type ModalId = Section | "map" | null;
-export type Landmark = "house" | "cottage" | "gym" | "mart";
-export type RoofColor = "red" | "blue" | "green" | "orange";
+export type Landmark = "house" | "cottage" | "gym" | "mart" | "post";
+export type RoofColor = "red" | "blue" | "green" | "orange" | "teal";
 
 export function tileAt(p: Vec2): string {
   if (!inBounds(p, MAP_W, MAP_H)) return "T";
@@ -109,9 +109,25 @@ export const BUILDINGS: readonly Building[] = [
     label: "TECH MART",
     door: { x: 5, y: 16 },
   },
+  {
+    id: "post",
+    x: 13,
+    y: 13,
+    w: 4,
+    d: 2,
+    h: 1.75,
+    roof: "teal",
+    label: "POST OFFICE",
+    door: { x: 14, y: 14 },
+  },
 ];
 
-export type Action = { dialogue?: readonly string[]; modal?: Section };
+export type Action = {
+  dialogue?: readonly string[];
+  modal?: Section;
+  /** Walk into this building. */
+  enter?: Landmark;
+};
 
 export type Interactable = {
   id: string;
@@ -125,10 +141,7 @@ export const INTERACTABLES: readonly Interactable[] = [
     id: "house-door",
     at: { x: 3, y: 5 },
     kind: "door",
-    action: {
-      dialogue: ["Home sweet home. Akshit's whole story is inside."],
-      modal: "about",
-    },
+    action: { enter: "house" },
   },
   {
     id: "mailbox",
@@ -141,7 +154,7 @@ export const INTERACTABLES: readonly Interactable[] = [
         "I studied Computer Science (Data Science) at DIT University, Dehradun, and graduated in 2026.",
         "Since January 2026 I've built AI products and automations at IBRA Digital Group.",
         "AI writes much of my code. I own the design, the architecture and the tests.",
-        "I'm open to full-time roles and freelance projects. The post box by the pond reaches me!",
+        "I'm open to full-time roles and freelance projects. The Post Office by the pond reaches me!",
       ],
     },
   },
@@ -149,30 +162,31 @@ export const INTERACTABLES: readonly Interactable[] = [
     id: "cottage-door",
     at: { x: 10, y: 4 },
     kind: "door",
-    action: {
-      dialogue: [
-        "DEV LAB. A note on the door: Work in progress. Mind the wet paint.",
-      ],
-      modal: "lab",
-    },
+    action: { enter: "cottage" },
   },
   {
     id: "gym-door",
     at: { x: 17, y: 6 },
     kind: "door",
-    action: { modal: "projects" },
+    action: { enter: "gym" },
   },
   {
     id: "mart-door",
     at: { x: 5, y: 16 },
     kind: "door",
-    action: { modal: "skills" },
+    action: { enter: "mart" },
   },
   {
     id: "post-box",
     at: { x: 16, y: 17 },
     kind: "post",
-    action: { modal: "contact" },
+    action: { dialogue: ["Letters go in the Post Office next door."] },
+  },
+  {
+    id: "post-door",
+    at: { x: 14, y: 14 },
+    kind: "door",
+    action: { enter: "post" },
   },
   {
     id: "town-sign",
@@ -286,8 +300,8 @@ export const SPAWN: Vec2 = { x: 4, y: 7 };
 export const SPAWN_FACING: Dir = "down";
 
 /** Steps onto these tiles open a section. */
-export const MATS: readonly { at: Vec2; modal: Section }[] = [
-  { at: { x: 17, y: 7 }, modal: "projects" },
+export const MATS: readonly { at: Vec2; enter: Landmark }[] = [
+  { at: { x: 17, y: 7 }, enter: "gym" },
 ];
 
 /** Where fast travel puts the player: in front of the landmark, facing it. */
@@ -295,7 +309,7 @@ export const FAST_TRAVEL: Record<Section, { at: Vec2; facing: Dir }> = {
   about: { at: { x: 3, y: 6 }, facing: "up" },
   projects: { at: { x: 17, y: 7 }, facing: "up" },
   skills: { at: { x: 5, y: 17 }, facing: "up" },
-  contact: { at: { x: 16, y: 18 }, facing: "up" },
+  contact: { at: { x: 14, y: 15 }, facing: "up" },
   lab: { at: { x: 10, y: 5 }, facing: "up" },
 };
 

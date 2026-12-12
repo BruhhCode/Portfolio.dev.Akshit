@@ -10,6 +10,7 @@ export const profile = {
   availability: "Open to full-time roles & freelance projects",
   languages: ["English", "Hindi", "Punjabi"],
   linkedin: "https://www.linkedin.com/in/akshit-sharma-b29788267/",
+  github: "https://github.com/akshits055",
   education: {
     degree: "B.Tech, Computer Science & Engineering (Data Science)",
     school: "DIT University, Dehradun",

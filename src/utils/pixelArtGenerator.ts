@@ -198,6 +198,13 @@ type WallStyle = {
 };
 
 export const WALLS: Record<Building["id"], WallStyle> = {
+  post: {
+    wall: "#f4ecdc",
+    line: "#ddd0b6",
+    trim: "#1f7a73",
+    door: "wood",
+    board: "#1f7a73",
+  },
   house: { wall: "#f6e8c8", line: "#e2cfa4", trim: "#b98a56", door: "wood" },
   cottage: { wall: "#d8a46a", line: "#b88450", trim: "#8a5a2e", door: "wood" },
   gym: {

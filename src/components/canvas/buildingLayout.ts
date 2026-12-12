@@ -28,3 +28,20 @@ export function facade(b: Building): Facade {
   }
   return { door, board, windows };
 }
+
+/** Top centre of the house chimney in world units, where smoke starts. */
+export function chimneyTop(b: {
+  x: number;
+  y: number;
+  w: number;
+  d: number;
+  h: number;
+}): { x: number; y: number; z: number } {
+  const rise = Math.min(b.d * 0.34, 0.95);
+  const bodyD = b.d - 0.12;
+  return {
+    x: b.x + b.w / 2 - 0.5 + b.w / 4,
+    y: b.h + rise * 0.75 + 0.35,
+    z: b.y + b.d / 2 - 0.5 - bodyD / 5,
+  };
+}

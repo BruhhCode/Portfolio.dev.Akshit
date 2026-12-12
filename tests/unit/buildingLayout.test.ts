@@ -31,3 +31,15 @@ describe("building facades", () => {
     }
   });
 });
+
+describe("chimney", () => {
+  it("chimney smoke starts on top of the house chimney", async () => {
+    const { chimneyTop } = await import("@/components/canvas/buildingLayout");
+    const { BUILDINGS } = await import("@/data/worldData");
+    const house = BUILDINGS.find((b) => b.id === "house")!;
+    const top = chimneyTop(house);
+    expect(top.x).toBeCloseTo(4.5);
+    expect(top.z).toBeCloseTo(3.424);
+    expect(top.y).toBeCloseTo(3.0625);
+  });
+});

@@ -5,14 +5,20 @@ import { useFrame } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
 import { INTERACTABLES, NPCS, BUILDINGS, type Npc } from "@/data/worldData";
-import { useGameStore, isLocked } from "@/store/useGameStore";
+import { useGameStore, isLocked, npcAt } from "@/store/useGameStore";
 import { ahead, sameTile } from "@/utils/grid";
 import { makeBubbleTexture } from "@/utils/pixelArtGenerator";
 import { Chibi, type ChibiPose } from "./Chibi";
-import { FACING_YAW } from "./limbs";
+import { FACING_YAW, stepPhase } from "./limbs";
 import { BlobShadow } from "./Player";
 
+/** How long a townsperson takes to step one tile: a stroll, slower than the player. */
+const NPC_STEP_MS = 420;
+
+/** A townsperson: walks between tiles like the player, limbs swinging, and faces whoever talks. */
 function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const step = useRef({ id: 0, start: 0 });
   const pose = useRef<ChibiPose>({
     yaw: FACING_YAW[npc.facing],
     phase: 0,
@@ -20,10 +26,24 @@ function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
     idleBob: npc.at.x * 1.7,
   });
   useFrame(() => {
-    pose.current.yaw = FACING_YAW[useGameStore.getState().npcFacing[npc.id]];
+    const s = useGameStore.getState();
+    const me = s.npcs[npc.id];
+    const now = performance.now();
+    if (me.stepId !== step.current.id) {
+      step.current.id = me.stepId;
+      step.current.start = now;
+    }
+    const t = Math.min(1, (now - step.current.start) / NPC_STEP_MS);
+    const x = me.prev.x + (me.pos.x - me.prev.x) * t;
+    const z = me.prev.y + (me.pos.y - me.prev.y) * t;
+    group.current?.position.set(x, 0, z);
+    const p = pose.current;
+    p.yaw = FACING_YAW[s.npcFacing[npc.id]];
+    p.moving = t < 1 && !reducedMotion;
+    p.phase = stepPhase(t, me.stepId);
   });
   return (
-    <group position={[npc.at.x, 0, npc.at.y]}>
+    <group ref={group} position={[npc.at.x, 0, npc.at.y]}>
       <BlobShadow />
       <Chibi id={npc.id} pose={pose} sway={!reducedMotion} />
     </group>
@@ -31,8 +51,8 @@ function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
 }
 
 /** Heights above the ground where the "!" floats for each kind of thing. */
-function hintHeight(x: number, y: number): number {
-  if (NPCS.some((n) => n.at.x === x && n.at.y === y)) return 1.95;
+function hintHeight(x: number, y: number, npc: boolean): number {
+  if (npc) return 1.95;
   const b = BUILDINGS.find((b) => b.door.x === x && b.door.y === y);
   if (b) return 1.55;
   return 1.25;
@@ -60,15 +80,19 @@ function InteractHint({ reducedMotion }: { reducedMotion: boolean }) {
     if (!g) return;
     const s = useGameStore.getState();
     const target = ahead(s.pos, s.facing);
+    const npc = npcAt(s, target) !== undefined;
     const usable =
       !s.moving &&
       !isLocked(s) &&
-      (NPCS.some((n) => sameTile(n.at, target)) ||
-        INTERACTABLES.some((i) => sameTile(i.at, target)));
+      (npc || INTERACTABLES.some((i) => sameTile(i.at, target)));
     g.visible = usable;
     if (!usable) return;
     const bob = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 5) * 0.05;
-    g.position.set(target.x, hintHeight(target.x, target.y) + bob, target.y);
+    g.position.set(
+      target.x,
+      hintHeight(target.x, target.y, npc) + bob,
+      target.y,
+    );
   });
 
   return (
@@ -83,6 +107,14 @@ function InteractHint({ reducedMotion }: { reducedMotion: boolean }) {
 }
 
 export function NPCs({ reducedMotion }: { reducedMotion: boolean }) {
+  // Each townsperson takes a step every couple of seconds, out of step with the others.
+  useEffect(() => {
+    if (reducedMotion) return;
+    const timers = NPCS.map((n, i) =>
+      setInterval(() => useGameStore.getState().npcTick(n.id), 1900 + i * 530),
+    );
+    return () => timers.forEach(clearInterval);
+  }, [reducedMotion]);
   return (
     <>
       {NPCS.map((n) => (

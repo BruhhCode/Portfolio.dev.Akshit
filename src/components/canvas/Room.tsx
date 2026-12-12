@@ -255,7 +255,7 @@ function Sign({ o, color }: { o: RoomObject; color: string }) {
   const text = signText(detailTitle(o.detail));
   const tex = useMemo(() => makeLabelTexture(text, color), [text, color]);
   const mat = useMemo(
-    () => new THREE.MeshBasicMaterial({ map: tex, transparent: true }),
+    () => new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false }),
     [tex],
   );
   useEffect(
@@ -266,10 +266,11 @@ function Sign({ o, color }: { o: RoomObject; color: string }) {
     [tex, mat],
   );
   const w = (text.length * 4 + 5) / 9;
-  const scale = 0.22;
+  // Long names shrink so a sign never reaches past its neighbours.
+  const scale = Math.min(0.22, 1.7 / w);
   return (
     <Billboard position={[o.at.x, 1.75, o.at.y]}>
-      <mesh material={mat}>
+      <mesh material={mat} renderOrder={10}>
         <planeGeometry args={[w * scale, scale]} />
       </mesh>
     </Billboard>

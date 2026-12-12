@@ -68,7 +68,7 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
           GOAL,
           ROOM_W,
           // Walls and signs stand up at the back: frame a little further back than the floor's middle.
-          ROOM_H - 2,
+          ROOM_H - 2.6,
         )
       : clampTarget(playerWorld.x, playerWorld.z, FP, GOAL);
 

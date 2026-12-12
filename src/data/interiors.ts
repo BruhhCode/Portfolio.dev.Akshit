@@ -41,11 +41,12 @@ function row(
   y: number,
   xs: readonly number[],
   kinds: readonly RoomObject["kind"][],
+  first = 0,
 ): RoomObject[] {
   return xs.map((x, i) => ({
     at: { x, y },
     kind: kinds[i % kinds.length],
-    detail: { section, index: i },
+    detail: { section, index: first + i },
   }));
 }
 
@@ -111,14 +112,18 @@ export const INTERIORS: Record<InteriorId, Interior> = {
     "skills",
     [
       "##########",
-      "#oo.oo.oo#",
+      "#o..o..o.#",
       "#........#",
-      "#........#",
+      "#.o..o..o#",
       "#........#",
       "#........#",
       "####X#####",
     ],
-    row("skills", 1, [1, 2, 4, 5, 7, 8], ["shelf"]),
+    // Two staggered rows, so each shelf's sign has room.
+    [
+      ...row("skills", 1, [1, 4, 7], ["shelf"]),
+      ...row("skills", 3, [2, 5, 8], ["shelf"], 3),
+    ],
   ),
   post: room(
     "post",

@@ -10,6 +10,7 @@ const TILE: Record<string, string> = {
   w: "#9a968d",
   r: "#9a968d",
   b: "#3a8f45",
+  g: "#5aa646",
 };
 const ROOF: Record<RoofColor, string> = {
   red: "#c4392e",

@@ -48,6 +48,8 @@ export type PropLayout = {
   lilies: Vec2[];
   /** Grass tiles with a tall tuft. */
   tufts: Vec2[];
+  /** Meadow tiles thick with tall grass. */
+  tallGrass: Vec2[];
 };
 
 /** Rings of forest around the town; the camera never shows past BORDER - 1 of them. */
@@ -92,5 +94,6 @@ export function propLayout(): PropLayout {
     dock: tilesWhere("k"),
     lilies: tilesWhere("~").filter(({ x, y }) => rand(x, y, 41) > 0.55),
     tufts: tilesWhere(".,").filter(({ x, y }) => rand(x, y, 43) > 0.62),
+    tallGrass: tilesWhere("g"),
   };
 }

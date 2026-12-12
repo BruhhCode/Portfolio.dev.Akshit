@@ -37,7 +37,8 @@ function makeGrassTexture(): THREE.CanvasTexture {
       const nearWater = [-1, 0, 1].some((dy) =>
         [-1, 0, 1].some((dx) => TILE_ROWS[ty + dy]?.[tx + dx] === "~"),
       );
-      g.fillStyle = ch === "~" ? "#3f7d3a" : nearWater ? "#6cb24c" : "#7cc55a";
+      g.fillStyle =
+        ch === "~" ? "#3f7d3a" : ch === "g" ? "#6aae4f" : nearWater ? "#6cb24c" : "#7cc55a";
       g.fillRect(tx * PX, ty * PX, PX, PX);
       for (let i = 0; i < 5; i++) {
         const x = tx * PX + Math.floor(rand(tx, ty, i) * 14) + 1;

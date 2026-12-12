@@ -6,6 +6,7 @@ import {
   springStep,
   viewExtent,
 } from "@/components/canvas/cameraMath";
+import { MAP_H, MAP_W } from "@/data/worldData";
 
 describe("camera math", () => {
   it("camera target stays inside the map at any aspect", () => {
@@ -14,19 +15,19 @@ describe("camera math", () => {
       const w = 2 * Math.max(fp.farHalfW, fp.nearHalfW);
       for (const [x, z] of [
         [0, 0],
-        [23, 23],
+        [MAP_W - 1, MAP_H - 1],
         [12, 12],
-        [0, 23],
+        [0, MAP_H - 1],
       ]) {
         const [cx, cz] = clampTarget(x, z, fp);
-        if (w < 24) {
+        if (w < MAP_W) {
           expect(cx - w / 2).toBeGreaterThanOrEqual(-0.5 - 1e-9);
-          expect(cx + w / 2).toBeLessThanOrEqual(23.5 + 1e-9);
-        } else expect(cx).toBe(11.5);
-        if (fp.near + fp.far < 24) {
+          expect(cx + w / 2).toBeLessThanOrEqual(MAP_W - 0.5 + 1e-9);
+        } else expect(cx).toBe((MAP_W - 1) / 2);
+        if (fp.near + fp.far < MAP_H) {
           expect(cz - fp.far).toBeGreaterThanOrEqual(-0.5 - 1e-9);
-          expect(cz + fp.near).toBeLessThanOrEqual(23.5 + 1e-9);
-        } else expect(cz - fp.far + (cz + fp.near)).toBeCloseTo(23, 9);
+          expect(cz + fp.near).toBeLessThanOrEqual(MAP_H - 0.5 + 1e-9);
+        } else expect(cz - fp.far + (cz + fp.near)).toBeCloseTo(MAP_H - 1, 9);
       }
     }
   });

@@ -10,6 +10,7 @@ import {
   SPAWN,
   TILE_ROWS,
   isWalkable,
+  areaAt,
   tileAt,
 } from "@/data/worldData";
 import { DIRS, ahead, sameTile, type Vec2 } from "@/utils/grid";
@@ -34,22 +35,40 @@ function reachable(from: Vec2): Set<string> {
 }
 
 describe("world data", () => {
-  it("is a 24x24 map", () => {
-    expect(MAP_W).toBe(24);
-    expect(MAP_H).toBe(24);
-    expect(TILE_ROWS).toHaveLength(24);
-    for (const row of TILE_ROWS) expect(row).toHaveLength(24);
-    expect(COLLISION).toHaveLength(24);
+  it("is a 40x32 map", () => {
+    expect(MAP_W).toBe(40);
+    expect(MAP_H).toBe(32);
+    expect(TILE_ROWS).toHaveLength(32);
+    for (const row of TILE_ROWS) expect(row).toHaveLength(40);
+    expect(COLLISION).toHaveLength(32);
+  });
+
+  it("meadow reachable from spawn", () => {
+    const r = reachable(SPAWN);
+    expect(r.has("33,20")).toBe(true);
+    expect(r.has("26,4")).toBe(true);
+  });
+
+  it("names the meadow", () => {
+    expect(areaAt({ x: 30, y: 15 })).toBe("Wild Meadow");
+    expect(areaAt({ x: 12, y: 10 })).toBe("Main Street");
+  });
+
+  it("tall grass is walkable", () => {
+    const g = TILE_ROWS.flatMap((row, y) => [...row].flatMap((c, x) => (c === "g" ? [{ x, y }] : [])));
+    expect(g.length).toBeGreaterThan(30);
+    for (const p of g) expect(isWalkable(p)).toBe(true);
   });
 
   it("has a solid border", () => {
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < Math.max(MAP_W, MAP_H); i++) {
       for (const p of [
         { x: i, y: 0 },
-        { x: i, y: 23 },
+        { x: i, y: MAP_H - 1 },
         { x: 0, y: i },
-        { x: 23, y: i },
+        { x: MAP_W - 1, y: i },
       ]) {
+        if (p.x >= MAP_W || p.y >= MAP_H) continue;
         expect(isWalkable(p), key(p)).toBe(false);
       }
     }

@@ -5,7 +5,7 @@ import { useGameStore } from "@/store/useGameStore";
 import { MAP_H, MAP_W } from "@/data/worldData";
 import { drawTownMap } from "@/utils/drawTownMap";
 
-const PX = 6;
+const PX = 5;
 
 /** A small corner map of the town with a "you are here" dot; clicking it opens the Town Map. */
 export function MiniMap() {

@@ -1,3 +1,4 @@
+import { MAP_H, MAP_W } from "@/data/worldData";
 import { describe, expect, it } from "vitest";
 import { TILE_ROWS } from "@/data/worldData";
 import { propLayout, tilesWhere } from "@/components/canvas/layout";
@@ -20,7 +21,7 @@ describe("prop layout", () => {
     const l = propLayout();
     expect(l.border.length).toBeGreaterThan(0);
     for (const t of l.border) {
-      const outside = t.at.x < 0 || t.at.y < 0 || t.at.x > 23 || t.at.y > 23;
+      const outside = t.at.x < 0 || t.at.y < 0 || t.at.x >= MAP_W || t.at.y >= MAP_H;
       expect(outside).toBe(true);
     }
   });

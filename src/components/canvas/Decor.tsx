@@ -15,6 +15,7 @@ import type { Tier } from "./quality";
 const STONE = ["#a8a59c", "#b9b6ad", "#96938b"];
 const BUSH = ["#3a8f45", "#44a04e", "#358640"];
 const TUFT = ["#5fae4a", "#6dbb55", "#57a443"];
+const TALL = ["#4a9a3c", "#5aaa46", "#3f8c35", "#68b850"];
 const WOOD = "#a8703c";
 const WOOD_DARK = "#7a4a24";
 const IRON = "#3a3f4f";
@@ -76,7 +77,20 @@ function Nature({ tier }: { tier: Tier }) {
         });
       }
     });
-    return { rocks, bushes, tufts };
+    // Tall grass: a thick clump of blades on every meadow grass tile.
+    const tall: Part[] = [];
+    const blades = tier.level === "low" ? 5 : 12;
+    for (const { x, y } of l.tallGrass)
+      for (let k = 0; k < blades; k++) {
+        const px = x + (rand(x, y, k + 90) - 0.5) * 1.0;
+        const pz = y + (rand(x, y, k + 100) - 0.5) * 1.0;
+        const h = 0.36 + rand(x, y, k + 110) * 0.26;
+        tall.push({
+          matrix: place(px, h / 2, pz, 0.08, h, 0.08, rand(x, y, k + 120) * 6),
+          color: pick(TALL, x, y, k + 130),
+        });
+      }
+    return { rocks, bushes, tufts, tall };
   }, [tier.level]);
   return (
     <>
@@ -85,6 +99,12 @@ function Nature({ tier }: { tier: Tier }) {
       <Instanced
         geometry={SHAPES.tuft}
         parts={parts.tufts}
+        outline={false}
+        castShadow={false}
+      />
+      <Instanced
+        geometry={SHAPES.tuft}
+        parts={parts.tall}
         outline={false}
         castShadow={false}
       />

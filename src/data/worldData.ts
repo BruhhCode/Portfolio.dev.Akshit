@@ -1,43 +1,52 @@
 import { inBounds, type Dir, type Vec2 } from "@/utils/grid";
 
 /**
- * Dev Town, 24×24 tiles. One character per tile:
+ * Dev Town and the Wild Meadow to its east, 40×32 tiles. One character per tile:
  *   .  grass        ,  flowers      =  dirt path     ~  water
  *   T  tree         f  fence        B  building      D  door
  *   M  gym mat      s  sign         m  mailbox       p  post box
  *   r  rock         b  bush         l  lamp post     n  bench
  *   c  crates       w  well         k  dock (walkable planks over the pond)
+ *   g  tall grass (walkable; creatures live in it)
  * Row index is y (north at the top), column index is x.
  */
 export const TILE_ROWS: readonly string[] = [
-  "TTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTT",
-  "TT.......BBB..........TT",
-  "TTBBBBbT.BBB.,,BBBBBB..T",
-  "T.BBBB...BDB.,.BBBBBBT.T",
-  "T.BDBB....===..BBBBBB.cT",
-  "T..=.m.w...==.bBBDBBB..T",
-  "T.,=...,,..==....M.s.T.T",
-  "TT.=.......==.T..=.....T",
-  "TT.=......l==sl..=...lTT",
-  "T.====================TT",
-  "T.====================rT",
-  "TT.......s.==....n.,,..T",
-  "TT......T..==BBBB.....TT",
-  "T..BBBBBc..==BDBBfffffTT",
-  "Tr.BBBBBc..==......~~..T",
-  "T..BBDBB..l==.....~~~~.T",
-  "T...s========...p.kk~~.T",
-  "Tb....fffff======.~~~~.T",
-  "T.T...f,,,f==..n..~~~..T",
-  "TT.T..f,,,f==Tb.......rT",
-  "TT....fffff==...T.b.T.TT",
-  "TTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT.......BBB..........TT.gggg..,,..,.bTT",
+  "TTBBBBbT.BBB.,,BBBBBB..Tgggggg......r.TT",
+  "T.BBBB...BDB.,.BBBBBBT.Tgggggg..==....TT",
+  "T.BDBB....===..BBBBBB.cT.gggg..n==.gggTT",
+  "T..=.m.w...==.bBBDBBB..T........==ggggTT",
+  "T.,=...,,..==....M.s.T.T,,.T....==ggggTT",
+  "TT.=.......==.T..=.....T,,......==.gg.TT",
+  "TT.=......l==sl..=...lTT.s...b..==....TT",
+  "T.================================...,TT",
+  "T.================================..,,TT",
+  "TT.......s.==....n.,,..T.T......==....TT",
+  "TT......T..==BBBB.....TT........==.r..TT",
+  "T..BBBBBc..==BDBBfffffTTgggg....==....TT",
+  "Tr.BBBBBc..==......~~..Tggggg...==.T..TT",
+  "T..BBDBB..l==.....~~~~.Tgggggg..==....TT",
+  "T...s========...p.kk~~.Tggggg...==....TT",
+  "Tb....fffff======.~~~~.T.ggg....==..ggTT",
+  "T.T...f,,,f==..n..~~~..T........==.gggTT",
+  "TT.T..f,,,f==Tb.......rT..r.....==ggggTT",
+  "TT....fffff==...T.b.T.TT,,......==ggggTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT,,,..T..==.gggTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT.,,,....==..r.TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT..,,....==....TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTgg......==..b.TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTggg.....==....TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTgggg...====...TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTT.gg...........TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTT..........TTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 ];
 
-export const MAP_W = 24;
-export const MAP_H = 24;
+export const MAP_W = 40;
+export const MAP_H = 32;
 
 /** The portfolio's sections: each has a window and a place in town. */
 export type Section = "about" | "projects" | "skills" | "contact" | "lab";
@@ -222,6 +231,17 @@ export const INTERACTABLES: readonly Interactable[] = [
     },
   },
   {
+    id: "meadow-sign",
+    at: { x: 25, y: 9 },
+    kind: "sign",
+    action: {
+      dialogue: [
+        "WILD MEADOW",
+        "Small creatures live in the tall grass. Walk up to one and say hello.",
+      ],
+    },
+  },
+  {
     id: "tip-sign",
     at: { x: 9, y: 12 },
     kind: "sign",
@@ -351,6 +371,7 @@ export const AREAS: readonly {
   { name: "Project Gym", x0: 14, y0: 0, x1: 23, y1: 9 },
   { name: "Tech Mart", x0: 0, y0: 12, x1: 10, y1: 23 },
   { name: "Pond Side", x0: 11, y0: 12, x1: 23, y1: 23 },
+  { name: "Wild Meadow", x0: 24, y0: 0, x1: 39, y1: 31 },
 ];
 
 export function areaAt(p: Vec2): string {

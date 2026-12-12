@@ -30,7 +30,8 @@
 > - **Windows:** cream panels (#fffaf0) with a navy outer frame and a periwinkle inner frame (#b9c6e4), a red title bar (#c4392e, white text passes AA). Buttons use the same red.
 > - **Dialogue:** bottom box that springs in, text types out at 42 characters a second, a blinking red ▼ when the line is done. Reduced motion shows the whole line at once.
 > - **Motion:** the camera follows on a spring; a white wipe when fast travelling (a fade under reduced motion). Trees sway gently in the breeze. Reduced motion stops limb swing, tree sway and sparkles, and uses the lighter graphics tier.
-> - **Previews:** `docs/previews/dev-town-*.png`.
+> - **Game feel (2026-12-12):** a title card (name, role, blinking "Press any key to start" / "Tap to start") over a slow orbit of the whole town; any key, click, tap or nav button starts it and the camera swoops down in 1.2 s. Later visits skip it. More things in the world: rocks, bushes, grass tufts, iron lamps with a soft additive glow, benches, crates and barrels, a well, lily pads and a wooden dock. Townspeople pace short routes; butterflies, birds that flee when you come close, drifting cloud shadows, chimney smoke and dust puffs on each step. Game UI: an area name banner, a corner mini-map (desktop), a Town Map window (M or the Map button) with travel buttons, bouncing yellow arrows over doors, a soft CSS vignette. Reduced motion: no orbit, swoop, walking townspeople, flying critters, smoke or dust; the prompt stops blinking.
+> - **Previews:** `docs/previews/dev-town-*.png` (title, desktop, map, mobile, mobile title).
 
 
 ## 1. Design concept — "Human craft × machine speed"

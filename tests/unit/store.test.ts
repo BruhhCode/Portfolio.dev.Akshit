@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { initialGameState, isLocked, useGameStore } from "@/store/useGameStore";
 import { FAST_TRAVEL, INTERACTABLES, NPCS } from "@/data/worldData";
+import { INTERIORS, doorFront } from "@/data/interiors";
 import type { Dir, Vec2 } from "@/utils/grid";
 import { soundEngine } from "@/utils/soundEngine";
 
@@ -71,13 +72,12 @@ describe("movement", () => {
     expect(s().facing).toBe("up");
   });
 
-  it("stepping on mat opens projects", () => {
+  it("stepping on the gym mat walks into the gym", () => {
     place({ x: 17, y: 8 }, "up");
-    const wipe = s().wipe;
     walk("up");
     expect(s().pos).toEqual({ x: 17, y: 7 });
-    expect(s().modal).toBe("projects");
-    expect(s().wipe).toBe(wipe + 1);
+    expect(s().transit?.to).toBe("gym");
+    expect(s().modal).toBeNull();
   });
 });
 
@@ -110,13 +110,12 @@ describe("interaction", () => {
     expect(isLocked(s())).toBe(false);
   });
 
-  it("a door with a greeting opens its section after the last line", () => {
+  it("the home door walks inside, with no window", () => {
     place({ x: 3, y: 6 }, "up");
     s().interact();
-    expect(s().dialogue).toHaveLength(1);
+    expect(s().dialogue).toHaveLength(0);
     expect(s().modal).toBeNull();
-    s().advance();
-    expect(s().modal).toBe("about");
+    expect(s().transit?.to).toBe("house");
   });
 
   it("close then interact in one tick does not reopen", () => {
@@ -194,17 +193,17 @@ describe("sound", () => {
     place({ x: 17, y: 7 }, "up");
     s().interact(); // the gym door
     expect(door).toHaveBeenCalledTimes(1);
-    s().close();
-    expect(select).toHaveBeenCalledTimes(1);
+    useGameStore.setState({ transit: null });
     place({ x: 17, y: 8 }, "up");
     vi.setSystemTime(20_000);
     s().tryMove("up");
     s().finishStep(); // onto the mat
     expect(door).toHaveBeenCalledTimes(2);
-    s().close();
     s().teleport("skills");
-    expect(select).toHaveBeenCalledTimes(3);
+    expect(select).toHaveBeenCalledTimes(1);
     expect(open).toHaveBeenCalledTimes(1);
+    s().close();
+    expect(select).toHaveBeenCalledTimes(2);
   });
 
   it("mute toggles the store and the engine together", () => {
@@ -221,13 +220,12 @@ describe("sound", () => {
 });
 
 describe("dev lab", () => {
-  it("cottage door opens the Dev Lab", () => {
+  it("cottage door walks into the Dev Lab", () => {
     place({ x: 10, y: 5 }, "up");
     s().interact();
-    for (let i = 0; i < 6 && s().dialogue.length; i++) s().interact();
-    expect(s().modal).toBe("lab");
-    s().close();
-    expect(s().modal).toBeNull();
+    expect(s().transit?.to).toBe("cottage");
+    s().arrive();
+    expect(s().place).toBe("cottage");
   });
 });
 
@@ -333,5 +331,104 @@ describe("title screen and town map", () => {
     s().openModal("map");
     s().close();
     expect(s().modal).toBe(null);
+  });
+});
+
+describe("rooms", () => {
+  const inside = (id: keyof typeof INTERIORS) => {
+    const f = doorFront(id);
+    place(f.at, f.facing);
+    s().interact();
+    s().arrive();
+  };
+
+  it("door enters the room", () => {
+    const f = doorFront("gym");
+    place(f.at, f.facing);
+    s().interact();
+    expect(s().transit?.to).toBe("gym");
+    s().arrive();
+    expect(s().place).toBe("gym");
+    expect(s().pos).toEqual(INTERIORS.gym.spawn);
+    expect(s().facing).toBe("up");
+    expect(s().transit).toBeNull();
+  });
+
+  it("locked while in transit", () => {
+    s().enter("mart");
+    const pos = s().pos;
+    s().tryMove("up");
+    s().tryMove("up");
+    s().interact();
+    expect(s().pos).toEqual(pos);
+    expect(s().detail).toBeNull();
+    expect(isLocked(s())).toBe(true);
+  });
+
+  it("room object opens its detail", () => {
+    inside("gym");
+    const o = INTERIORS.gym.objects[0];
+    place({ x: o.at.x, y: o.at.y + 1 }, "up");
+    s().interact();
+    expect(s().detail).toEqual(o.detail);
+  });
+
+  it("detail closes back to the room", () => {
+    inside("gym");
+    const o = INTERIORS.gym.objects[0];
+    place({ x: o.at.x, y: o.at.y + 1 }, "up");
+    s().interact();
+    s().close();
+    expect(s().detail).toBeNull();
+    expect(s().place).toBe("gym");
+    vi.setSystemTime(20_000);
+    s().tryMove("down");
+    s().tryMove("down");
+    expect(s().pos).toEqual({ x: o.at.x, y: o.at.y + 2 });
+  });
+
+  it("exit mat leaves once", () => {
+    inside("mart");
+    const { exit } = INTERIORS.mart;
+    place({ x: exit.x, y: exit.y - 1 }, "down");
+    s().tryMove("down");
+    useGameStore.setState({ queued: "down" });
+    s().finishStep();
+    expect(s().transit).toEqual({
+      to: "town",
+      at: doorFront("mart").at,
+      facing: "down",
+    });
+    expect(s().queued).toBeNull();
+    const t = s().transit;
+    s().finishStep();
+    expect(s().transit).toBe(t);
+    s().arrive();
+    expect(s().place).toBe("town");
+    expect(s().pos).toEqual(doorFront("mart").at);
+  });
+
+  it("teleport during transit lands in town", () => {
+    s().enter("gym");
+    s().teleport("skills");
+    expect(s().place).toBe("town");
+    expect(s().transit).toBeNull();
+    expect(s().modal).toBe("skills");
+    expect(s().pos).toEqual(FAST_TRAVEL.skills.at);
+  });
+
+  it("teleport from inside a room lands in town", () => {
+    inside("post");
+    s().travel("projects");
+    expect(s().place).toBe("town");
+    expect(s().detail).toBeNull();
+    expect(s().pos).toEqual(FAST_TRAVEL.projects.at);
+  });
+
+  it("npcs stay put while you are inside", () => {
+    inside("house");
+    const before = s().npcs.professor;
+    s().npcTick("professor");
+    expect(s().npcs.professor).toBe(before);
   });
 });

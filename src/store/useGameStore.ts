@@ -7,13 +7,22 @@ import {
   NPCS,
   SPAWN,
   SPAWN_FACING,
-  isWalkable,
+  type Interactable,
   type ModalId,
   type NpcId,
   type Section,
 } from "@/data/worldData";
 import { ahead, sameTile, type Dir, type Vec2 } from "@/utils/grid";
 import { nextNpcStep } from "@/utils/npcRoute";
+import {
+  INTERIORS,
+  doorFront,
+  walkableIn,
+  type InteriorId,
+  type PlaceId,
+  type RoomObject,
+} from "@/data/interiors";
+import type { Detail } from "@/data/details";
 
 /** Presses within this window after closing a dialogue are ignored, so one key press can't close and reopen. */
 const REOPEN_GUARD_MS = 150;
@@ -52,6 +61,12 @@ export type GameState = {
   lastClosedAt: number;
   /** False while the title screen shows. */
   started: boolean;
+  /** Where the player is: the town or inside a building. */
+  place: PlaceId;
+  /** Set while the loading card covers a move between places. */
+  transit: { to: PlaceId; at: Vec2; facing: Dir } | null;
+  /** One item opened from a room's furniture. */
+  detail: Detail | null;
 };
 
 export type NpcState = {
@@ -79,13 +94,38 @@ export type GameActions = {
   travel: (m: Section) => void;
   /** Move one townsperson one tile along their route, unless something is in the way. */
   npcTick: (id: NpcId) => void;
+  /** Walk into a building: the loading card shows until `arrive`. */
+  enter: (id: InteriorId) => void;
+  /** Walk out of the current building, back to its door. */
+  leave: () => void;
+  /** The loading card is done: put the player where `transit` says. */
+  arrive: () => void;
+  openDetail: (d: Detail) => void;
 };
 
 /** The townsperson standing on (or walking onto) `p`, if any. */
 export function npcAt(s: GameState, p: Vec2): NpcId | undefined {
+  if (s.place !== "town") return undefined;
   return (Object.keys(s.npcs) as NpcId[]).find((id) =>
     sameTile(s.npcs[id].pos, p),
   );
+}
+
+export type Thing =
+  | { kind: "npc"; id: NpcId }
+  | { kind: "thing"; thing: Interactable }
+  | { kind: "object"; object: RoomObject };
+
+/** What is on tile `p` in the current place: a townsperson, a sign or door, or room furniture. */
+export function thingAt(s: GameState, p: Vec2): Thing | undefined {
+  if (s.place !== "town")
+    return ((o) => (o ? { kind: "object", object: o } : undefined))(
+      INTERIORS[s.place].objects.find((o) => sameTile(o.at, p)),
+    );
+  const id = npcAt(s, p);
+  if (id) return { kind: "npc", id };
+  const thing = INTERACTABLES.find((i) => sameTile(i.at, p));
+  return thing && { kind: "thing", thing };
 }
 
 function dirBetween(a: Vec2, b: Vec2): Dir {
@@ -121,11 +161,19 @@ export function initialGameState(): GameState {
     ) as Record<NpcId, NpcState>,
     lastClosedAt: -Infinity,
     started: false,
+    place: "town",
+    transit: null,
+    detail: null,
   };
 }
 
 export function isLocked(s: GameState): boolean {
-  return s.dialogue.length > 0 || s.modal !== null;
+  return (
+    s.dialogue.length > 0 ||
+    s.modal !== null ||
+    s.transit !== null ||
+    s.detail !== null
+  );
 }
 
 export const useGameStore = create<GameState & GameActions>()((set, get) => {
@@ -157,7 +205,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         return;
       }
       const target = ahead(s.pos, d);
-      if (!isWalkable(target) || npcAt(s, target)) {
+      if (!walkableIn(s.place, target) || npcAt(s, target)) {
         soundEngine.playBump();
         return;
       }
@@ -169,10 +217,15 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       const s = get();
       if (!s.moving) return;
       set({ moving: false, prev: s.pos });
-      const mat = MATS.find((m) => sameTile(m.at, s.pos));
+      const mat = s.place === "town" && MATS.find((m) => sameTile(m.at, s.pos));
       if (mat) {
         set({ queued: null });
-        get().openModal(mat.modal, "door");
+        get().enter(mat.enter);
+        return;
+      }
+      if (s.place !== "town" && sameTile(INTERIORS[s.place].exit, s.pos)) {
+        set({ queued: null });
+        get().leave();
         return;
       }
       if (s.queued) {
@@ -190,24 +243,28 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         get().start();
         return;
       }
-      if (s.modal) return;
+      if (s.modal || s.detail || s.transit) return;
       if (s.dialogue.length) {
         get().advance();
         return;
       }
       if (s.moving || Date.now() - s.lastClosedAt < REOPEN_GUARD_MS) return;
       const target = ahead(s.pos, s.facing);
-      const id = npcAt(s, target);
-      const npc = id && NPCS.find((n) => n.id === id);
-      if (npc) {
+      const hit = thingAt(s, target);
+      if (!hit) return;
+      if (hit.kind === "object") {
+        get().openDetail(hit.object.detail);
+        return;
+      }
+      if (hit.kind === "npc") {
+        const npc = NPCS.find((n) => n.id === hit.id)!;
         set({ npcFacing: { ...s.npcFacing, [npc.id]: OPPOSITE[s.facing] } });
         openDialogue(npc.lines, npc.name, null);
         return;
       }
-      const thing = INTERACTABLES.find((i) => sameTile(i.at, target));
-      if (!thing) return;
-      const { dialogue, modal } = thing.action;
-      if (dialogue?.length) openDialogue(dialogue, null, modal ?? null);
+      const { dialogue, modal, enter } = hit.thing.action;
+      if (enter) get().enter(enter);
+      else if (dialogue?.length) openDialogue(dialogue, null, modal ?? null);
       else if (modal) get().openModal(modal, "door");
     },
 
@@ -238,8 +295,8 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
 
     close() {
       const s = get();
-      if (s.modal) {
-        set({ modal: null, lastClosedAt: Date.now() });
+      if (s.modal || s.detail) {
+        set({ modal: null, detail: null, lastClosedAt: Date.now() });
         soundEngine.playMenuSelect();
       } else if (s.dialogue.length) {
         set({
@@ -277,6 +334,9 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         speaker: null,
         pendingModal: null,
         started: true,
+        place: "town",
+        transit: null,
+        detail: null,
       }));
       if (open) get().openModal(m);
       else set({ modal: null, lastClosedAt: Date.now() });
@@ -284,7 +344,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
 
     npcTick(id) {
       const s = get();
-      if (isLocked(s)) return;
+      if (isLocked(s) || s.place !== "town") return;
       const me = s.npcs[id];
       const route = NPCS.find((n) => n.id === id)!.route;
       const blocked = (p: Vec2) =>
@@ -303,6 +363,42 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         },
         npcFacing: { ...s.npcFacing, [id]: dirBetween(me.pos, to) },
       });
+    },
+
+    enter(id) {
+      const room = INTERIORS[id];
+      set({ transit: { to: id, at: room.spawn, facing: "up" }, queued: null });
+      soundEngine.playDoorEnter();
+    },
+
+    leave() {
+      const s = get();
+      if (s.place === "town" || s.transit) return;
+      set({
+        transit: { to: "town", at: doorFront(s.place).at, facing: "down" },
+        queued: null,
+      });
+      soundEngine.playDoorEnter();
+    },
+
+    arrive() {
+      const t = get().transit;
+      if (!t) return;
+      set((s) => ({
+        place: t.to,
+        pos: t.at,
+        prev: t.at,
+        facing: t.facing,
+        moving: false,
+        queued: null,
+        stepId: s.stepId + 1,
+        transit: null,
+      }));
+    },
+
+    openDetail(d) {
+      set({ detail: d });
+      soundEngine.playModalOpen();
     },
 
     toggleMute() {

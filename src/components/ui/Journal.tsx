@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   CREATURES,
@@ -191,6 +191,7 @@ export function Portrait({
   met: boolean;
   size?: number;
 }) {
+  const dark = useId();
   return (
     <svg
       viewBox="0 0 64 64"
@@ -203,9 +204,14 @@ export function Portrait({
         FACES[id]
       ) : (
         <>
-          <g opacity={0.85} style={{ filter: "brightness(0)" }}>
-            {FACES[id]}
-          </g>
+          {/* An SVG filter, not a CSS one: Safari ignores CSS filters inside an SVG. */}
+          <filter id={dark}>
+            <feColorMatrix
+              type="matrix"
+              values="0 0 0 0 0.13  0 0 0 0 0.16  0 0 0 0 0.23  0 0 0 0.85 0"
+            />
+          </filter>
+          <g filter={`url(#${dark})`}>{FACES[id]}</g>
           <text
             x={32}
             y={44}

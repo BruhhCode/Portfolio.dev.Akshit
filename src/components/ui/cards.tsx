@@ -57,7 +57,7 @@ export function ProjectCard({
         <a
           href={p.live}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="rpg-button mt-6 inline-flex"
         >
           Visit {new URL(p.live).hostname} ↗

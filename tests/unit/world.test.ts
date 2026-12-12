@@ -184,3 +184,14 @@ describe("post office and doors", () => {
     }
   });
 });
+
+describe("recruiter directions", () => {
+  it("points the right way to the Project Gym", () => {
+    const r = NPCS.find((n) => n.id === "recruiter")!;
+    const gym = BUILDINGS.find((b) => b.id === "gym")!;
+    const line = r.lines.find((l) => l.includes("Project Gym"))!;
+    const dueNorth = r.route!.every((p) => p.x >= gym.x && p.x < gym.x + gym.w && p.y > gym.y);
+    expect(dueNorth).toBe(true);
+    expect(line).not.toMatch(/north-east|north-west/);
+  });
+});

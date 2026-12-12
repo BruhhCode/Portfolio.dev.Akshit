@@ -276,7 +276,7 @@ export const NPCS: readonly Npc[] = [
     ],
     lines: [
       "Hiring? Here's the short version: Next.js, React and TypeScript up front; Supabase, PostgreSQL and the OpenAI and Claude APIs behind them.",
-      "His best work is in the Project Gym, the big red-roofed building to the north-east.",
+      "His best work is in the Project Gym, the big red-roofed building just north of here.",
     ],
   },
   {

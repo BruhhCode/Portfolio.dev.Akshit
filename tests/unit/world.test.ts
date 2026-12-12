@@ -115,3 +115,43 @@ describe("dev lab", () => {
     expect(isWalkable(spot.at)).toBe(true);
   });
 });
+
+describe("decor and areas", () => {
+  it("decor keeps every door and spot reachable", async () => {
+    const { MATS } = await import("@/data/worldData");
+    const seen = reachable(SPAWN);
+    for (const b of BUILDINGS) {
+      const front = { x: b.door.x, y: b.door.y + 1 };
+      expect(seen.has(key(front)), `${b.id} door`).toBe(true);
+    }
+    for (const [id, spot] of Object.entries(FAST_TRAVEL))
+      expect(seen.has(key(spot.at)), id).toBe(true);
+    for (const m of MATS) expect(seen.has(key(m.at)), "mat").toBe(true);
+  });
+
+  it("decor tiles are solid and the dock is walkable", () => {
+    const decor = "rblncw";
+    let count = 0;
+    TILE_ROWS.forEach((row, y) =>
+      [...row].forEach((c, x) => {
+        if (decor.includes(c)) {
+          count++;
+          expect(isWalkable({ x, y }), `${c} at ${x},${y}`).toBe(false);
+        }
+        if (c === "k") expect(isWalkable({ x, y })).toBe(true);
+      }),
+    );
+    expect(count).toBeGreaterThanOrEqual(18);
+    expect(TILE_ROWS.join("").includes("k")).toBe(true);
+  });
+
+  it("areaAt names the landmarks", async () => {
+    const { areaAt } = await import("@/data/worldData");
+    expect(areaAt({ x: 17, y: 7 })).toBe("Project Gym");
+    expect(areaAt({ x: 10, y: 5 })).toBe("Dev Lab");
+    expect(areaAt({ x: 3, y: 6 })).toBe("Home");
+    expect(areaAt({ x: 12, y: 10 })).toBe("Main Street");
+    expect(areaAt({ x: 5, y: 17 })).toBe("Tech Mart");
+    expect(areaAt({ x: 18, y: 17 })).toBe("Pond Side");
+  });
+});

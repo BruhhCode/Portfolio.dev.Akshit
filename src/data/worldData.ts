@@ -5,31 +5,33 @@ import { inBounds, type Dir, type Vec2 } from "@/utils/grid";
  *   .  grass        ,  flowers      =  dirt path     ~  water
  *   T  tree         f  fence        B  building      D  door
  *   M  gym mat      s  sign         m  mailbox       p  post box
+ *   r  rock         b  bush         l  lamp post     n  bench
+ *   c  crates       w  well         k  dock (walkable planks over the pond)
  * Row index is y (north at the top), column index is x.
  */
 export const TILE_ROWS: readonly string[] = [
   "TTTTTTTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTT",
   "TT.......BBB..........TT",
-  "TTBBBB.T.BBB.,,BBBBBB..T",
+  "TTBBBBbT.BBB.,,BBBBBB..T",
   "T.BBBB...BDB.,.BBBBBBT.T",
-  "T.BDBB....===..BBBBBB..T",
-  "T..=.m.....==..BBDBBB..T",
+  "T.BDBB....===..BBBBBB.cT",
+  "T..=.m.w...==.bBBDBBB..T",
   "T.,=...,,..==....M.s.T.T",
   "TT.=.......==.T..=.....T",
-  "TT.=.......==s...=....TT",
+  "TT.=......l==sl..=...lTT",
   "T.====================TT",
-  "T.====================.T",
-  "TT.......s.==......,,..T",
+  "T.====================rT",
+  "TT.......s.==....n.,,..T",
   "TT......T..==.........TT",
-  "T..BBBBB...==..,,fffffTT",
-  "T..BBBBB...==......~~..T",
-  "T..BBDBB...==.....~~~~.T",
-  "T...s========...p.~~~~.T",
-  "T.....fffff======.~~~~.T",
-  "T.T...f,,,f==.....~~~..T",
-  "TT.T..f,,,f==T.........T",
-  "TT....fffff==...T...T.TT",
+  "T..BBBBBc..==..,,fffffTT",
+  "Tr.BBBBBc..==......~~..T",
+  "T..BBDBB..l==.....~~~~.T",
+  "T...s========...p.kk~~.T",
+  "Tb....fffff======.~~~~.T",
+  "T.T...f,,,f==..n..~~~..T",
+  "TT.T..f,,,f==Tb.......rT",
+  "TT....fffff==...T.b.T.TT",
   "TTTTTTTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTT",
 ];
@@ -278,7 +280,11 @@ export const FAST_TRAVEL: Record<Section, { at: Vec2; facing: Dir }> = {
   lab: { at: { x: 10, y: 5 }, facing: "up" },
 };
 
-const SOLID = new Set(["T", "f", "B", "~", "s", "m", "p"]);
+const SOLID = new Set([
+  ..."TfB~smp",
+  // Decor you walk around.
+  ..."rblncw",
+]);
 const TRIGGER = new Set(["D", "M"]);
 
 /** 0 = walkable, 1 = solid, 2 = trigger (doors and mats). NPC tiles are solid. */
@@ -297,4 +303,27 @@ export function isWalkable(p: Vec2): boolean {
   if (!inBounds(p, MAP_W, MAP_H)) return false;
   const code = COLLISION[p.y][p.x];
   return code === 0 || (code === 2 && tileAt(p) !== "D");
+}
+
+/** Named parts of town, for the banner shown when you walk into one. First match wins. */
+export const AREAS: readonly {
+  name: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}[] = [
+  { name: "Main Street", x0: 0, y0: 10, x1: 23, y1: 11 },
+  { name: "Home", x0: 0, y0: 0, x1: 6, y1: 9 },
+  { name: "Dev Lab", x0: 7, y0: 0, x1: 13, y1: 9 },
+  { name: "Project Gym", x0: 14, y0: 0, x1: 23, y1: 9 },
+  { name: "Tech Mart", x0: 0, y0: 12, x1: 10, y1: 23 },
+  { name: "Pond Side", x0: 11, y0: 12, x1: 23, y1: 23 },
+];
+
+export function areaAt(p: Vec2): string {
+  const a = AREAS.find(
+    (r) => p.x >= r.x0 && p.x <= r.x1 && p.y >= r.y0 && p.y <= r.y1,
+  );
+  return a ? a.name : "Dev Town";
 }

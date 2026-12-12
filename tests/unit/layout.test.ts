@@ -9,7 +9,7 @@ describe("prop layout", () => {
     const l = propLayout();
     expect(l.trees.length).toBe(count("T"));
     expect(l.fences.length).toBe(count("f"));
-    expect(l.water.length).toBe(count("~"));
+    expect(l.water.length).toBe(count("~") + count("k"));
     expect(l.paths.length).toBe(count("="));
     expect(l.flowers.length).toBe(count(","));
     expect(tilesWhere("s").length).toBe(count("s"));
@@ -29,5 +29,19 @@ describe("prop layout", () => {
     const l = propLayout();
     const run = l.fences.find((f) => f.at.x === 18 && f.at.y === 14)!;
     expect(run.east && run.west).toBe(true);
+  });
+});
+
+describe("scattered decor", () => {
+  it("layout scatters lilies on water and tufts on grass only", () => {
+    const l = propLayout();
+    expect(l.lilies.length).toBeGreaterThan(2);
+    expect(l.tufts.length).toBeGreaterThan(20);
+    for (const p of l.lilies) expect(TILE_ROWS[p.y][p.x]).toBe("~");
+    for (const p of l.tufts)
+      expect(".,".includes(TILE_ROWS[p.y][p.x])).toBe(true);
+    expect(l.water.length).toBe(count("~") + count("k"));
+    expect(l.lamps.length).toBe(count("l"));
+    expect(l.dock.length).toBe(count("k"));
   });
 });

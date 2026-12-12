@@ -37,6 +37,17 @@ export type PropLayout = {
   flowers: Vec2[];
   water: Vec2[];
   paths: Vec2[];
+  rocks: Vec2[];
+  bushes: Vec2[];
+  lamps: Vec2[];
+  benches: Vec2[];
+  crates: Vec2[];
+  wells: Vec2[];
+  dock: Vec2[];
+  /** Water tiles with a lily pad. */
+  lilies: Vec2[];
+  /** Grass tiles with a tall tuft. */
+  tufts: Vec2[];
 };
 
 /** Rings of forest around the town; the camera never shows past BORDER - 1 of them. */
@@ -70,7 +81,16 @@ export function propLayout(): PropLayout {
       west: charAt(x - 1, y) === "f",
     })),
     flowers: tilesWhere(","),
-    water: tilesWhere("~"),
+    water: tilesWhere("~k"),
     paths: tilesWhere("="),
+    rocks: tilesWhere("r"),
+    bushes: tilesWhere("b"),
+    lamps: tilesWhere("l"),
+    benches: tilesWhere("n"),
+    crates: tilesWhere("c"),
+    wells: tilesWhere("w"),
+    dock: tilesWhere("k"),
+    lilies: tilesWhere("~").filter(({ x, y }) => rand(x, y, 41) > 0.55),
+    tufts: tilesWhere(".,").filter(({ x, y }) => rand(x, y, 43) > 0.62),
   };
 }

@@ -197,17 +197,33 @@ export function buddyAt(s: GameState, p: Vec2): boolean {
   return s.partner !== null && sameTile(s.buddy.pos, p);
 }
 
+/** Ground your partner may stand on: never a mat, the stairs or a way out, which belong to you. */
+function buddyGround(s: GameState, p: Vec2): boolean {
+  return s.place === "town"
+    ? roamable(p)
+    : walkableIn(s.place, p) && !sameTile(p, exitOf(s.place));
+}
+
+const SIDES: Record<Dir, [Dir, Dir]> = {
+  up: ["left", "right"],
+  down: ["left", "right"],
+  left: ["up", "down"],
+  right: ["up", "down"],
+};
+
 /** The nearest free tile to `at` in the current place, for your partner to stand on. */
 function buddySpot(s: GameState, at: Vec2): Vec2 {
   const free = (p: Vec2) =>
     !sameTile(p, at) &&
-    (s.place === "town" ? roamable(p) : !sameTile(p, exitOf(s.place))) &&
+    buddyGround(s, p) &&
     npcAt(s, p) === undefined &&
     creatureAt(s, p) === undefined;
+  // Behind you first, then beside you, and in front of you only as a last resort.
+  const order: Dir[] = [OPPOSITE[s.facing], ...SIDES[s.facing], s.facing];
   const seen = new Set([`${at.x},${at.y}`]);
   const queue = [at];
   for (let i = 0; i < queue.length; i++) {
-    for (const d of ["down", "left", "right", "up"] as Dir[]) {
+    for (const d of order) {
       const n = { x: queue[i].x + DIRS[d].x, y: queue[i].y + DIRS[d].y };
       const key = `${n.x},${n.y}`;
       if (seen.has(key) || !walkableIn(s.place, n)) continue;
@@ -406,6 +422,8 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
             facing: dirBetween(target, s.pos),
           },
         });
+        // You were on a mat or the stairs: it hops to a free spot beside you instead.
+        if (!buddyGround(s, s.pos)) set(placeBuddy(get()));
         soundEngine.playStep();
         return;
       }
@@ -444,17 +462,24 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       }
       set({ prev: s.pos, pos: target, moving: true, stepId: s.stepId + 1 });
       soundEngine.playStep();
-      // Your partner steps into the tile you just left, wherever you are.
-      if (s.partner)
+      // Your partner steps into the tile you just left, wherever you are, unless that tile is a
+      // mat or the stairs: then it waits a step. From further than a tile away it hops straight
+      // there rather than gliding through a wall.
+      if (s.partner && buddyGround(s, s.pos)) {
+        const near =
+          Math.abs(s.buddy.pos.x - s.pos.x) +
+            Math.abs(s.buddy.pos.y - s.pos.y) <=
+          1;
         set({
           buddy: {
             ...s.buddy,
             pos: s.pos,
-            prev: s.buddy.pos,
+            prev: near ? s.buddy.pos : s.pos,
             stepId: s.buddy.stepId + 1,
-            facing: dirBetween(s.buddy.pos, s.pos),
+            facing: near ? dirBetween(s.buddy.pos, s.pos) : s.facing,
           },
         });
+      }
       // A friendly creature steps into the tile you just left, as long as it stays in the meadow.
       const fid = (Object.keys(s.creatures) as CreatureId[]).find(
         (id) => s.creatures[id].follow > 0,
@@ -602,11 +627,19 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         pendingModal: null,
         lastClosedAt: Date.now(),
       });
-      if (then) get().openModal(then, "door");
+      // A section opens like a door; the partner choice is just a window.
+      if (then) get().openModal(then, then === "partner" ? "menu" : "door");
     },
 
     openModal(m, via = "menu") {
-      set((s) => ({ modal: m, wipe: s.wipe + 1, started: true }));
+      // The screen wipe is for going somewhere: sections and the map, not the journal or the
+      // partner choice.
+      const wipes = m !== "journal" && m !== "partner";
+      set((s) => ({
+        modal: m,
+        wipe: wipes ? s.wipe + 1 : s.wipe,
+        started: true,
+      }));
       if (via === "door") soundEngine.playDoorEnter();
       else soundEngine.playModalOpen();
     },
@@ -823,7 +856,12 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         : [];
       const mate = PARTNERS.find((p) => p === partner) ?? null;
       if (mate && !list.includes(mate)) list.push(mate);
-      set({ met: list, partner: mate });
+      set((s) => ({
+        met: list,
+        partner: mate,
+        // With a partner, no wild creature trails you.
+        creatures: mate ? stopFollowing(s.creatures) : s.creatures,
+      }));
       set(placeBuddy(get()));
     },
 

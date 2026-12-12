@@ -14,7 +14,8 @@ import {
   npcAt,
   useGameStore,
 } from "@/store/useGameStore";
-import { DIRS, sameTile, type Dir, type Vec2 } from "@/utils/grid";
+import { ahead, DIRS, sameTile, type Dir, type Vec2 } from "@/utils/grid";
+import { roamable } from "@/utils/creatureMove";
 import { soundEngine } from "@/utils/soundEngine";
 
 const s = () => useGameStore.getState();
@@ -275,5 +276,103 @@ describe("cave creatures", () => {
     expect(creatureAt(s(), t)).toBe("tidelume");
     talkTo("tidelume");
     expect(s().met).toContain("tidelume");
+  });
+});
+
+describe("partner polish", () => {
+  const notMat = () =>
+    expect(roamableAt(s().buddy.pos), JSON.stringify(s().buddy.pos)).toBe(true);
+  const roamableAt = (p: Vec2) =>
+    s().place === "town" ? roamable(p) : walkableIn(s().place, p);
+
+  it("coming out of a building, your partner stands beside or behind you, not in your way", () => {
+    s().choosePartner("mossmop");
+    s().enter("gym");
+    s().arrive();
+    s().leave();
+    s().arrive();
+    expect(sameTile(s().buddy.pos, ahead(s().pos, s().facing))).toBe(false);
+    notMat();
+  });
+
+  it("your partner never steps onto a mat or the stairs behind you", () => {
+    s().choosePartner("mossmop");
+    s().teleport("projects", false); // lands on the gym mat
+    vi.advanceTimersByTime(500);
+    walk("down");
+    walk("down");
+    notMat();
+    walk("down");
+    notMat();
+  });
+
+  it("your partner follows you inside a room and in the cave", () => {
+    s().choosePartner("dandefluff");
+    s().enter("mart");
+    s().arrive();
+    const start = s().pos;
+    walk("up");
+    expect(s().pos).not.toEqual(start);
+    expect(s().buddy.pos).toEqual(start);
+    s().leave();
+    s().arrive();
+    goTo("cave");
+    place({ x: 7, y: 9 }, "up");
+    useGameStore.setState({
+      buddy: { ...s().buddy, pos: { x: 7, y: 10 }, prev: { x: 7, y: 10 } },
+    });
+    walk("left");
+    walk("left");
+    expect(s().pos).toEqual({ x: 6, y: 9 });
+    expect(s().buddy.pos).toEqual({ x: 7, y: 9 });
+  });
+
+  it("a partner standing far off jumps behind you instead of sliding through walls", () => {
+    place({ x: 12, y: 10 }, "right");
+    s().choosePartner("cogwhistle");
+    useGameStore.setState({
+      buddy: { ...s().buddy, pos: { x: 12, y: 13 }, prev: { x: 12, y: 13 } },
+    });
+    walk("right");
+    expect(s().buddy.pos).toEqual({ x: 12, y: 10 });
+    expect(s().buddy.prev).toEqual({ x: 12, y: 10 });
+  });
+
+  it("your partner is never placed on Tidelume once it has risen", () => {
+    goTo("cave");
+    useGameStore.setState({
+      crystals: Object.fromEntries(CRYSTALS.map((c) => [c.id, 1])) as never,
+    });
+    place({ x: 7, y: 9 }, "down");
+    s().choosePartner("mossmop");
+    expect(sameTile(s().buddy.pos, s().creatures.tidelume.pos)).toBe(false);
+  });
+
+  it("the journal and partner windows open without the door sound or the screen wipe", () => {
+    const door = vi
+      .spyOn(soundEngine, "playDoorEnter")
+      .mockImplementation(() => {});
+    const wipe = s().wipe;
+    s().openJournal();
+    s().close();
+    vi.advanceTimersByTime(500);
+    const p = s().npcs.professor.pos;
+    place({ x: p.x, y: p.y + 1 }, "up");
+    s().interact();
+    finishDialogue();
+    expect(s().modal).toBe("partner");
+    expect(s().wipe).toBe(wipe);
+    expect(door).not.toHaveBeenCalled();
+    s().close();
+    s().openModal("about");
+    expect(s().wipe).toBe(wipe + 1);
+  });
+
+  it("loading a saved partner stops a wild creature from trailing you", () => {
+    talkTo("cogwhistle");
+    finishDialogue();
+    expect(s().creatures.cogwhistle.follow).toBeGreaterThan(0);
+    s().loadSaved(JSON.stringify({ met: [], partner: "mossmop" }));
+    expect(s().creatures.cogwhistle.follow).toBe(0);
   });
 });

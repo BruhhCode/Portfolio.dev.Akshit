@@ -19,6 +19,7 @@ import {
   type GameState,
 } from "@/store/useGameStore";
 import { makeBubbleTexture } from "@/utils/pixelArtGenerator";
+import { ahead, sameTile } from "@/utils/grid";
 import { glowMaterial, haloTexture } from "./glow";
 import { FACING_YAW, turnToward } from "./limbs";
 import { OUTLINE, toon } from "./materials";
@@ -792,11 +793,13 @@ function Walker({
     const walking = t < 1 && !reducedMotion;
     const bounce = walking ? Math.abs(Math.sin(t * Math.PI * 2)) * 0.06 : 0;
     const breathe = reducedMotion ? 0 : Math.sin(time * 2.2 + c.at.x) * 0.015;
-    // Tidelume rises out of the pool when it first appears.
-    const rise =
-      c.hiddenUntilFinale && !reducedMotion
-        ? (Math.min(1, (now - v.shownAt) / RISE_MS) - 1) * 0.7
-        : 0;
+    // Tidelume rises out of the pool the first time it appears, and only that once.
+    let rise = 0;
+    if (c.hiddenUntilFinale && !reducedMotion && !risen.done) {
+      const k = Math.min(1, (now - v.shownAt) / RISE_MS);
+      rise = (k - 1) * 0.7;
+      if (k >= 1) risen.done = true;
+    }
     b.position.y = hop + bounce + rise;
     b.scale.set(1 - breathe, 1 + breathe, 1 - breathe);
     if (reducedMotion) return;
@@ -848,6 +851,8 @@ function Walker({
 
 /** How long Tidelume takes to rise out of the pool. */
 const RISE_MS = 1400;
+/** Set once Tidelume has risen, so coming back to the cave doesn't replay it. */
+const risen = { done: false };
 
 const wild = (id: CreatureId) => (s: GameState) => s.creatures[id];
 const isWild = (id: CreatureId) => (s: GameState) => wildHere(s).includes(id);
@@ -922,8 +927,10 @@ function Notice({ reducedMotion }: { reducedMotion: boolean }) {
     if (!g) return;
     const s = useGameStore.getState();
     const b = s.buddy.pos;
+    // Hidden while you face your partner: the talk bubble is already there.
     g.visible =
       s.place === "cave" &&
+      !sameTile(ahead(s.pos, s.facing), b) &&
       CRYSTALS.some(
         (c) =>
           s.crystals[c.id] === 0 &&

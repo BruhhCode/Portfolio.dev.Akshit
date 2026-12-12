@@ -11,7 +11,12 @@ import {
 import { CREATURES, inZone } from "@/data/creatures";
 import { returnTo, walkableIn } from "@/data/interiors";
 import { MATS, SPAWN, areaAt, isWalkable } from "@/data/worldData";
-import { initialGameState, useGameStore } from "@/store/useGameStore";
+import {
+  creatureAt,
+  initialGameState,
+  useGameStore,
+} from "@/store/useGameStore";
+import { nextCreatureStep } from "@/utils/creatureMove";
 import { DIRS, type Dir, type Vec2 } from "@/utils/grid";
 import { soundEngine } from "@/utils/soundEngine";
 
@@ -200,5 +205,56 @@ describe("crystals", () => {
     expect(ring(4)).toContain(CAVE_FINALE);
     expect(ring(4)).not.toContain(CAVE_FINALE);
     expect(ring(0)).not.toContain(CAVE_FINALE);
+  });
+});
+
+describe("the stairs stay clear", () => {
+  it("coming back up never lands you on a creature", () => {
+    const follower = CREATURES.find((c) => c.follows)!.id;
+    useGameStore.setState((st) => ({
+      pos: { x: STAIRS.x, y: STAIRS.y - 2 },
+      prev: { x: STAIRS.x, y: STAIRS.y - 2 },
+      facing: "down",
+      creatures: {
+        ...st.creatures,
+        [follower]: {
+          ...st.creatures[follower],
+          pos: { x: STAIRS.x, y: STAIRS.y - 3 },
+          prev: { x: STAIRS.x, y: STAIRS.y - 3 },
+          follow: 4,
+        },
+      },
+    }));
+    walk("down");
+    walk("down");
+    s().arrive();
+    expect(s().place).toBe("cave");
+    s().leave();
+    s().arrive();
+    expect(s().place).toBe("town");
+    expect(creatureAt(s(), s().pos)).toBeUndefined();
+    const c = s().creatures[follower].pos;
+    expect(isWalkable(c)).toBe(true);
+    expect(c).not.toEqual(STAIRS);
+  });
+
+  it("creatures never step onto the stairs", () => {
+    const zone = { x0: 34, y0: 18, x1: 37, y1: 25 };
+    for (let r = 0.35; r < 1; r += 0.01) {
+      const to = nextCreatureStep(
+        { x: STAIRS.x, y: STAIRS.y + 1 },
+        zone,
+        r,
+        () => false,
+      );
+      if (to) expect(to).not.toEqual(STAIRS);
+      const to2 = nextCreatureStep(
+        { x: STAIRS.x - 0, y: STAIRS.y - 1 },
+        zone,
+        r,
+        () => false,
+      );
+      if (to2) expect(to2).not.toEqual(STAIRS);
+    }
   });
 });

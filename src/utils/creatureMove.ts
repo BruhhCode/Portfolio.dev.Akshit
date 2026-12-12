@@ -1,10 +1,15 @@
 import { inZone, type Zone } from "@/data/creatures";
-import { MAP_H, MAP_W, isWalkable } from "@/data/worldData";
+import { COLLISION, MAP_H, MAP_W, isWalkable } from "@/data/worldData";
 import { DIRS, type Dir, type Vec2 } from "./grid";
 
 /** Share of ticks a creature spends standing still. */
 const REST = 0.35;
 const ORDER: Dir[] = ["up", "down", "left", "right"];
+
+/** Walkable ground a creature may stand on: never a mat or the stairs, which belong to you. */
+export function roamable(p: Vec2): boolean {
+  return isWalkable(p) && COLLISION[p.y][p.x] !== 2;
+}
 
 const homeMaps = new Map<string, Int32Array>();
 
@@ -17,7 +22,7 @@ function homeMap(z: Zone): Int32Array {
   const queue: Vec2[] = [];
   for (let y = z.y0; y <= z.y1; y++)
     for (let x = z.x0; x <= z.x1; x++)
-      if (isWalkable({ x, y })) {
+      if (roamable({ x, y })) {
         dist[y * MAP_W + x] = 0;
         queue.push({ x, y });
       }
@@ -25,7 +30,7 @@ function homeMap(z: Zone): Int32Array {
     const p = queue[i];
     for (const d of ORDER) {
       const n = { x: p.x + DIRS[d].x, y: p.y + DIRS[d].y };
-      if (!isWalkable(n) || dist[n.y * MAP_W + n.x] >= 0) continue;
+      if (!roamable(n) || dist[n.y * MAP_W + n.x] >= 0) continue;
       dist[n.y * MAP_W + n.x] = dist[p.y * MAP_W + p.x] + 1;
       queue.push(n);
     }
@@ -54,7 +59,9 @@ export function nextCreatureStep(
   if (roll < REST) return null;
   const d = ORDER[Math.min(3, Math.floor(((roll - REST) / (1 - REST)) * 4))];
   const to = { x: pos.x + DIRS[d].x, y: pos.y + DIRS[d].y };
-  if (!isWalkable(to) || blocked(to)) return null;
-  const home = inZone(pos, zone) ? inZone(to, zone) : distance(to, zone) < distance(pos, zone);
+  if (!roamable(to) || blocked(to)) return null;
+  const home = inZone(pos, zone)
+    ? inZone(to, zone)
+    : distance(to, zone) < distance(pos, zone);
   return home ? to : null;
 }

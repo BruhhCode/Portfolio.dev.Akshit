@@ -15,7 +15,7 @@ import {
 } from "@/data/worldData";
 import { ahead, sameTile, type Dir, type Vec2 } from "@/utils/grid";
 import { nextNpcStep } from "@/utils/npcRoute";
-import { nextCreatureStep } from "@/utils/creatureMove";
+import { nextCreatureStep, roamable } from "@/utils/creatureMove";
 import { CREATURES, FOLLOW_STEPS, type CreatureId } from "@/data/creatures";
 import {
   INTERIORS,
@@ -26,12 +26,7 @@ import {
   type PlaceId,
   type RoomObject,
 } from "@/data/interiors";
-import {
-  CAVE_FINALE,
-  CAVE_SPAWN,
-  CRYSTALS,
-  type CrystalId,
-} from "@/data/cave";
+import { CAVE_FINALE, CAVE_SPAWN, CRYSTALS, type CrystalId } from "@/data/cave";
 import type { Detail } from "@/data/details";
 
 /** Presses within this window after closing a dialogue are ignored, so one key press can't close and reopen. */
@@ -294,11 +289,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         soundEngine.playStep();
         return;
       }
-      if (
-        !walkableIn(s.place, target) ||
-        npcAt(s, target) ||
-        blocker
-      ) {
+      if (!walkableIn(s.place, target) || npcAt(s, target) || blocker) {
         soundEngine.playBump();
         return;
       }
@@ -572,6 +563,39 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
     arrive() {
       const t = get().transit;
       if (!t) return;
+      // A creature waiting on the tile you come back to (the follower that trailed you to the
+      // stairs) steps aside first, so you never land on top of it.
+      if (t.to === "town") {
+        const s = get();
+        const id = (Object.keys(s.creatures) as CreatureId[]).find((c) =>
+          sameTile(s.creatures[c].pos, t.at),
+        );
+        if (id) {
+          const me = s.creatures[id];
+          const taken = (p: Vec2) =>
+            sameTile(p, t.at) ||
+            npcAt({ ...s, place: "town" }, p) !== undefined ||
+            (Object.keys(s.creatures) as CreatureId[]).some((o) =>
+              sameTile(s.creatures[o].pos, p),
+            );
+          const spot = (["left", "right", "up", "down"] as Dir[])
+            .map((d) => ahead(t.at, d))
+            .find((p) => roamable(p) && !taken(p));
+          if (spot)
+            set({
+              creatures: {
+                ...s.creatures,
+                [id]: {
+                  ...me,
+                  pos: spot,
+                  prev: spot,
+                  stepId: me.stepId + 1,
+                  follow: 0,
+                },
+              },
+            });
+        }
+      }
       set((s) => ({
         place: t.to,
         pos: t.at,

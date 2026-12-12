@@ -71,8 +71,9 @@ export function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
           FP,
           GOAL,
           placeSize(place).w,
-          // Walls and signs stand up at the back: frame a little further back than the floor's middle.
-          placeSize(place).h - (place === "cave" ? 1.6 : 2.6),
+          // Rooms: walls and signs stand up at the back, so frame a little further back than the
+          // floor's middle. The cave keeps its stairs up in view at the bottom.
+          placeSize(place).h + (place === "cave" ? 0.4 : -2.6),
         )
       : clampTarget(playerWorld.x, playerWorld.z, FP, GOAL);
 

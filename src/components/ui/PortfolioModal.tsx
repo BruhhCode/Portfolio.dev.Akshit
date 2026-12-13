@@ -15,6 +15,7 @@ import {
 import { makeCharacterFrames } from "@/utils/pixelArtGenerator";
 import { TownMap } from "./TownMap";
 import { Journal, PartnerPicker } from "./Journal";
+import { Battle } from "./Battle";
 import {
   EmailCard,
   POCKET_COLOURS,
@@ -31,6 +32,7 @@ const TITLES: Record<Window, string> = {
   map: "Town Map",
   journal: "Field Journal",
   partner: "Choose a partner",
+  battle: "Gym battle",
   about: "Dev Card",
   projects: "Project Gym",
   skills: "Tech Mart: the Bag",
@@ -243,6 +245,7 @@ const PANELS: Record<Window, () => ReactNode> = {
   map: TownMap,
   journal: Journal,
   partner: PartnerPicker,
+  battle: Battle,
   about: About,
   projects: Projects,
   skills: Skills,

@@ -169,9 +169,7 @@ export const CREATURES: readonly Creature[] = [
     zone: { x0: 1, y0: 18, x1: 4, y1: 21 },
     follows: false,
     pitch: 880,
-    lines: [
-      "Barkbun twitches its bark-brown ears and nibbles a clover.",
-    ],
+    lines: ["Barkbun twitches its bark-brown ears and nibbles a clover."],
   },
   {
     id: "embermote",

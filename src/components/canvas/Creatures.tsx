@@ -660,6 +660,155 @@ function Tidelume({
   );
 }
 
+/** A little frog wearing a lily pad for a hat. */
+function Pondlet() {
+  return (
+    <>
+      <mesh
+        geometry={G.ball}
+        material={toon("#5bb37a")}
+        position={[0, 0.13, 0]}
+        scale={[0.2, 0.13, 0.18]}
+        castShadow
+      >
+        <Line />
+      </mesh>
+      <mesh
+        geometry={G.ball}
+        material={toon("#c9ecb0")}
+        position={[0, 0.1, 0.08]}
+        scale={[0.13, 0.08, 0.1]}
+      />
+      {[-1, 1].map((s) => (
+        <mesh
+          key={s}
+          geometry={G.ball}
+          material={toon("#5bb37a")}
+          position={[s * 0.09, 0.24, 0.07]}
+          scale={0.06}
+        >
+          <Line />
+        </mesh>
+      ))}
+      <Eyes y={0.25} z={0.12} spread={0.09} />
+      <mesh
+        geometry={G.stick}
+        material={toon("#2f8f5a")}
+        position={[0, 0.31, -0.02]}
+        rotation-x={-0.15}
+        scale={[0.2, 0.015, 0.2]}
+        castShadow
+      >
+        <Line />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh
+          key={s}
+          geometry={G.ball}
+          material={toon("#4a9a66")}
+          position={[s * 0.15, 0.04, 0.02]}
+          scale={[0.07, 0.035, 0.09]}
+        />
+      ))}
+    </>
+  );
+}
+
+/** A round bunny whose long ears have bark and rings, like a little tree. */
+function Barkbun() {
+  return (
+    <>
+      <mesh
+        geometry={G.ball}
+        material={toon("#efe6d6")}
+        position={[0, 0.15, 0]}
+        scale={[0.17, 0.15, 0.17]}
+        castShadow
+      >
+        <Line />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh
+          key={s}
+          geometry={G.ball}
+          material={toon("#8a5a36")}
+          position={[s * 0.07, 0.39, -0.02]}
+          rotation-z={-s * 0.2}
+          scale={[0.045, 0.14, 0.035]}
+          castShadow
+        >
+          <Line />
+        </mesh>
+      ))}
+      <mesh
+        geometry={G.ball}
+        material={toon("#e48a9a")}
+        position={[0, 0.15, 0.17]}
+        scale={0.018}
+      />
+      <mesh
+        geometry={G.ball}
+        material={toon("#ffffff")}
+        position={[0, 0.12, -0.17]}
+        scale={0.06}
+      >
+        <Line />
+      </mesh>
+      <Eyes y={0.2} z={0.14} spread={0.065} />
+    </>
+  );
+}
+
+/** A small warm flame with a face; it floats and flickers. */
+function Embermote({
+  flameRef,
+}: {
+  flameRef: React.RefObject<THREE.Group | null>;
+}) {
+  return (
+    <group position={[0, 0.2, 0]}>
+      <group ref={flameRef}>
+        <mesh
+          geometry={G.ball}
+          material={toon("#ff8a3d")}
+          scale={[0.17, 0.16, 0.16]}
+          castShadow
+        >
+          <Line />
+        </mesh>
+        <mesh
+          geometry={G.cone}
+          material={toon("#ff8a3d")}
+          position={[0, 0.2, -0.02]}
+          scale={[0.13, 0.26, 0.13]}
+        >
+          <Line />
+        </mesh>
+        <mesh
+          geometry={G.cone}
+          material={toon("#ffd36b")}
+          position={[0, 0.14, 0.05]}
+          scale={[0.07, 0.16, 0.07]}
+        />
+      </group>
+      <mesh
+        geometry={G.ball}
+        material={toon("#ffd36b")}
+        position={[0, -0.03, 0.1]}
+        scale={[0.1, 0.09, 0.07]}
+      />
+      <Eyes y={0.02} z={0.155} spread={0.06} />
+      <mesh
+        geometry={G.halo}
+        material={glowMaterial("#ffb347", 0.6)}
+        position={[0, -0.18, 0]}
+        rotation-x={-Math.PI / 2}
+        scale={1.1}
+      />
+    </group>
+  );
+}
+
 let haloMat: THREE.MeshBasicMaterial | null = null;
 /** A soft warm light on the grass under the glimmoth. Shared. */
 function halo(): THREE.MeshBasicMaterial {
@@ -704,6 +853,15 @@ function Model({
       return <Shardpill />;
     case "tidelume":
       return <Tidelume wispRef={extra} />;
+    case "pondlet":
+      return <Pondlet />;
+    case "barkbun":
+      return <Barkbun />;
+    case "embermote":
+      return <Embermote flameRef={extra} />;
+    case "gearbolt":
+      // Never in the world: it only appears in the battle window.
+      return null;
   }
 }
 
@@ -815,6 +973,13 @@ function Walker({
     if (c.id === "tidelume") {
       b.position.y += Math.sin(time * 1.8) * 0.07;
       if (extra.current) extra.current.rotation.z = Math.sin(time * 3) * 0.25;
+    }
+    if (c.id === "embermote") {
+      b.position.y += 0.05 + Math.sin(time * 2.2) * 0.05;
+      if (extra.current) {
+        extra.current.rotation.z = Math.sin(time * 7) * 0.12;
+        extra.current.scale.y = 1 + Math.sin(time * 9) * 0.08;
+      }
     }
     if (c.id === "kettlesnail" && steam.current) {
       const p = (time * 0.6 + 0.3) % 2;

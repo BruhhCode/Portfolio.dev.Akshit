@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { NPCS, BUILDINGS, type Npc } from "@/data/worldData";
 import { useGameStore, isLocked, thingAt } from "@/store/useGameStore";
 import { ahead, type Vec2 } from "@/utils/grid";
+import { LEADER_AT } from "@/data/interiors";
 import { makeBubbleTexture } from "@/utils/pixelArtGenerator";
 import { Character, type CharacterPose } from "./Character";
 import { FACING_YAW, stepPhase } from "./limbs";
@@ -50,12 +51,29 @@ function Person({ npc, reducedMotion }: { npc: Npc; reducedMotion: boolean }) {
   );
 }
 
+/** The Gym Leader: stands behind the stands in the Project Gym, facing the door. */
+export function Leader({ reducedMotion }: { reducedMotion: boolean }) {
+  const pose = useRef<CharacterPose>({
+    yaw: FACING_YAW.down,
+    phase: 0,
+    moving: false,
+    idleBob: 0.4,
+  });
+  return (
+    <group position={[LEADER_AT.x, 0, LEADER_AT.y]}>
+      <BlobShadow />
+      <Character id="leader" pose={pose} sway={!reducedMotion} />
+    </group>
+  );
+}
+
 /** Heights above the ground where the "!" floats for each kind of thing. */
 function hintHeight(
   { x, y }: Vec2,
-  kind: "npc" | "creature" | "buddy" | "thing" | "object" | "crystal",
+  kind:
+    "npc" | "creature" | "buddy" | "thing" | "object" | "crystal" | "leader",
 ): number {
-  if (kind === "npc") return 1.95;
+  if (kind === "npc" || kind === "leader") return 1.95;
   if (kind === "crystal") return 1.7;
   if (kind === "creature" || kind === "buddy") return 1.15;
   // Room furniture carries a name sign; the bubble sits above it.

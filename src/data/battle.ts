@@ -36,7 +36,12 @@ export const MOVES: Record<MoveId, Move> = {
   },
 };
 
-export const MOVE_ORDER: readonly MoveId[] = ["rush", "spark", "loop", "shield"];
+export const MOVE_ORDER: readonly MoveId[] = [
+  "rush",
+  "spark",
+  "loop",
+  "shield",
+];
 
 export const YOU_HP = 30;
 export const FOE_HP = 34;

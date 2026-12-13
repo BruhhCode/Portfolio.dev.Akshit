@@ -10,7 +10,7 @@ import { Lighting } from "./Lighting";
 import { detectTier } from "./quality";
 import { Buildings } from "./Buildings";
 import { CameraRig } from "./CameraRig";
-import { InteractHint, NPCs } from "./NPC";
+import { InteractHint, Leader, NPCs } from "./NPC";
 import { Room } from "./Room";
 import { useGameStore } from "@/store/useGameStore";
 import { Player } from "./Player";
@@ -74,7 +74,10 @@ export default function GameCanvas() {
           <Creatures reducedMotion={reducedMotion} place="cave" />
         </>
       ) : (
-        <Room id={place} />
+        <>
+          <Room id={place} />
+          {place === "gym" && <Leader reducedMotion={reducedMotion} />}
+        </>
       )}
       <Buddy reducedMotion={reducedMotion} />
       <InteractHint reducedMotion={reducedMotion} />

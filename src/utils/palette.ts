@@ -129,6 +129,16 @@ export const LOOKS = {
     extra: "cap",
     extraColor: "#3e9a4a",
   },
+  leader: {
+    hair: "#3a2a5a",
+    skin: "#d9a074",
+    shirt: "#24304f",
+    shirtShade: "#1a2340",
+    pants: "#2a2430",
+    shoes: "#c9982c",
+    extra: "coat",
+    extraColor: "#2fa8a0",
+  },
 } as const satisfies Record<string, Look>;
 
 export type LookId = keyof typeof LOOKS;

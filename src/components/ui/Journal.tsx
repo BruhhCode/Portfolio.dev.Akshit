@@ -145,6 +145,86 @@ const FACES: Record<CreatureId, ReactNode> = {
       <Eyes cx={32} cy={24} gap={5} />
     </>
   ),
+  pondlet: (
+    <>
+      <ellipse cx={32} cy={44} rx={19} ry={12} fill="#5bb37a" />
+      <ellipse cx={32} cy={48} rx={11} ry={6} fill="#c9ecb0" />
+      <circle cx={23} cy={33} r={6.5} fill="#5bb37a" />
+      <circle cx={41} cy={33} r={6.5} fill="#5bb37a" />
+      <path
+        d="M14 24 Q32 12 50 24 Q32 30 14 24 Z"
+        fill="#2f8f5a"
+        stroke="#1f6b41"
+        strokeWidth={1.2}
+      />
+      <path d="M32 18 L36 26" stroke="#1f6b41" strokeWidth={1.4} />
+      <Eyes cx={32} cy={34} gap={18} />
+    </>
+  ),
+  barkbun: (
+    <>
+      <ellipse
+        cx={24}
+        cy={18}
+        rx={5}
+        ry={13}
+        fill="#8a5a36"
+        transform="rotate(-12 24 18)"
+      />
+      <ellipse
+        cx={40}
+        cy={18}
+        rx={5}
+        ry={13}
+        fill="#8a5a36"
+        transform="rotate(12 40 18)"
+      />
+      <path
+        d="M22 12 Q24 18 22 24 M42 12 Q40 18 42 24"
+        stroke="#5e3a20"
+        strokeWidth={1.2}
+        fill="none"
+      />
+      <ellipse cx={32} cy={42} rx={17} ry={14} fill="#efe6d6" />
+      <circle cx={32} cy={46} r={2} fill="#e48a9a" />
+      <Eyes cx={32} cy={40} gap={12} />
+    </>
+  ),
+  embermote: (
+    <>
+      <circle cx={32} cy={38} r={22} fill="#ffb347" opacity={0.25} />
+      <path
+        d="M32 8 Q44 24 46 36 Q46 52 32 54 Q18 52 18 36 Q20 24 32 8 Z"
+        fill="#ff8a3d"
+      />
+      <path
+        d="M32 22 Q40 32 40 40 Q38 50 32 50 Q26 50 24 40 Q24 32 32 22 Z"
+        fill="#ffd36b"
+      />
+      <Eyes cx={32} cy={40} gap={9} />
+    </>
+  ),
+  gearbolt: (
+    <>
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        <rect
+          key={i}
+          x={29}
+          y={8}
+          width={6}
+          height={8}
+          fill="#7d8796"
+          transform={`rotate(${i * 45} 32 26)`}
+        />
+      ))}
+      <circle cx={32} cy={26} r={12} fill="#9aa4b2" />
+      <circle cx={32} cy={26} r={4} fill="#5d6675" />
+      <ellipse cx={32} cy={44} rx={20} ry={12} fill="#3f6fa8" />
+      <path d="M32 33 V56" stroke="#2c5282" strokeWidth={2} />
+      <path d="M14 52 L8 58 M50 52 L56 58" stroke="#2c5282" strokeWidth={2.4} />
+      <Eyes cx={32} cy={44} gap={12} />
+    </>
+  ),
   glimcap: (
     <>
       <rect x={25} y={32} width={14} height={22} rx={6} fill="#efe2c4" />
@@ -180,6 +260,36 @@ const FACES: Record<CreatureId, ReactNode> = {
     </>
   ),
 };
+
+/** The Project Badge: a gold gear with a teal stone. */
+export function Badge({ size = 40 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect
+          key={i}
+          x={17}
+          y={2}
+          width={6}
+          height={8}
+          rx={1}
+          fill="#c9982c"
+          transform={`rotate(${i * 60} 20 20)`}
+        />
+      ))}
+      <circle
+        cx={20}
+        cy={20}
+        r={13}
+        fill="#f2c14e"
+        stroke="#c9982c"
+        strokeWidth={2}
+      />
+      <path d="M20 11 L27 20 L20 29 L13 20 Z" fill="#2fa8a0" />
+      <path d="M20 11 L23 20 L20 29" fill="#7fd8cf" />
+    </svg>
+  );
+}
 
 /** A creature's portrait; a dark shape with a question mark until you have met it. */
 export function Portrait({
@@ -234,6 +344,7 @@ const byId = (id: CreatureId) => CREATURES.find((c) => c.id === id)!;
 export function Journal() {
   const met = useGameStore((s) => s.met);
   const partner = useGameStore((s) => s.partner);
+  const badge = useGameStore((s) => s.badge);
   const [picked, setPicked] = useState<CreatureId | null>(null);
   const shown = picked ?? met[met.length - 1] ?? null;
   const c = shown && byId(shown);
@@ -245,9 +356,17 @@ export function Journal() {
         </span>{" "}
         met.{" "}
         {met.length < JOURNAL_ORDER.length &&
-          "Say hello to creatures in the Wild Meadow and the Crystal Cave to fill it in."}
+          "Say hello to creatures around town, in the Wild Meadow and in the Crystal Cave to fill it in."}
       </p>
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-9">
+      {badge && (
+        <p className="flex items-center gap-3 rounded-lg border-2 border-ink/15 bg-[#fff3c4] p-3 text-ink">
+          <Badge size={36} />
+          <span>
+            <strong>Project Badge</strong>: you beat the Gym Leader.
+          </span>
+        </p>
+      )}
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-7">
         {JOURNAL_ORDER.map((id, i) => {
           const known = met.includes(id);
           return (
@@ -381,11 +500,16 @@ export function JournalSync() {
       // Storage is off (private mode, blocked cookies): play without saving.
     }
     return useGameStore.subscribe((s, prev) => {
-      if (s.met === prev.met && s.partner === prev.partner) return;
+      if (
+        s.met === prev.met &&
+        s.partner === prev.partner &&
+        s.badge === prev.badge
+      )
+        return;
       try {
         localStorage.setItem(
           SAVE_KEY,
-          JSON.stringify({ met: s.met, partner: s.partner }),
+          JSON.stringify({ met: s.met, partner: s.partner, badge: s.badge }),
         );
       } catch {
         // Full or blocked storage: keep playing.

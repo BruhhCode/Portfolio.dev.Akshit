@@ -679,7 +679,8 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       });
       // A section opens like a door; the partner choice is just a window.
       if (then === "battle") get().startBattle();
-      else if (then) get().openModal(then, then === "partner" ? "menu" : "door");
+      else if (then)
+        get().openModal(then, then === "partner" ? "menu" : "door");
     },
 
     openModal(m, via = "menu") {

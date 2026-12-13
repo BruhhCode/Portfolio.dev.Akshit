@@ -51,7 +51,7 @@ export const MAP_H = 32;
 
 /** The portfolio's sections: each has a window and a place in town. */
 export type Section = "about" | "projects" | "skills" | "contact" | "lab";
-/** What the big window shows: a section, the town map, the field journal or the partner choice. */
+/** What the big window shows: a section, the town map, the field journal, the partner choice or the gym battle. */
 export type ModalId =
   | Section
   | "map"

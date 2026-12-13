@@ -52,7 +52,13 @@ export const MAP_H = 32;
 /** The portfolio's sections: each has a window and a place in town. */
 export type Section = "about" | "projects" | "skills" | "contact" | "lab";
 /** What the big window shows: a section, the town map, the field journal or the partner choice. */
-export type ModalId = Section | "map" | "journal" | "partner" | null;
+export type ModalId =
+  | Section
+  | "map"
+  | "journal"
+  | "partner"
+  | "battle"
+  | null;
 export type Landmark = "house" | "cottage" | "gym" | "mart" | "post";
 export type RoofColor = "red" | "blue" | "green" | "orange" | "teal";
 

@@ -795,7 +795,7 @@ function Walker({
     const breathe = reducedMotion ? 0 : Math.sin(time * 2.2 + c.at.x) * 0.015;
     // Tidelume rises out of the pool the first time it appears, and only that once.
     let rise = 0;
-    if (c.hiddenUntilFinale && !reducedMotion && !risen.done) {
+    if (c.hiddenUntil === "finale" && !reducedMotion && !risen.done) {
       const k = Math.min(1, (now - v.shownAt) / RISE_MS);
       rise = (k - 1) * 0.7;
       if (k >= 1) risen.done = true;

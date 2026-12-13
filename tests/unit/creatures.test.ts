@@ -18,7 +18,7 @@ const walk = (d: Dir) => {
   s().tryMove(d);
   s().finishStep();
 };
-const ids = CREATURES.map((c) => c.id);
+const ids = CREATURES.filter((c) => !c.battleOnly).map((c) => c.id);
 const at = (id: CreatureId) => s().creatures[id].pos;
 /** Put a creature somewhere, standing still. */
 const put = (id: CreatureId, pos: Vec2) =>
@@ -42,15 +42,21 @@ beforeEach(() => {
 });
 
 describe("creature data", () => {
-  it("six original meadow creatures and three cave creatures, all with unique names", () => {
-    expect(CREATURES.filter((c) => c.place === "town")).toHaveLength(6);
-    expect(CREATURES.filter((c) => c.place === "cave")).toHaveLength(3);
-    expect(new Set(CREATURES.map((c) => c.name)).size).toBe(9);
+  it("nine town creatures, three cave creatures and Gearbolt, all with unique names", () => {
+    const wild = CREATURES.filter((c) => !c.battleOnly);
+    expect(wild.filter((c) => c.place === "town")).toHaveLength(9);
+    expect(wild.filter((c) => c.place === "cave")).toHaveLength(3);
+    expect(CREATURES.filter((c) => c.battleOnly).map((c) => c.id)).toEqual([
+      "gearbolt",
+    ]);
+    expect(new Set(CREATURES.map((c) => c.name)).size).toBe(13);
     expect(CREATURES.filter((c) => c.follows)).toHaveLength(3);
   });
 
-  it("creature starts are walkable grass inside their zone in the meadow", () => {
-    for (const c of CREATURES.filter((c) => c.place === "town")) {
+  it("creature starts are walkable ground inside their zone, in one area of town", () => {
+    for (const c of CREATURES.filter(
+      (c) => c.place === "town" && !c.battleOnly,
+    )) {
       expect(isWalkable(c.at), c.id).toBe(true);
       expect(inZone(c.at, c.zone), c.id).toBe(true);
       expect("g.,".includes(tileAt(c.at)), c.id).toBe(true);
@@ -58,7 +64,7 @@ describe("creature data", () => {
         { x: c.zone.x0, y: c.zone.y0 },
         { x: c.zone.x1, y: c.zone.y1 },
       ])
-        expect(areaAt(p), c.id).toBe("Wild Meadow");
+        expect(areaAt(p), c.id).toBe(areaAt(c.at));
     }
   });
 });

@@ -1,6 +1,6 @@
 import type { Vec2 } from "@/utils/grid";
 
-/** The small original creatures of the Wild Meadow and the Crystal Cave. */
+/** The small original creatures of the town, the Wild Meadow, the Crystal Cave and the gym. */
 export type CreatureId =
   | "mossmop"
   | "thistlehog"
@@ -8,9 +8,13 @@ export type CreatureId =
   | "kettlesnail"
   | "glimmoth"
   | "dandefluff"
+  | "pondlet"
+  | "barkbun"
+  | "embermote"
   | "glimcap"
   | "shardpill"
-  | "tidelume";
+  | "tidelume"
+  | "gearbolt";
 
 /** Tiles a creature wanders in, inclusive. */
 export type Zone = { x0: number; y0: number; x1: number; y1: number };
@@ -24,8 +28,10 @@ export type Creature = {
   habitat: string;
   /** The field journal's note on it. */
   note: string;
-  /** Only shows up once every cave crystal has rung. */
-  hiddenUntilFinale?: boolean;
+  /** Only shows up once every cave crystal has rung ("finale"), or once you hold the badge. */
+  hiddenUntil?: "finale" | "badge";
+  /** Never wild: only met in the gym battle. */
+  battleOnly?: boolean;
   /** What it does when it is your partner and you say hello. Only friendly creatures have one. */
   partnerLine?: string;
   /** Where it starts; inside `zone`. */
@@ -139,6 +145,51 @@ export const CREATURES: readonly Creature[] = [
     lines: ["Glimmoth flutters close. Its wings glow like two tiny lanterns."],
   },
   {
+    id: "pondlet",
+    name: "Pondlet",
+    place: "town",
+    habitat: "By the town pond",
+    note: "Wears a lily pad as a hat and never takes it off, even to sleep.",
+    at: { x: 22, y: 16 },
+    zone: { x0: 17, y0: 15, x1: 22, y1: 21 },
+    follows: false,
+    pitch: 300,
+    lines: [
+      "Pondlet blinks up at you from under its lily pad. Ribbit?",
+      "It hops back toward the water.",
+    ],
+  },
+  {
+    id: "barkbun",
+    name: "Barkbun",
+    place: "town",
+    habitat: "The garden west of the Tech Mart",
+    note: "Its ears have rings like a tree. One more ring every year.",
+    at: { x: 4, y: 19 },
+    zone: { x0: 1, y0: 18, x1: 4, y1: 21 },
+    follows: false,
+    pitch: 880,
+    lines: [
+      "Barkbun twitches its bark-brown ears and nibbles a clover.",
+    ],
+  },
+  {
+    id: "embermote",
+    name: "Embermote",
+    place: "town",
+    habitat: "Wild Meadow, far south",
+    note: "A friendly little flame. Only shows itself to trainers with a badge.",
+    hiddenUntil: "badge",
+    at: { x: 28, y: 24 },
+    zone: { x0: 24, y0: 22, x1: 31, y1: 27 },
+    follows: false,
+    pitch: 1040,
+    lines: [
+      "A warm glow drifts out of the grass: Embermote!",
+      "It flickers at your badge, then dances around you once.",
+    ],
+  },
+  {
     id: "glimcap",
     name: "Glimcap",
     place: "cave",
@@ -172,7 +223,7 @@ export const CREATURES: readonly Creature[] = [
     place: "cave",
     habitat: "Crystal Cave, by the pool",
     note: "Only rises from the pool once every crystal has sung.",
-    hiddenUntilFinale: true,
+    hiddenUntil: "finale",
     at: { x: 7, y: 8 },
     zone: { x0: 7, y0: 8, x1: 7, y1: 8 },
     follows: false,
@@ -182,9 +233,22 @@ export const CREATURES: readonly Creature[] = [
       "It hums the crystals' tune back to you, then settles by the water.",
     ],
   },
+  {
+    id: "gearbolt",
+    name: "Gearbolt",
+    place: "town",
+    habitat: "Project Gym, with the Gym Leader",
+    note: "A clockwork beetle. Winds itself up before its biggest hits.",
+    battleOnly: true,
+    at: { x: 0, y: 0 },
+    zone: { x0: 0, y0: 0, x1: 0, y1: 0 },
+    follows: false,
+    pitch: 220,
+    lines: ["Gearbolt whirs."],
+  },
 ];
 
-/** The field journal's order: the meadow six, then the cave three, rarest last. */
+/** The field journal's order: the meadow six, the town's three, the cave three, then Gearbolt. */
 export const JOURNAL_ORDER: readonly CreatureId[] = CREATURES.map((c) => c.id);
 
 /** The creatures the Professor offers as a partner. */

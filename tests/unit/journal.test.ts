@@ -56,16 +56,18 @@ beforeEach(() => {
 });
 
 describe("the field journal", () => {
-  it("lists nine creatures: the meadow six, then the cave three", () => {
-    expect(JOURNAL_ORDER).toHaveLength(9);
-    expect(new Set(JOURNAL_ORDER).size).toBe(9);
+  it("lists thirteen creatures: the town's nine, the cave three, then Gearbolt", () => {
+    expect(JOURNAL_ORDER).toHaveLength(13);
+    expect(new Set(JOURNAL_ORDER).size).toBe(13);
     expect(
-      JOURNAL_ORDER.slice(0, 6).every((id) => creature(id).place === "town"),
+      JOURNAL_ORDER.slice(0, 9).every((id) => creature(id).place === "town"),
     ).toBe(true);
     expect(
-      JOURNAL_ORDER.slice(6).every((id) => creature(id).place === "cave"),
+      JOURNAL_ORDER.slice(9, 12).every((id) => creature(id).place === "cave"),
     ).toBe(true);
-    expect(JOURNAL_ORDER[8]).toBe("tidelume");
+    expect(JOURNAL_ORDER[8]).toBe("embermote");
+    expect(JOURNAL_ORDER[11]).toBe("tidelume");
+    expect(JOURNAL_ORDER[12]).toBe("gearbolt");
     for (const c of CREATURES) {
       expect(c.habitat.length).toBeGreaterThan(0);
       expect(c.note.length).toBeGreaterThan(0);

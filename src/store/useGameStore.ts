@@ -25,6 +25,7 @@ import {
 } from "@/data/creatures";
 import {
   INTERIORS,
+  LEADER_AT,
   exitOf,
   returnTo,
   walkableIn,
@@ -34,10 +35,33 @@ import {
 } from "@/data/interiors";
 import { CAVE_FINALE, CAVE_SPAWN, CRYSTALS, type CrystalId } from "@/data/cave";
 import type { Detail } from "@/data/details";
+import {
+  newBattle,
+  playTurn,
+  type BattleState,
+  type MoveId,
+} from "@/data/battle";
 
 /** The Professor's last line while you have no partner yet. */
 const PARTNER_OFFER =
   "One more thing: the friendly meadow creatures love company. Would you like one to walk with you?";
+
+/** What the Gym Leader says. */
+export const LEADER_NAME = "Gym Leader";
+const LEADER_NO_PARTNER = [
+  "Come back with a partner! The Professor by the Home has a few looking for a friend.",
+];
+const LEADER_CHALLENGE = [
+  "Welcome to the Project Gym! Every stand here was built with real skills.",
+  "Show me what your partner has learned. Gearbolt, wind up!",
+];
+const LEADER_REMATCH = [
+  "That badge suits you. The stands below show what those skills built.",
+  "Fancy a rematch? Gearbolt never says no.",
+];
+
+/** Then: a window to open once a dialogue ends. */
+type Then = Section | "partner" | "battle" | null;
 
 /** Presses within this window after closing a dialogue are ignored, so one key press can't close and reopen. */
 const REOPEN_GUARD_MS = 150;
@@ -64,7 +88,7 @@ export type GameState = {
   dialogueIndex: number;
   speaker: string | null;
   /** Window to open once the current dialogue ends. */
-  pendingModal: Section | "partner" | null;
+  pendingModal: Then;
   modal: ModalId;
   /** Bumps whenever a section opens from the world, to play the screen wipe. */
   wipe: number;
@@ -96,6 +120,10 @@ export type GameState = {
   partner: CreatureId | null;
   /** Where your partner is in the current place. */
   buddy: BuddyState;
+  /** You beat the Gym Leader: the Project Badge. */
+  badge: boolean;
+  /** The gym battle under way, while its window is open. */
+  battle: BattleState | null;
 };
 
 export type BuddyState = {
@@ -162,6 +190,10 @@ export type GameActions = {
   loadSaved: (raw: string | null) => void;
   /** Open the field journal, unless something else is on screen. */
   openJournal: () => void;
+  /** Start (or restart) the gym battle and open its window; needs a partner. */
+  startBattle: () => void;
+  /** Play one turn of the battle; `roll` in [0, 1) settles AI Spark. */
+  battleMove: (m: MoveId, roll?: number) => void;
 };
 
 /** The townsperson standing on (or walking onto) `p`, if any. */
@@ -183,7 +215,9 @@ export function wildHere(s: GameState): CreatureId[] {
     (c) =>
       c.place === s.place &&
       c.id !== s.partner &&
-      !(c.hiddenUntilFinale && !allRung(s.crystals)),
+      !c.battleOnly &&
+      !(c.hiddenUntil === "finale" && !allRung(s.crystals)) &&
+      !(c.hiddenUntil === "badge" && !s.badge),
   ).map((c) => c.id);
 }
 
@@ -265,7 +299,8 @@ export type Thing =
   | { kind: "creature"; id: CreatureId }
   | { kind: "thing"; thing: Interactable }
   | { kind: "object"; object: RoomObject }
-  | { kind: "crystal"; id: CrystalId };
+  | { kind: "crystal"; id: CrystalId }
+  | { kind: "leader" };
 
 /** What is on tile `p` in the current place: a townsperson, a sign or door, or room furniture. */
 export function thingAt(s: GameState, p: Vec2): Thing | undefined {
@@ -276,6 +311,7 @@ export function thingAt(s: GameState, p: Vec2): Thing | undefined {
     const critter = creatureAt(s, p);
     return critter && { kind: "creature", id: critter };
   }
+  if (s.place === "gym" && sameTile(p, LEADER_AT)) return { kind: "leader" };
   if (s.place !== "town")
     return ((o) => (o ? { kind: "object", object: o } : undefined))(
       INTERIORS[s.place].objects.find((o) => sameTile(o.at, p)),
@@ -347,6 +383,8 @@ export function initialGameState(): GameState {
     newEntry: null,
     partner: null,
     buddy: { pos: SPAWN, prev: SPAWN, stepId: 0, facing: SPAWN_FACING, hop: 0 },
+    badge: false,
+    battle: null,
   };
 }
 
@@ -382,7 +420,7 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
   const openDialogue = (
     lines: readonly string[],
     speaker: string | null,
-    then: Section | "partner" | null,
+    then: Then,
   ) => {
     set({ dialogue: lines, dialogueIndex: 0, speaker, pendingModal: then });
     soundEngine.playDialogueBlip();
@@ -593,6 +631,18 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         openDialogue(c.lines, c.name, null);
         return;
       }
+      if (hit.kind === "leader") {
+        if (!s.partner) {
+          openDialogue(LEADER_NO_PARTNER, LEADER_NAME, null);
+          return;
+        }
+        openDialogue(
+          s.badge ? LEADER_REMATCH : LEADER_CHALLENGE,
+          LEADER_NAME,
+          "battle",
+        );
+        return;
+      }
       if (hit.kind === "npc") {
         const npc = NPCS.find((n) => n.id === hit.id)!;
         set({ npcFacing: { ...s.npcFacing, [npc.id]: OPPOSITE[s.facing] } });
@@ -628,13 +678,14 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         lastClosedAt: Date.now(),
       });
       // A section opens like a door; the partner choice is just a window.
-      if (then) get().openModal(then, then === "partner" ? "menu" : "door");
+      if (then === "battle") get().startBattle();
+      else if (then) get().openModal(then, then === "partner" ? "menu" : "door");
     },
 
     openModal(m, via = "menu") {
       // The screen wipe is for going somewhere: sections and the map, not the journal or the
       // partner choice.
-      const wipes = m !== "journal" && m !== "partner";
+      const wipes = m !== "journal" && m !== "partner" && m !== "battle";
       set((s) => ({
         modal: m,
         wipe: wipes ? s.wipe + 1 : s.wipe,
@@ -647,7 +698,12 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
     close() {
       const s = get();
       if (s.modal || s.detail) {
-        set({ modal: null, detail: null, lastClosedAt: Date.now() });
+        set({
+          modal: null,
+          detail: null,
+          battle: null,
+          lastClosedAt: Date.now(),
+        });
         soundEngine.playMenuSelect();
       } else if (s.dialogue.length) {
         set({
@@ -849,7 +905,11 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
         return;
       }
       if (typeof data !== "object" || data === null) return;
-      const { met, partner } = data as { met?: unknown; partner?: unknown };
+      const { met, partner, badge } = data as {
+        met?: unknown;
+        partner?: unknown;
+        badge?: unknown;
+      };
       const known = new Set<string>(CREATURES.map((c) => c.id));
       const list = Array.isArray(met)
         ? [...new Set(met.filter((m): m is CreatureId => known.has(m)))]
@@ -859,10 +919,28 @@ export const useGameStore = create<GameState & GameActions>()((set, get) => {
       set((s) => ({
         met: list,
         partner: mate,
+        badge: badge === true,
         // With a partner, no wild creature trails you.
         creatures: mate ? stopFollowing(s.creatures) : s.creatures,
       }));
       set(placeBuddy(get()));
+    },
+
+    startBattle() {
+      const s = get();
+      if (!s.partner) return;
+      set({ ...meet(s, "gearbolt"), battle: newBattle() });
+      if (s.modal !== "battle") get().openModal("battle");
+    },
+
+    battleMove(m, roll = Math.random()) {
+      const s = get();
+      if (!s.battle || !s.partner || s.modal !== "battle") return;
+      const name = CREATURES.find((c) => c.id === s.partner)!.name;
+      const battle = playTurn(s.battle, m, roll, name);
+      if (battle === s.battle) return;
+      set({ battle, badge: s.badge || battle.phase === "won" });
+      soundEngine.playMenuSelect();
     },
 
     openJournal() {

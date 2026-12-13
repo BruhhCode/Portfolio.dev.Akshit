@@ -151,10 +151,15 @@ export const INTERIORS: Record<InteriorId, Interior> = {
   ),
 };
 
+/** Where the Gym Leader stands in the Project Gym: behind the stands, facing down. */
+export const LEADER_AT: Vec2 = { x: 4, y: 1 };
+
 export function walkableIn(place: PlaceId, p: Vec2): boolean {
   if (place === "town") return isWalkable(p);
   if (place === "cave") return caveWalkable(p);
   if (!inBounds(p, ROOM_W, ROOM_H)) return false;
+  if (place === "gym" && p.x === LEADER_AT.x && p.y === LEADER_AT.y)
+    return false;
   const c = INTERIORS[place].rows[p.y][p.x];
   return c === "." || c === "X";
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CREATURES, type CreatureId } from "@/data/creatures";
 import {
   FOE_HP,
@@ -67,6 +67,12 @@ export function Battle() {
   const rematch = useGameStore((s) => s.startBattle);
   const close = useGameStore((s) => s.close);
   const [busy, setBusy] = useState(false);
+  // When a phase ends, the buttons that had focus go away: put focus on what replaces them.
+  const phase = battle?.phase;
+  const next = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    next.current?.focus();
+  }, [phase]);
   if (!battle || !partner) return null;
   const mate = CREATURES.find((c) => c.id === partner)!;
 
@@ -100,20 +106,22 @@ export function Battle() {
         aria-live="polite"
         className="min-h-16 rounded-lg border-2 border-ink bg-[#fffaf0] px-4 py-2 leading-relaxed text-ink"
       >
-        {battle.log.slice(-2).map((line, i) => (
+        {battle.log.slice(battle.phase === "lost" ? -3 : -2).map((line, i) => (
           <p key={`${battle.foeTurn}-${i}`}>{line}</p>
         ))}
       </div>
 
       {battle.phase === "choose" && (
         <ul className="grid gap-2 sm:grid-cols-2">
-          {MOVE_ORDER.map((id) => (
+          {MOVE_ORDER.map((id, i) => (
             <li key={id}>
+              {/* aria-disabled, not disabled: a disabled button drops keyboard focus. */}
               <button
+                ref={i === 0 ? next : undefined}
                 type="button"
-                disabled={busy}
+                aria-disabled={busy}
                 onClick={() => play(id)}
-                className="w-full rounded-lg border-2 border-ink bg-white px-3 py-2 text-left hover:bg-[#fff3c4] disabled:opacity-60"
+                className="w-full rounded-lg border-2 border-ink bg-white px-3 py-2 text-left hover:bg-[#fff3c4] aria-disabled:opacity-60"
               >
                 <span className="font-pixel block text-xl text-ink">
                   {MOVES[id].name}
@@ -135,6 +143,7 @@ export function Battle() {
             Journal. Something warm is stirring in the meadow&rsquo;s south end.
           </p>
           <button
+            ref={next}
             type="button"
             onClick={close}
             className="font-pixel rounded-md border-2 border-ink bg-[#c4392e] px-4 py-1.5 text-white hover:bg-[#a52e25]"
@@ -150,6 +159,7 @@ export function Battle() {
             {mate.name} needs a rest. Try Data Shield before a big hit.
           </p>
           <button
+            ref={next}
             type="button"
             onClick={rematch}
             className="font-pixel rounded-md border-2 border-ink bg-[#c4392e] px-4 py-1.5 text-white hover:bg-[#a52e25]"

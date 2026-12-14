@@ -168,7 +168,7 @@ export const INTERACTABLES: readonly Interactable[] = [
         "There's a letter in the mailbox. It reads...",
         "Hi! I'm Akshit Sharma, an AI engineer and full-stack developer from the Greater Delhi Area.",
         "I studied Computer Science (Data Science) at DIT University, Dehradun, and graduated in 2026.",
-        "Since January 2026 I've built AI products and automations at IBRA Digital Group.",
+        "Since August 2026 I've built AI products and automations at IBRA Digital Group.",
         "AI writes much of my code. I own the design, the architecture and the tests.",
         "I'm open to full-time roles and freelance projects. The Post Office by the pond reaches me!",
       ],

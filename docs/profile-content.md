@@ -27,7 +27,7 @@
 ## 2. Experience → `timeline.ts`
 
 ### Software Engineer — AI Product Development · IBRA Digital Group
-*January 2026 – Present*
+*August 2026 – Present*
 
 Résumé-verified facts:
 - Architects AI-powered applications and scalable automation workflows (ML / NLP) replacing manual data processing.
@@ -201,7 +201,7 @@ Both share copy and layout; only the visual layer differs. Winner ships, loser d
 > Use only facts in this file. If something isn't covered, say you don't know and point to the contact form.
 
 - Akshit Sharma is an AI engineer and full-stack developer in the Greater Delhi Area, India. B.Tech CSE (Data Science), DIT University, Dehradun (2022–2026).
-- Since Jan 2026: Software Engineer, AI Product Development at IBRA Digital Group — AI apps, Supabase/PostgreSQL with Row Level Security, OpenAI/Claude integrations, n8n/Make automations that cut operational overhead by 40%.
+- Since Aug 2026: Software Engineer, AI Product Development at IBRA Digital Group — AI apps, Supabase/PostgreSQL with Row Level Security, OpenAI/Claude integrations, n8n/Make automations that cut operational overhead by 40%.
 - Open to full-time roles and freelance projects.
 - Projects: BLOCKLY (Godot 3D puzzle game, 280 tests, release-candidate APK), Deal Canvas (dealscanvas.com), and upcoming company sites for Bapstar Group, Noah Digital and G-Buzz Media.
 - Stack: Next.js, React, TypeScript, Tailwind, Node.js, Supabase/PostgreSQL, Python, Godot/GDScript, OpenAI & Claude APIs, n8n, Make, Vercel.

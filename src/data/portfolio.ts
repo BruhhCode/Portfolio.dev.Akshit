@@ -23,7 +23,7 @@ export const profile = {
 export const experience = {
   role: "Software Engineer, AI Product Development",
   org: "IBRA Digital Group",
-  period: "Jan 2026 – Present",
+  period: "Aug 2026 – Present",
   points: [
     "Architect AI-powered applications and automation workflows (ML / NLP) that replace manual data processing.",
     "Build full-stack platforms on PostgreSQL + Supabase with careful data modeling, Row Level Security and performance tuning.",
